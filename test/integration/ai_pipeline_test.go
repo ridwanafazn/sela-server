@@ -5,6 +5,7 @@ package integration_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"testing"
 	"time"
@@ -123,7 +124,14 @@ func TestEmbeddingPipelineAndHybridRetrieval(t *testing.T) {
 		t.Errorf("draft has %d embeddings, want 0", draftEmbeddings)
 	}
 
-	retrieval := journal.NewRetrievalService(repo, embeddings, "fake-embedding-768", 768, testLogger())
+	retrieval := journal.NewRetrievalService(
+		repo,
+		embeddings,
+		"fake-embedding-768",
+		768,
+		journal.DefaultChunkOptions().Version(),
+		testLogger(),
+	)
 
 	// Exact content matches the vector and the full-text index.
 	results, err := retrieval.Retrieve(ctx, user.User.ID, sleepJournal.Content, 8)
@@ -259,7 +267,14 @@ func TestVectorCandidatesFilterByEmbeddingModel(t *testing.T) {
 		t.Fatalf("load vector: %v", err)
 	}
 
-	current, err := repo.VectorCandidates(ctx, user.User.ID, vector, "fake-embedding-768", 10)
+	current, err := repo.VectorCandidates(
+		ctx,
+		user.User.ID,
+		vector,
+		"fake-embedding-768",
+		journal.DefaultChunkOptions().Version(),
+		10,
+	)
 	if err != nil {
 		t.Fatalf("current model candidates: %v", err)
 	}
@@ -273,7 +288,14 @@ func TestVectorCandidatesFilterByEmbeddingModel(t *testing.T) {
 		t.Fatalf("update embedding model: %v", err)
 	}
 
-	current, err = repo.VectorCandidates(ctx, user.User.ID, vector, "fake-embedding-768", 10)
+	current, err = repo.VectorCandidates(
+		ctx,
+		user.User.ID,
+		vector,
+		"fake-embedding-768",
+		journal.DefaultChunkOptions().Version(),
+		10,
+	)
 	if err != nil {
 		t.Fatalf("current model candidates after switch: %v", err)
 	}
@@ -281,7 +303,14 @@ func TestVectorCandidatesFilterByEmbeddingModel(t *testing.T) {
 		t.Errorf("current model returned %d candidates from another model", len(current))
 	}
 
-	old, err := repo.VectorCandidates(ctx, user.User.ID, vector, "old-model", 10)
+	old, err := repo.VectorCandidates(
+		ctx,
+		user.User.ID,
+		vector,
+		"old-model",
+		journal.DefaultChunkOptions().Version(),
+		10,
+	)
 	if err != nil {
 		t.Fatalf("old model candidates: %v", err)
 	}
@@ -290,7 +319,271 @@ func TestVectorCandidatesFilterByEmbeddingModel(t *testing.T) {
 	}
 }
 
-func TestBackfillJobVariantsAreModelScoped(t *testing.T) {
+func TestVectorCandidatesAreScoreOrdered(t *testing.T) {
+	router, db := newAPI(t, testConfig())
+	ctx := context.Background()
+	user := newTestUser(t, router)
+
+	first := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    "A calm walk by the river helped me reset.",
+		"entry_date": "2026-11-08",
+	})
+	second := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    "Work deadlines made me tense and sleepless.",
+		"entry_date": "2026-11-09",
+	})
+
+	repo := journal.NewRepository(db.Gorm)
+	embeddingService := journal.NewEmbeddingService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		"fake",
+		768,
+		nil,
+		testLogger(),
+	)
+	for _, entry := range []journalPayload{first, second} {
+		if err := embeddingService.ProcessJournal(ctx, entry.ID); err != nil {
+			t.Fatalf("process embedding: %v", err)
+		}
+	}
+
+	var vector string
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT embedding::text FROM journal_embeddings WHERE journal_id = $1 LIMIT 1`,
+		first.ID,
+	).Scan(&vector); err != nil {
+		t.Fatalf("load vector: %v", err)
+	}
+
+	candidates, err := repo.VectorCandidates(
+		ctx,
+		user.User.ID,
+		vector,
+		"fake-embedding-768",
+		journal.DefaultChunkOptions().Version(),
+		10,
+	)
+	if err != nil {
+		t.Fatalf("vector candidates: %v", err)
+	}
+	if len(candidates) < 2 {
+		t.Fatalf("candidates = %d, want at least 2", len(candidates))
+	}
+	if candidates[0].JournalID != first.ID {
+		t.Errorf("top candidate = %s, want %s", candidates[0].JournalID, first.ID)
+	}
+	for index := 1; index < len(candidates); index++ {
+		if candidates[index].Score > candidates[index-1].Score {
+			t.Fatalf("candidates are not score-ordered at index %d: %+v", index, candidates)
+		}
+	}
+}
+
+func TestEmbeddingVersionGuardPreventsStaleRetrieval(t *testing.T) {
+	router, db := newAPI(t, testConfig())
+	ctx := context.Background()
+	user := newTestUser(t, router)
+
+	entry := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    "Original sleep reflection with work stress.",
+		"entry_date": "2026-11-05",
+	})
+
+	repo := journal.NewRepository(db.Gorm)
+	embeddingService := journal.NewEmbeddingService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		"fake",
+		768,
+		nil,
+		testLogger(),
+	)
+	if err := embeddingService.ProcessJournal(ctx, entry.ID); err != nil {
+		t.Fatalf("process original embedding: %v", err)
+	}
+
+	var oldVector string
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT embedding::text FROM journal_embeddings WHERE journal_id = $1 LIMIT 1`,
+		entry.ID,
+	).Scan(&oldVector); err != nil {
+		t.Fatalf("load old vector: %v", err)
+	}
+
+	updated := do(t, router, http.MethodPatch, journalAPIPath(entry.ID), requestOptions{
+		token:   user.AccessToken,
+		headers: map[string]string{"If-Match": "1"},
+		body:    map[string]any{"content": "Updated recovery reflection after rest."},
+	})
+	if updated.Status != http.StatusOK {
+		t.Fatalf("update journal = %d: %s", updated.Status, updated.Body)
+	}
+
+	// The worker has not run yet. The old vector must not match the new
+	// journal version.
+	current, err := repo.VectorCandidates(
+		ctx,
+		user.User.ID,
+		oldVector,
+		"fake-embedding-768",
+		journal.DefaultChunkOptions().Version(),
+		10,
+	)
+	if err != nil {
+		t.Fatalf("vector candidates before reprocessing: %v", err)
+	}
+	if len(current) != 0 {
+		t.Fatalf("stale vector returned %d candidates, want 0", len(current))
+	}
+
+	if err := embeddingService.ProcessJournal(ctx, entry.ID); err != nil {
+		t.Fatalf("process updated embedding: %v", err)
+	}
+
+	var newVector string
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT embedding::text FROM journal_embeddings WHERE journal_id = $1 LIMIT 1`,
+		entry.ID,
+	).Scan(&newVector); err != nil {
+		t.Fatalf("load new vector: %v", err)
+	}
+
+	current, err = repo.VectorCandidates(
+		ctx,
+		user.User.ID,
+		newVector,
+		"fake-embedding-768",
+		journal.DefaultChunkOptions().Version(),
+		10,
+	)
+	if err != nil {
+		t.Fatalf("vector candidates after reprocessing: %v", err)
+	}
+	if len(current) != 1 || current[0].JournalID != entry.ID {
+		t.Errorf("current candidates = %+v, want the updated journal", current)
+	}
+}
+
+func TestReplaceEmbeddingsRejectsStaleJournalVersion(t *testing.T) {
+	router, db := newAPI(t, testConfig())
+	ctx := context.Background()
+	user := newTestUser(t, router)
+
+	entry := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    "A journal that must keep its current embedding.",
+		"entry_date": "2026-11-07",
+	})
+
+	repo := journal.NewRepository(db.Gorm)
+	embeddingService := journal.NewEmbeddingService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		"fake",
+		768,
+		nil,
+		testLogger(),
+	)
+	if err := embeddingService.ProcessJournal(ctx, entry.ID); err != nil {
+		t.Fatalf("process embedding: %v", err)
+	}
+
+	var before int
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT count(*) FROM journal_embeddings WHERE journal_id = $1`, entry.ID,
+	).Scan(&before); err != nil {
+		t.Fatalf("count embeddings before stale replace: %v", err)
+	}
+
+	chunks := journal.ChunkContent("replacement content", journal.DefaultChunkOptions())
+	vectors := make([][]float32, len(chunks))
+	for index := range vectors {
+		vectors[index] = make([]float32, 768)
+		vectors[index][0] = 0.5
+	}
+
+	err := repo.ReplaceEmbeddings(
+		ctx,
+		entry.ID,
+		user.User.ID,
+		entry.Version+10,
+		journal.DefaultChunkOptions().Version(),
+		chunks,
+		vectors,
+		"fake-embedding-768",
+	)
+	if !errors.Is(err, journal.ErrEmbeddingStale) {
+		t.Fatalf("replace error = %v, want ErrEmbeddingStale", err)
+	}
+
+	var after int
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT count(*) FROM journal_embeddings WHERE journal_id = $1`, entry.ID,
+	).Scan(&after); err != nil {
+		t.Fatalf("count embeddings after stale replace: %v", err)
+	}
+	if after != before {
+		t.Errorf("embeddings changed after stale replace: before=%d after=%d", before, after)
+	}
+}
+
+func TestDraftTransitionRemovesEmbeddings(t *testing.T) {
+	router, db := newAPI(t, testConfig())
+	ctx := context.Background()
+	user := newTestUser(t, router)
+
+	entry := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    "A draft transition should remove derived vectors.",
+		"entry_date": "2026-11-06",
+	})
+
+	repo := journal.NewRepository(db.Gorm)
+	embeddingService := journal.NewEmbeddingService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		"fake",
+		768,
+		nil,
+		testLogger(),
+	)
+	if err := embeddingService.ProcessJournal(ctx, entry.ID); err != nil {
+		t.Fatalf("process embedding: %v", err)
+	}
+
+	var count int
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT count(*) FROM journal_embeddings WHERE journal_id = $1`, entry.ID,
+	).Scan(&count); err != nil {
+		t.Fatalf("count embeddings: %v", err)
+	}
+	if count == 0 {
+		t.Fatal("expected embeddings before the draft transition")
+	}
+
+	updated := do(t, router, http.MethodPatch, journalAPIPath(entry.ID), requestOptions{
+		token:   user.AccessToken,
+		headers: map[string]string{"If-Match": "1"},
+		body:    map[string]any{"status": "draft"},
+	})
+	if updated.Status != http.StatusOK {
+		t.Fatalf("draft transition = %d: %s", updated.Status, updated.Body)
+	}
+
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT count(*) FROM journal_embeddings WHERE journal_id = $1`, entry.ID,
+	).Scan(&count); err != nil {
+		t.Fatalf("count embeddings after draft transition: %v", err)
+	}
+	if count != 0 {
+		t.Errorf("embeddings after draft transition = %d, want 0", count)
+	}
+}
+
+func TestBackfillJobVariantsAreModelAndChunkingScoped(t *testing.T) {
 	router, db := newAPI(t, testConfig())
 	ctx := context.Background()
 	user := newTestUser(t, router)
@@ -309,18 +602,29 @@ func TestBackfillJobVariantsAreModelScoped(t *testing.T) {
 	hash := journal.ContentHash(entry.Content)
 	now := time.Now().UTC()
 
-	enqueue := func(model string) {
+	enqueue := func(model, chunkingVersion string) {
 		t.Helper()
 		if err := db.Gorm.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-			return queue.EnqueueJournalEmbeddingForModel(ctx, tx, user.User.ID, entry.ID, hash, model, now)
+			return queue.EnqueueJournalEmbeddingForModel(
+				ctx, tx, user.User.ID, entry.ID, hash, model,
+				chunkingVersion, now,
+			)
 		}); err != nil {
-			t.Fatalf("enqueue model %s: %v", model, err)
+			t.Fatalf("enqueue model %s chunking %s: %v", model, chunkingVersion, err)
 		}
 	}
 
-	enqueue("model-a")
-	enqueue("model-a")
-	enqueue("model-b")
+	chunkingV1 := journal.DefaultChunkOptions().Version()
+	chunkingV2 := journal.ChunkOptions{
+		MaxTokens:     1000,
+		MinTokens:     600,
+		OverlapTokens: 100,
+	}.Version()
+
+	enqueue("model-a", chunkingV1)
+	enqueue("model-a", chunkingV1)
+	enqueue("model-a", chunkingV2)
+	enqueue("model-b", chunkingV1)
 
 	var count int
 	if err := db.SQL.QueryRowContext(ctx,
@@ -330,8 +634,8 @@ func TestBackfillJobVariantsAreModelScoped(t *testing.T) {
 	).Scan(&count); err != nil {
 		t.Fatalf("count backfill jobs: %v", err)
 	}
-	if count != 2 {
-		t.Errorf("backfill jobs = %d, want 2 model-scoped jobs", count)
+	if count != 3 {
+		t.Errorf("backfill jobs = %d, want 3 model-and-chunking-scoped jobs", count)
 	}
 }
 

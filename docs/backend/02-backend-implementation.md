@@ -275,9 +275,11 @@ Initial job types:
 | `account.delete` | Purge user-owned data after account deletion |
 | `data.cleanup` | Perform eligible cleanup |
 
-Changing the embedding model or memory extraction prompt requires re-enqueuing
-derived work. Run `make backfill` and then let the worker process the jobs. The
-backfill command is idempotent per model and prompt version.
+Changing the embedding model, chunking configuration, or memory extraction
+prompt requires re-enqueuing derived work. Run `make backfill` and then let the
+worker process the jobs. The backfill command is idempotent per model, chunking
+version, and prompt version. Embedding job identity includes the content hash,
+embedding model, and chunking version.
 
 Job lifecycle:
 

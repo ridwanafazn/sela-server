@@ -241,15 +241,19 @@ Fields:
 - content_hash.
 - embedding: `vector(768)`.
 - embedding_model.
+- journal_version: the `journals.version` at embedding time.
+- chunking_version: the effective chunking configuration identifier.
 - created_at.
 
 Rules:
 
 - Embeddings are derived data and may be regenerated.
 - Do not duplicate `chunk_text` in this table. Store offsets and a content hash instead.
-- A change to source content or embedding model requires regeneration.
+- A change to source content, embedding model, or chunking configuration requires regeneration.
+- Retrieval MUST require `journal_version = journals.version` and the current `chunking_version`. A stale vector must never be paired with newer source text.
 - The vector dimension is fixed at 768 for the MVP embedding model. Changing it requires a migration and re-embedding.
 - HNSW or IVFFlat is chosen after measuring the dataset. The index must match the selected distance metric.
+- Migration `22` adds the version columns; existing rows are version `0` and become ineligible until re-embedded.
 
 ### conversations
 
@@ -753,17 +757,20 @@ Store:
 
 - Model identifier.
 - Source ID.
+- Source journal version.
+- Chunking version.
 - Chunk index.
 - Start and end offsets.
 - Source content hash.
 - Creation timestamp.
 
-When source content changes:
+When source content or chunking changes:
 
-1. Mark the previous embedding stale.
+1. Mark the previous embedding ineligible by advancing the source version or
+   chunking identifier.
 2. Queue regeneration.
 3. Generate a new embedding.
-4. Update the active version.
+4. Replace the active embeddings atomically.
 
 When a source is deleted:
 

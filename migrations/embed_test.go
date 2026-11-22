@@ -11,8 +11,8 @@ func TestLatestVersion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LatestVersion returned error: %v", err)
 	}
-	if latest != 21 {
-		t.Errorf("LatestVersion = %d, want 21", latest)
+	if latest != 22 {
+		t.Errorf("LatestVersion = %d, want 22", latest)
 	}
 }
 

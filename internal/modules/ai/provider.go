@@ -22,13 +22,14 @@ type Message struct {
 
 // GenerateRequest is a provider-independent generation request.
 type GenerateRequest struct {
-	Model          string
-	System         string
-	Messages       []Message
-	Temperature    float64
-	MaxTokens      int
-	ResponseSchema json.RawMessage
-	SessionID      string
+	Model           string
+	System          string
+	Messages        []Message
+	Temperature     float64
+	MaxTokens       int
+	ResponseSchema  json.RawMessage
+	SessionID       string
+	ReasoningEffort string
 }
 
 // Usage records token consumption.

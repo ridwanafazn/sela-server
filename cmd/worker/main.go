@@ -278,7 +278,8 @@ func runBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *
 			hash := journal.ContentHash(target.Content)
 			err := db.Gorm.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 				if err := queue.EnqueueJournalEmbeddingForModel(
-					ctx, tx, target.UserID, target.ID, hash, embeddingModel, now,
+					ctx, tx, target.UserID, target.ID, hash, embeddingModel,
+					journal.DefaultChunkOptions().Version(), now,
 				); err != nil {
 					return err
 				}

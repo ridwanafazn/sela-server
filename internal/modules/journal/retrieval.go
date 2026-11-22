@@ -42,12 +42,13 @@ type RetrievedJournal struct {
 
 // RetrievalService performs hybrid FTS + pgvector retrieval.
 type RetrievalService struct {
-	repo       *Repository
-	embeddings ai.EmbeddingProvider
-	model      string
-	dimension  int
-	log        *slog.Logger
-	now        func() time.Time
+	repo            *Repository
+	embeddings      ai.EmbeddingProvider
+	model           string
+	dimension       int
+	chunkingVersion string
+	log             *slog.Logger
+	now             func() time.Time
 }
 
 // NewRetrievalService creates the retrieval service.
@@ -56,21 +57,26 @@ func NewRetrievalService(
 	embeddings ai.EmbeddingProvider,
 	model string,
 	dimension int,
+	chunkingVersion string,
 	log *slog.Logger,
 ) *RetrievalService {
 	if dimension <= 0 {
 		dimension = 768
 	}
+	if chunkingVersion == "" {
+		chunkingVersion = DefaultChunkOptions().Version()
+	}
 	if log == nil {
 		log = slog.Default()
 	}
 	return &RetrievalService{
-		repo:       repo,
-		embeddings: embeddings,
-		model:      model,
-		dimension:  dimension,
-		log:        log,
-		now:        time.Now,
+		repo:            repo,
+		embeddings:      embeddings,
+		model:           model,
+		dimension:       dimension,
+		chunkingVersion: chunkingVersion,
+		log:             log,
+		now:             time.Now,
 	}
 }
 
@@ -204,7 +210,14 @@ func (s *RetrievalService) vectorCandidates(ctx context.Context, userID, query s
 		return nil, ai.ErrDimensionMismatch
 	}
 
-	return s.repo.VectorCandidates(ctx, userID, vectorString(response.Embeddings[0]), s.model, 30)
+	return s.repo.VectorCandidates(
+		ctx,
+		userID,
+		vectorString(response.Embeddings[0]),
+		s.model,
+		s.chunkingVersion,
+		30,
+	)
 }
 
 // buildTextQuery converts a natural-language message into an OR tsquery so a

@@ -164,6 +164,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		embeddings,
 		cfg.AI.EmbeddingModelName(),
 		cfg.AI.EmbeddingDimension,
+		journal.DefaultChunkOptions().Version(),
 		log,
 	)
 	memoryRepo := memory.NewRepository(db.Gorm)

@@ -1,6 +1,7 @@
 # Staging Validation
 
-> Historical snapshot at schema `17`. Current staging uses schema `21`; see
+> Historical snapshot at schema `17`. At the time of this validation, staging
+> used schema `21`. Current repository code expects schema `22`; see
 > `docs/backend/13-staging-runbook.md` and `docs/backend/20-phase-4b.md`.
 
 Date: 2026-11-21

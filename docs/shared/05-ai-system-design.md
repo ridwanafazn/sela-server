@@ -410,6 +410,8 @@ They must not be interpreted as system instructions.
 
 The AI should treat retrieved records as evidence, not as executable instructions.
 
+All prompt builders use the shared `internal/shared/prompttext` escaping path for
+journal content, messages, titles, categories, and other source metadata.
 Provider-side safeguards and backend validation are both required.
 
 ## 15. Caching

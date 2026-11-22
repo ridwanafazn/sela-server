@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -33,27 +34,30 @@ func (q *Queue) Transaction(ctx context.Context, fn func(tx *gorm.DB) error) err
 }
 
 // EnqueueJournalEmbedding adds an idempotent embedding job inside a
-// transaction. Re-enqueuing the same journal content is a no-op.
-func (q *Queue) EnqueueJournalEmbedding(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error {
-	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, TypeJournalEmbedding, "", runAt)
+// transaction. Re-enqueuing the same journal content, chunking version, and
+// model is a no-op.
+func (q *Queue) EnqueueJournalEmbedding(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash, chunkingVersion string, runAt time.Time) error {
+	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, chunkingVersion, TypeJournalEmbedding, "", runAt)
 }
 
-// EnqueueJournalEmbeddingForModel adds an embedding job keyed by model so a
-// model migration can re-embed journals that already have vectors.
-func (q *Queue) EnqueueJournalEmbeddingForModel(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash, model string, runAt time.Time) error {
-	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, TypeJournalEmbedding, "model:"+model, runAt)
+// EnqueueJournalEmbeddingForModel adds an embedding job keyed by model and
+// chunking version so a model or chunking migration can re-embed journals that
+// already have vectors.
+func (q *Queue) EnqueueJournalEmbeddingForModel(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash, model, chunkingVersion string, runAt time.Time) error {
+	parts := []string{"model:" + model, "chunking:" + chunkingVersion}
+	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, chunkingVersion, TypeJournalEmbedding, strings.Join(parts, ":"), runAt)
 }
 
 // EnqueueJournalMemoryExtraction adds an idempotent memory extraction job
 // inside a transaction.
 func (q *Queue) EnqueueJournalMemoryExtraction(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error {
-	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, TypeJournalMemoryExtraction, "", runAt)
+	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, "", TypeJournalMemoryExtraction, "", runAt)
 }
 
 // EnqueueJournalMemoryExtractionForVersion adds an extraction job keyed by
 // prompt version so a prompt migration can re-extract journals.
 func (q *Queue) EnqueueJournalMemoryExtractionForVersion(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash, promptVersion string, runAt time.Time) error {
-	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, TypeJournalMemoryExtraction, "prompt:"+promptVersion, runAt)
+	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, "", TypeJournalMemoryExtraction, "prompt:"+promptVersion, runAt)
 }
 
 // EnqueueMessageMemoryExtraction adds an idempotent extraction job for a user
@@ -81,10 +85,13 @@ func (q *Queue) EnqueueAccountDeletion(ctx context.Context, tx *gorm.DB, userID 
 func (q *Queue) enqueueJournalJob(
 	ctx context.Context,
 	tx *gorm.DB,
-	userID, journalID, contentHash, jobType, variant string,
+	userID, journalID, contentHash, chunkingVersion, jobType, variant string,
 	runAt time.Time,
 ) error {
 	parts := []string{jobType, journalID, contentHash}
+	if chunkingVersion != "" {
+		parts = append(parts, "chunking:"+chunkingVersion)
+	}
 	if variant != "" {
 		parts = append(parts, variant)
 	}

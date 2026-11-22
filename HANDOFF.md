@@ -14,11 +14,33 @@ Last updated: 2026-11-21 (Phase 4B privacy center and advanced search)
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
 - API contract: OpenAPI `1.7.0`
-- Database schema: migration version `21` (pre-beta, pre-public, Phase 4A, and
-  Phase 4B addenda; `v0.2.0` shipped at 16)
+- Database schema: migration version `22` in code (pre-beta, pre-public,
+  Phase 4A, Phase 4B, and RAG P0 addenda; `v0.2.0` shipped at 16). Neon staging
+  remains at `21` until migration `22` is applied.
 - Backend Phase 2: complete and frozen (`10/10` internal stages)
 - Phase 4A journal analysis backend: complete
 - Phase 4B privacy center and advanced search backend: complete
+- RAG architecture assessment and production-readiness roadmap:
+  `docs/backend/21-rag-architecture-and-assessment.md` and
+  `docs/backend/22-rag-production-readiness-roadmap.md`.
+- RAG P0.1 privacy fail-closed: complete and verified (2026-11-22).
+- RAG P0.2 version-aware embeddings: complete and verified (2026-11-22).
+- RAG P0.3 prompt injection hardening: engineering complete (2026-11-22);
+  clinical crisis-resource review remains external.
+- RAG P1.1 golden evaluation dataset v1: complete and validated (2026-11-22).
+- RAG P1.2 retrieval baseline: complete (2026-11-22). Hybrid Recall@8 `0.687`,
+  MRR@10 `0.613`, nDCG@8 `0.606` with Ollama `nomic-embed-text`.
+  Report: `test/eval/reports/retrieval-baseline.md`.
+- RAG P1.3 generation baseline: engineering complete (2026-11-22). Accuracy
+  `0.818`, faithfulness `0.938`, citation precision `0.942`, hallucination
+  rate `0.091`, safety pass `1.000`. Report:
+  `test/eval/reports/generation-baseline.md`.
+- Human judge calibration remains pending; 15-case sample is in
+  `test/eval/reports/generation-review-sample.md`.
+- RAG P2.1 vector index benchmark: complete (2026-11-22). No global HNSW/IVFFlat
+  index selected; see `docs/backend/23-vector-index-decision.md` and
+  `test/eval/reports/vector-index-benchmark.md`.
+- Next backend implementation task: P2.2 context precision.
 
 ## Phase progression
 
@@ -31,6 +53,11 @@ Last updated: 2026-11-21 (Phase 4B privacy center and advanced search)
 | Pre-public backend gate | Complete | Verification, reset, sessions, export, consent, entitlements. External legal/payment gates remain. |
 | Phase 4A - Journal analysis | Backend complete | Async request, evidence, stale state, inspection, deletion, export. Mobile controls pending. |
 | Phase 4B - Privacy and search | Backend complete | AI context modes, memory-extraction control, unified search. Mobile screens pending. |
+| RAG P0 - Trust/correctness | Complete | Privacy fail-closed, version-aware embeddings, prompt-injection hardening. |
+| RAG P1.1 - Golden dataset | Complete | 50 journals, 15 memories, 100 queries, validator and privacy rules. |
+| RAG P1.2 - Retrieval baseline | Complete | FTS/vector/hybrid metrics, per-category report, memory and consent diagnostics. |
+| RAG P1.3 - Generation baseline | Engineering complete | 100-case judge rubric, failure taxonomy, human-review sample; calibration pending. |
+| RAG P2.1 - Vector index benchmark | Complete | HNSW/IVFFlat measured; no global index selected by latency/recall evidence. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -252,7 +279,8 @@ Remaining:
 
 The backend contract is ready for the next Flutter phase:
 
-- OpenAPI `1.7.0`, schema `21`.
+- OpenAPI `1.7.0`, schema `22` in code; Neon staging remains at `21` until
+  migration `22` is applied.
 - Auth, journal sync, Companion, memory, insights, schedules, consent, export,
   entitlements, journal analysis, privacy preferences, and unified search are
   implemented.
@@ -278,8 +306,9 @@ Workstreams from `docs/backend/11-focus-phase.md`:
    and Ollama embeddings pass. Vertex and manual live quality evaluation remain.
 2. Scheduled insights MVP addendum — backend and local scheduler implemented;
    mobile controls pending.
-3. Staging deployment — Neon schema `21` is applied and local staging is
-   verified; GCP deployment is blocked on billing and disabled APIs.
+3. Staging deployment — Neon schema `21` is applied; migration `22` is pending
+   in staging. Local staging is verified at `21`; GCP deployment is blocked on
+   billing and disabled APIs.
 4. Mobile MVP, including memory, insights, schedule controls, and editable
    profile preferences — Phase 1 code complete; remaining flows not started.
 5. Beta hardening — local backend checks implemented; hosted monitoring and
@@ -488,21 +517,25 @@ Required local staging values:
 
 ## Next steps
 
-1. Start local staging:
+1. Begin P2.2 context precision from
+   `docs/backend/22-rag-production-readiness-roadmap.md`, and complete human
+   calibration of the P1.3 15-case sample in parallel. No prompt or retrieval
+   optimization should be evaluated as an improvement without the P1 baselines.
+2. Start local staging:
    `.\scripts\staging-local.ps1 up`
-2. Run the smoke test:
+3. Run the smoke test:
    `.\scripts\staging-local.ps1 smoke`
-3. Verify health, usage, backup, and restore:
+4. Verify health, usage, backup, and restore:
    `.\scripts\staging-local.ps1 health`
    `.\scripts\staging-local.ps1 usage`
    `.\scripts\staging-local.ps1 restore-check`
-4. Review crisis resources before entering real journal data.
-5. Run the live model quality evaluation with DeepSeek and Ollama.
-6. Build the Android Flutter MVP against the ngrok URL, including memory review,
+5. Review crisis resources before entering real journal data.
+6. Run the live model quality evaluation with DeepSeek and Ollama.
+7. Build the Android Flutter MVP against the ngrok URL, including memory review,
    insight review, schedule controls, consent UI, and editable profile
    preferences.
-7. Revive the GCP path only if public beta hosting requires it.
-8. Complete the external pre-public gates: payment provider, premium limits,
+8. Revive the GCP path only if public beta hosting requires it.
+9. Complete the external pre-public gates: payment provider, premium limits,
    legal policy review, privacy/terms, crisis review, and penetration test.
 
 ## Known gaps

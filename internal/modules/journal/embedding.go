@@ -13,16 +13,22 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 )
 
+// ErrEmbeddingStale indicates that a journal changed or became ineligible
+// while an embedding job was in flight. The result must not overwrite newer
+// embeddings.
+var ErrEmbeddingStale = errors.New("journal embedding is stale")
+
 // EmbeddingService generates and replaces journal vectors.
 type EmbeddingService struct {
-	repo       *Repository
-	embeddings ai.EmbeddingProvider
-	model      string
-	provider   string
-	dimension  int
-	options    ChunkOptions
-	usage      *aiusage.Service
-	log        *slog.Logger
+	repo            *Repository
+	embeddings      ai.EmbeddingProvider
+	model           string
+	provider        string
+	dimension       int
+	options         ChunkOptions
+	chunkingVersion string
+	usage           *aiusage.Service
+	log             *slog.Logger
 }
 
 // NewEmbeddingService creates the embedding pipeline.
@@ -40,16 +46,30 @@ func NewEmbeddingService(
 	if log == nil {
 		log = slog.Default()
 	}
+	options := DefaultChunkOptions()
 	return &EmbeddingService{
-		repo:       repo,
-		embeddings: embeddings,
-		model:      model,
-		provider:   provider,
-		dimension:  dimension,
-		options:    DefaultChunkOptions(),
-		usage:      usage,
-		log:        log,
+		repo:            repo,
+		embeddings:      embeddings,
+		model:           model,
+		provider:        provider,
+		dimension:       dimension,
+		options:         options,
+		chunkingVersion: options.Version(),
+		usage:           usage,
+		log:             log,
 	}
+}
+
+// WithChunkOptions overrides the chunking configuration. It is primarily used
+// by tests and future configuration changes; the job identity changes with the
+// resulting chunking version.
+func (s *EmbeddingService) WithChunkOptions(options ChunkOptions) *EmbeddingService {
+	if options.MaxTokens <= 0 {
+		options = DefaultChunkOptions()
+	}
+	s.options = options
+	s.chunkingVersion = options.Version()
+	return s
 }
 
 // ProcessJournal chunks, embeds, and atomically replaces a journal's vectors.
@@ -132,7 +152,24 @@ func (s *EmbeddingService) ProcessJournal(ctx context.Context, journalID string)
 		})
 	}
 
-	if err := s.repo.ReplaceEmbeddings(ctx, journalID, entry.UserID, chunks, response.Embeddings, model); err != nil {
+	if err := s.repo.ReplaceEmbeddings(
+		ctx,
+		journalID,
+		entry.UserID,
+		entry.Version,
+		s.chunkingVersion,
+		chunks,
+		response.Embeddings,
+		model,
+	); err != nil {
+		if errors.Is(err, ErrEmbeddingStale) {
+			s.log.DebugContext(ctx, "skipped stale journal embedding",
+				slog.String("journal_id", journalID),
+				slog.Int("journal_version", entry.Version),
+				slog.String("chunking_version", s.chunkingVersion),
+			)
+			return nil
+		}
 		return err
 	}
 
@@ -140,6 +177,8 @@ func (s *EmbeddingService) ProcessJournal(ctx context.Context, journalID string)
 		slog.String("journal_id", journalID),
 		slog.Int("chunks", len(chunks)),
 		slog.String("model", model),
+		slog.String("chunking_version", s.chunkingVersion),
+		slog.Int("journal_version", entry.Version),
 		slog.Int("input_tokens", response.Usage.InputTokens),
 	)
 	return nil

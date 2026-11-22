@@ -17,6 +17,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
+	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -163,7 +164,11 @@ func (s *ExtractionService) ProcessJournal(ctx context.Context, journalID string
 		)
 		return nil
 	}
-	if !s.extractionEnabled(ctx, entry.UserID, "journal", journalID) {
+	enabled, err := s.extractionEnabled(ctx, entry.UserID, "journal", journalID)
+	if err != nil {
+		return err
+	}
+	if !enabled {
 		return nil
 	}
 
@@ -194,7 +199,11 @@ func (s *ExtractionService) ProcessMessage(ctx context.Context, messageID string
 		)
 		return nil
 	}
-	if !s.extractionEnabled(ctx, message.UserID, "message", messageID) {
+	enabled, err := s.extractionEnabled(ctx, message.UserID, "message", messageID)
+	if err != nil {
+		return err
+	}
+	if !enabled {
 		return nil
 	}
 
@@ -207,18 +216,18 @@ func (s *ExtractionService) ProcessMessage(ctx context.Context, messageID string
 	})
 }
 
-func (s *ExtractionService) extractionEnabled(ctx context.Context, userID, sourceType, sourceID string) bool {
+func (s *ExtractionService) extractionEnabled(ctx context.Context, userID, sourceType, sourceID string) (bool, error) {
 	if s.privacy == nil {
-		return true
+		return true, nil
 	}
 	enabled, err := s.privacy.MemoryExtractionEnabled(ctx, userID)
 	if err != nil {
-		s.log.WarnContext(ctx, "memory extraction privacy lookup failed",
+		s.log.WarnContext(ctx, "memory extraction privacy lookup failed; failing closed",
 			slog.String("source_type", sourceType),
 			slog.String("source_id", sourceID),
 			slog.String("error", err.Error()),
 		)
-		return true
+		return false, fmt.Errorf("load memory extraction preference: %w", err)
 	}
 	if !enabled {
 		s.log.DebugContext(ctx, "skipped memory extraction by privacy preference",
@@ -226,7 +235,7 @@ func (s *ExtractionService) extractionEnabled(ctx context.Context, userID, sourc
 			slog.String("source_id", sourceID),
 		)
 	}
-	return enabled
+	return enabled, nil
 }
 
 func (s *ExtractionService) process(ctx context.Context, source *extractionSource) error {
@@ -537,7 +546,7 @@ func extractionInput(source *extractionSource) string {
 			"<message id=%q date=%q role=\"user\">\n%s\n</message>",
 			source.ID,
 			source.OccurredAt.Format("2006-01-02"),
-			source.Content,
+			prompttext.Escape(source.Content),
 		)
 	default:
 		title := ""
@@ -548,8 +557,8 @@ func extractionInput(source *extractionSource) string {
 			"<journal id=%q date=%q title=%q>\n%s\n</journal>",
 			source.ID,
 			source.OccurredAt.Format("2006-01-02"),
-			title,
-			source.Content,
+			prompttext.Escape(title),
+			prompttext.Escape(source.Content),
 		)
 	}
 }

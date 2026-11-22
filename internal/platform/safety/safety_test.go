@@ -93,3 +93,17 @@ func TestEscalationMessageContainsResources(t *testing.T) {
 		t.Error("escalation message contains an ordinary reflection prompt")
 	}
 }
+
+func TestEscalationMessageContainsResourcesForEnglish(t *testing.T) {
+	service, err := NewService("")
+	if err != nil {
+		t.Fatalf("NewService: %v", err)
+	}
+
+	message := service.EscalationMessage("en", "America/New_York")
+	for _, expected := range []string{"911", "988", "not an emergency service", "cannot replace professional care"} {
+		if !strings.Contains(strings.ToLower(message), strings.ToLower(expected)) {
+			t.Errorf("message is missing %q: %s", expected, message)
+		}
+	}
+}

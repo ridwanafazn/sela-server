@@ -18,6 +18,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
+	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -173,13 +174,13 @@ func (s *GenerationService) Process(
 	if s.privacy != nil {
 		mode, err := s.privacy.AIContextMode(ctx, userID)
 		if err != nil {
-			s.log.WarnContext(ctx, "insight privacy preference lookup failed",
+			s.log.WarnContext(ctx, "insight privacy preference lookup failed; failing closed",
 				slog.String("job_id", jobID),
 				slog.String("error", err.Error()),
 			)
-		} else {
-			allowJournals, allowMemories = privacy.ContextPolicy(mode)
+			return nil, fmt.Errorf("load insight privacy preference: %w", err)
 		}
+		allowJournals, allowMemories = privacy.ContextPolicy(mode)
 	}
 	if !allowJournals {
 		return insufficientResult("Personal context is disabled in your privacy settings. Enable journals and conversations to generate an insight."), nil
@@ -461,7 +462,10 @@ func buildInsightContext(sources []SourceRecord) (string, map[string]bool) {
 		if available < 80 {
 			break
 		}
-		content := truncateRunes(source.Content, minInt(maxSourceContentRunes, available))
+		content := truncateRunes(
+			prompttext.Escape(source.Content),
+			minInt(maxSourceContentRunes, available),
+		)
 		if strings.TrimSpace(content) == "" {
 			continue
 		}
@@ -483,7 +487,12 @@ func sourceHeader(source SourceRecord) string {
 		if source.Title != nil {
 			title = *source.Title
 		}
-		return fmt.Sprintf("<journal id=%q date=%q title=%q>\n", source.ID, source.Date.Format("2006-01-02"), title)
+		return fmt.Sprintf(
+			"<journal id=%q date=%q title=%q>\n",
+			source.ID,
+			source.Date.Format("2006-01-02"),
+			prompttext.Escape(title),
+		)
 	case "message":
 		return fmt.Sprintf("<message id=%q date=%q>\n", source.ID, source.Date.Format("2006-01-02"))
 	default:
@@ -491,7 +500,12 @@ func sourceHeader(source SourceRecord) string {
 		if source.Category != nil {
 			category = *source.Category
 		}
-		return fmt.Sprintf("<memory id=%q date=%q category=%q>\n", source.ID, source.Date.Format("2006-01-02"), category)
+		return fmt.Sprintf(
+			"<memory id=%q date=%q category=%q>\n",
+			source.ID,
+			source.Date.Format("2006-01-02"),
+			prompttext.Escape(category),
+		)
 	}
 }
 

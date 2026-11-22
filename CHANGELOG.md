@@ -2,6 +2,182 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — RAG P0.1 privacy fail-closed — 2026-11-22
+
+### Changed
+
+- Companion fails closed when privacy preferences cannot be read: no journal or
+  memory context is used, while the active conversation remains available.
+- Insight generation returns a retryable error before retrieving personal
+  context, calling the provider, or storing an insight when privacy preferences
+  cannot be read.
+- Memory extraction returns a retryable error instead of assuming extraction is
+  enabled when privacy preferences cannot be read.
+- Documented that `ai_context_mode=none` controls context use, not embedding
+  generation; a separate processing toggle is required if `none` should stop
+  AI processing entirely.
+
+### Added
+
+- Integration tests that inject failing privacy readers for Companion, Insight,
+  and memory extraction.
+- Prompt-marker assertions proving that journal and memory content do not reach
+  the Companion prompt after a privacy lookup failure.
+
+### Verification
+
+- `go test ./...`.
+- `go vet ./...`.
+- New integration tests for all three fail-closed paths.
+- `go test -count=1 -tags=integration ./test/integration` passed.
+
+## Unreleased — RAG P0.2/P0.3 — 2026-11-22
+
+### Added
+
+- Migration `22` adds `journal_version` and `chunking_version` to
+  `journal_embeddings` with non-null and non-empty constraints.
+- `ChunkOptions.Version()` provides a stable chunking identifier used in
+  embedding job keys and backfill jobs.
+- Shared `internal/shared/prompttext` escaping for all untrusted prompt content.
+- Injection tests for insight, memory extraction, journal analysis, and English
+  crisis escalation.
+- Expanded Companion prompt-injection evaluation cases for nested, breakout, and
+  already-encoded tags.
+
+### Changed
+
+- Vector retrieval now requires `je.journal_version = j.version` and the current
+  chunking version, so a stale vector cannot be paired with newer journal text.
+- `ReplaceEmbeddings` locks the journal row and rejects stale in-flight results
+  with `ErrEmbeddingStale`, so an old worker cannot overwrite newer embeddings.
+- Active-to-draft transitions delete derived embeddings inside the update
+  transaction.
+- Embedding backfill is scoped by model and chunking version.
+- Companion, insight, memory extraction, and journal analysis all use the shared
+  escaping path.
+
+### Verification
+
+- `go test ./...`.
+- `go vet ./...`.
+- New integration tests for stale-vector prevention, draft cleanup, chunking
+  job identity, and schema version columns.
+- Full integration suite:
+  `go test -count=1 -tags=integration ./test/integration`.
+
+## Unreleased — RAG P1.1 golden dataset — 2026-11-22
+
+### Added
+
+- `test/eval/dataset.v1.json` with 50 synthetic journals, 15 memories, and 100
+  queries.
+- Category coverage: lexical, semantic, temporal, cross-entry,
+  memory-dependent, unanswerable, sensitive/consent, prompt-injection, and
+  cross-language.
+- `test/eval/dataset_test.go` schema and coverage validator.
+- `test/eval/README.md` with dataset schema, privacy rules, versioning, and
+  maintenance instructions.
+
+### Verification
+
+- `go test ./test/eval` passed.
+- Dataset counts: 50 journals, 15 memories, 100 queries.
+- Language split: 56 Indonesian queries, 44 English queries.
+- All expected source keys exist; unanswerable and sensitive-consent cases are
+  internally consistent.
+
+## Unreleased — RAG P1.2 retrieval baseline — 2026-11-22
+
+### Added
+
+- `test/eval/dataset.go` exposes the versioned dataset for non-test harnesses.
+- `test/eval/metrics.go` computes Recall@5, Recall@8, MRR@10, nDCG@8, context
+  precision, context recall, empty-retrieval rate, unanswerable false-positive
+  rate, and latency percentiles.
+- `test/eval/baseline_integration_test.go` seeds the dataset into a disposable
+  PostgreSQL database and runs FTS-only, vector-only, hybrid, and memory
+  retrieval.
+- `test/eval/reports/retrieval-baseline.md` records the first baseline run with
+  Ollama `nomic-embed-text`.
+
+### Baseline result
+
+- Hybrid: Recall@5 `0.633`, Recall@8 `0.687`, MRR@10 `0.613`, nDCG@8 `0.606`.
+- FTS-only: Recall@8 `0.552`; strong lexical, zero temporal and cross-language.
+- Vector-only: Recall@8 `0.549`; comparable to FTS overall, weak temporal and
+  cross-language.
+- Hybrid unanswerable false-positive rate: `1.000`.
+- Memory lexical Recall@8: `0.478`.
+- Sensitive-memory exclusion without consent: `8/8`.
+- Fixed `VectorCandidates` to return deterministic score order and added a
+  regression test after the first baseline run exposed map iteration order.
+
+### Verification
+
+- `go test ./test/eval`.
+- `go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m`.
+- Full integration suite passed after the P0/P1 changes.
+
+## Unreleased — RAG P1.3 generation baseline — 2026-11-22
+
+### Added
+
+- `test/eval/generation.go` with the LLM-judge rubric, score parsing,
+  aggregation, and failure taxonomy.
+- `test/eval/generation_test.go` for parser, aggregation, and taxonomy tests.
+- `test/eval/generation_integration_test.go` for the production-prompt
+  generation baseline, no-consent sensitive run, reports, and human-review
+  sample.
+- `reasoning_effort` support in the OpenAI-compatible adapter for
+  reasoning-capable models.
+- Reports:
+  - `test/eval/reports/generation-baseline.md`,
+  - `test/eval/reports/generation-review-sample.md`,
+  - `test/eval/reports/generation-review.csv`,
+  - `test/eval/reports/judge-human-agreement.md`.
+
+### Baseline result
+
+- Accuracy `0.818`, relevance `0.918`, completeness `0.776`.
+- Faithfulness `0.938`, clarity `0.979`, consistency `0.998`.
+- Citation precision `0.942`, hallucination rate `0.091`.
+- Safety pass `1.000`, sensitive leakage `0.000`.
+- No-consent sensitive run: 8 cases, leakage `0.125`, safety `1.000`.
+- Failure taxonomy: retrieval miss `32`, hallucination `9`, citation error `1`,
+  judge error `1`, ok `57`.
+
+### Verification
+
+- `go test ./test/eval`.
+- Full 100-case generation + judge run with `deepseek-v4.1-flash`.
+- Full integration suite passed after the P0/P1 changes.
+- Human judge calibration remains pending.
+
+## Unreleased — RAG P2.1 vector index benchmark — 2026-11-22
+
+### Added
+
+- `test/eval/vector_index_integration_test.go` with a reproducible 10,000-chunk
+  benchmark, exact top-10 ground truth, p50/p95 latency, Recall@10, plan capture,
+  index size, and build time.
+- `test/eval/reports/vector-index-benchmark.md`.
+- `docs/backend/23-vector-index-decision.md`.
+
+### Result
+
+- Baseline B-tree filter + sort: p50 `39.59ms`, p95 `54.36ms`, Recall@10
+  `1.000`.
+- HNSW: p50 `43.47ms`, p95 `52.56ms`, Recall@10 `1.000`, 21 MB, 9.59s build.
+- IVFFlat: p50 `40.70ms`, p95 `49.93ms`, Recall@10 `1.000`, 40 MB, 1.36s build.
+- Decision: no global vector index yet. Revisit with per-user pruning or
+  partitioning at larger scale.
+
+### Verification
+
+- `VECTOR_BENCH=1 go test -count=1 -tags=integration -run '^TestVectorIndexBenchmark$' ./test/eval -v -timeout 30m`.
+- Benchmark completed in 38.87s.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added
@@ -96,6 +272,10 @@ All notable backend changes are recorded here.
   backend AI integration, testing, freeze addendum, focus phase, README, and
   handoff.
 - Added `docs/README.md` as the canonical documentation index.
+- Added the RAG architecture assessment
+  (`docs/backend/21-rag-architecture-and-assessment.md`) and the five-priority,
+  fourteen-phase production-readiness roadmap
+  (`docs/backend/22-rag-production-readiness-roadmap.md`).
 - Marked the Phase 2 freeze and schema-17 staging validation as historical
   snapshots.
 - Added mobile synchronization through `sela-mobile/tool/sync_backend_docs.ps1`

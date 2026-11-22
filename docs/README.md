@@ -9,7 +9,7 @@ repository keeps read-only snapshots for development; see
 | Item | Value |
 |---|---|
 | API contract | OpenAPI `1.7.0` |
-| Database schema | migration `21` |
+| Database schema | migration `22` |
 | Backend Phase 2 | frozen at `v0.2.0` |
 | Phase 4A | per-entry journal analysis backend complete |
 | Phase 4B | privacy center and unified search backend complete |
@@ -66,6 +66,9 @@ Use this order when documents disagree:
 | `backend/18-prepublic.md` | Current | Verification, reset, sessions, export, consent |
 | `backend/19-journal-analysis.md` | Current | Per-entry analysis backend |
 | `backend/20-phase-4b.md` | Current | Privacy center, unified search, deferred 4B+ |
+| `backend/21-rag-architecture-and-assessment.md` | Current | RAG reference architecture, component audit, maturity assessment |
+| `backend/22-rag-production-readiness-roadmap.md` | Current | Five-priority, fourteen-phase production-readiness and research roadmap |
+| `backend/23-vector-index-decision.md` | Current | P2.1 benchmark and measured decision to defer a global vector index |
 
 ## Sync to the mobile repository
 

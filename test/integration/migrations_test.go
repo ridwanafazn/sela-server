@@ -191,6 +191,40 @@ func TestJournalsFullTextSearchAndIndexes(t *testing.T) {
 	assertIndexesExist(t, db, "journals", wantIndexes)
 }
 
+func TestJournalEmbeddingsVersionColumns(t *testing.T) {
+	db, _ := testdb.New(t)
+	ctx := context.Background()
+
+	var columns int
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT count(*)
+		 FROM information_schema.columns
+		 WHERE table_name = 'journal_embeddings'
+		   AND column_name IN ('journal_version', 'chunking_version')
+		   AND is_nullable = 'NO'`,
+	).Scan(&columns); err != nil {
+		t.Fatalf("read embedding columns: %v", err)
+	}
+	if columns != 2 {
+		t.Errorf("version columns = %d, want 2 non-null columns", columns)
+	}
+
+	var constraints int
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT count(*)
+		 FROM pg_constraint
+		 WHERE conname IN (
+		   'journal_embeddings_journal_version_check',
+		   'journal_embeddings_chunking_version_check'
+		 )`,
+	).Scan(&constraints); err != nil {
+		t.Fatalf("read embedding constraints: %v", err)
+	}
+	if constraints != 2 {
+		t.Errorf("version constraints = %d, want 2", constraints)
+	}
+}
+
 func TestAuthRateLimitTable(t *testing.T) {
 	db, _ := testdb.New(t)
 
@@ -343,8 +377,9 @@ func TestPhase2SchemaConstraints(t *testing.T) {
 	embeddingID := uuid.NewString()
 	exec(t, db,
 		`INSERT INTO journal_embeddings
-		 (id, journal_id, user_id, chunk_index, start_offset, end_offset, content_hash, embedding, embedding_model)
-		 VALUES ($1, $2, $3, 0, 0, 10, 'hash', $4::vector, 'text-embedding-004')`,
+		 (id, journal_id, user_id, chunk_index, start_offset, end_offset,
+		  content_hash, embedding, embedding_model, journal_version, chunking_version)
+		 VALUES ($1, $2, $3, 0, 0, 10, 'hash', $4::vector, 'text-embedding-004', 1, 'test-chunking/v1')`,
 		embeddingID, journalID, userID, vectorLiteral(768),
 	)
 
@@ -360,8 +395,9 @@ func TestPhase2SchemaConstraints(t *testing.T) {
 
 	_, err = db.SQL.ExecContext(ctx,
 		`INSERT INTO journal_embeddings
-		 (id, journal_id, user_id, chunk_index, start_offset, end_offset, content_hash, embedding, embedding_model)
-		 VALUES ($1, $2, $3, 1, 0, 10, 'hash', '[0,0,0]'::vector, 'wrong')`,
+		 (id, journal_id, user_id, chunk_index, start_offset, end_offset,
+		  content_hash, embedding, embedding_model, journal_version, chunking_version)
+		 VALUES ($1, $2, $3, 1, 0, 10, 'hash', '[0,0,0]'::vector, 'wrong', 1, 'test-chunking/v1')`,
 		uuid.NewString(), journalID, userID,
 	)
 	if err == nil {

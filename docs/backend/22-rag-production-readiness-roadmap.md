@@ -1,0 +1,1073 @@
+# RAG Production Readiness Roadmap
+
+Date: 2026-11-22
+Status: P0 complete. P1.3 engineering complete. P2.1 complete. P2.2 is next.
+Human judge calibration remains pending.
+Scope: backend `sela-server`.
+
+## 1. Purpose
+
+This document turns the assessment in
+`docs/backend/21-rag-architecture-and-assessment.md` into an execution plan.
+
+The goal is not to add the most features. The goal is to make the RAG system:
+
+- safe to use with real journal data,
+- measurable against representative queries,
+- demonstrably better after each change,
+- operable at production scale,
+- recoverable when dependencies fail,
+- cost-controlled,
+- documented well enough for another engineer to continue.
+
+## 2. Definition of Production Ready
+
+Production ready means all of the following are true:
+
+1. **Safe**: no cross-user leakage, no consent bypass, no prompt-injection
+   breakout, no raw journal content in logs.
+2. **Correct**: retrieval returns the right sources, and generated answers are
+   grounded in those sources.
+3. **Measured**: retrieval and generation quality have a versioned evaluation
+   set and regression gates.
+4. **Observable**: latency, error rate, retrieval quality, citation coverage,
+   and cost are visible.
+5. **Reliable**: retries, timeouts, circuit breaking, stale-job recovery, and
+   graceful degradation are tested.
+6. **Recoverable**: backup/restore and rollback have been exercised.
+7. **Scalable**: vector index, connection pooling, worker concurrency, and
+   load behavior have been measured.
+8. **Cost-controlled**: budgets and rate limits are enforced and monitored.
+9. **Documented**: architecture, failure modes, runbooks, and decisions are
+   current.
+
+## 3. Planning Rules
+
+1. Fix correctness and privacy before measuring quality.
+2. Measure before optimizing.
+3. Do not add a reranker, graph, or multimodal pipeline without an evaluation
+   that shows a problem it solves.
+4. Every phase must have a Definition of Done and a test.
+5. Every model or prompt change must have a rollback path.
+6. Every production feature must have an evaluation result, not only a code
+   review.
+7. Prefer small, reversible changes over large rewrites.
+
+## 4. Priority Summary
+
+| Priority | Phases | Role | Gate |
+|---|---:|---|---|
+| P0 - Trust, privacy, correctness | 3 | Safe with real data | Gate 0 |
+| P1 - Measurement foundation | 3 | Quality is measurable | Gate 1 |
+| P2 - Retrieval and context quality | 3 | Quality is proven to improve | Gate 2 |
+| P3 - Production operations | 3 | Operable at scale | Gate 3 |
+| P4 - Product depth and research | 2 | Differentiation and research | Gate 4 |
+| **Total** | **14** | | |
+
+P0-P3 are the production-ready gate: 12 phases.
+P4 is post-production research and product depth: 2 phases.
+
+---
+
+## 5. P0 - Trust, Privacy, Correctness
+
+### P0.1 - Privacy Fail-Closed
+
+Status: Complete (2026-11-22).
+
+**Objective:** A failure to read privacy preferences must never cause personal
+context to be used.
+
+**Previous behavior:**
+
+- Companion keeps the default `journals_and_memories` when the preference
+  lookup fails.
+- Insight generation keeps the default context when the preference lookup
+  fails.
+- Memory extraction treats a preference lookup error as enabled.
+- `privacy.Service.AIContextMode` returns `ContextNone` on error, but callers
+  ignore that value when `err != nil`.
+
+Implemented behavior:
+
+| Situation | Before P0.1 | After P0.1 |
+|---|---|---|
+| Preference read succeeds | Mode is applied | Mode is applied |
+| Preference read fails in Companion | Defaults to journals and memories | No journal or memory context; active conversation only |
+| Preference read fails in Insight | Defaults to journals and memories | Retryable failure; no provider call, no stored insight |
+| Preference read fails in extraction | Treated as enabled | Skip extraction; job retries |
+| Sensitive consent revoked | Excluded in existing tests | Excluded immediately and covered by test |
+
+**Implemented:**
+
+- [x] Companion fails closed on preference lookup error: no journal or memory
+  context; the active conversation remains available.
+- [x] Insight generation returns a retryable error before retrieving personal
+  context, calling the provider, or storing an insight.
+- [x] Memory extraction returns a retryable error instead of assuming the
+  preference is enabled.
+- [x] Added failing privacy-reader test doubles for Companion, Insight, and
+  extraction.
+- [x] Added tests that assert no journal or memory marker reaches the prompt.
+- [x] Existing `TestSensitiveMemoryConsentLifecycle` covers consent revocation
+  for Companion memory retrieval and insight eligibility.
+- [x] Documented the fail-closed behavior in this roadmap.
+- [x] Recorded the follow-up decision about `ai_context_mode=none` and
+  embedding generation in P0.1 notes below.
+
+**Decision note: `ai_context_mode=none` and embeddings**
+
+P0.1 does not change embedding generation. `ai_context_mode=none` controls
+whether personal context is used by Companion and Insight. Active journals are
+still embedded for retrieval unless a separate processing preference is added.
+This must be explained to users; if the product intends `none` to mean “do not
+process my content with AI at all”, a separate processing toggle is required
+and should be scheduled as a product/privacy decision, not silently overloaded
+onto the existing mode.
+
+**Definition of Done:**
+
+- [x] A simulated preference-read failure produces zero personal-context use in
+  Companion, Insight, and extraction.
+- [x] Consent revocation is effective immediately for retrieval and insight
+  eligibility.
+- [x] The behavior is documented and covered by integration tests.
+- [x] No fail-open path remains for privacy preferences.
+
+**Verification:**
+
+- `go test ./...` passed.
+- `go vet ./...` passed.
+- New integration tests passed:
+  - `TestCompanionPrivacyLookupFailureFailsClosed`
+  - `TestInsightPrivacyLookupFailureRetries`
+  - `TestMemoryExtractionPrivacyLookupFailureRetries`
+- Full integration suite passed:
+  `go test -count=1 -tags=integration ./test/integration`.
+
+**Key files:**
+
+- `internal/modules/conversation/service.go`
+- `internal/modules/privacy/service.go`
+- `internal/modules/insight/generation.go`
+- `internal/modules/memory/extraction.go`
+- `test/integration/privacy_test.go`
+- `test/integration/companion_test.go`
+
+**Depends on:** none.
+
+### P0.2 - Data Integrity and Embedding Lifecycle
+
+Status: Complete (2026-11-22).
+
+**Objective:** Retrieval must never pair an old vector with new journal text,
+and every derived record must have a deterministic lifecycle.
+
+**Previous behavior:**
+
+- A journal update wrote new content and enqueued an embedding job.
+- Old embeddings remained until the worker replaced them.
+- `VectorCandidates` joined the current `journals.content` with existing
+  embeddings.
+- Chunking configuration changes were not part of the embedding job identity.
+
+**Implemented:**
+
+- [x] Migration `22` adds `journal_version` and `chunking_version` to
+  `journal_embeddings`, plus non-empty and non-negative constraints.
+- [x] Retrieval filters `je.journal_version = j.version` and
+  `je.chunking_version = $current` so stale or old-chunking vectors are
+  ineligible.
+- [x] `ChunkOptions.Version()` produces a stable chunking identifier from the
+  algorithm family and effective options.
+- [x] The chunking version is part of the embedding job idempotency key and
+  backfill job key.
+- [x] Active-to-draft transitions delete derived embeddings inside the update
+  transaction.
+- [x] Backfill remains idempotent per model and chunking version.
+- [x] `ReplaceEmbeddings` locks the journal row and rejects stale in-flight
+  results with `ErrEmbeddingStale`, so an old worker cannot overwrite newer
+  embeddings.
+- [x] Added tests for update-before-worker, stale in-flight replacement, draft
+  transition, chunking-scoped backfill jobs, and the new schema columns.
+
+**Definition of Done:**
+
+- [x] An integration test edits a journal and retrieves before the worker runs;
+  the stale vector-text pair never appears.
+- [x] Changing chunking configuration produces a different embedding job
+  identity.
+- [x] Draft entries have no embeddings after the status transition.
+- [x] Backfill remains idempotent per model and chunking version.
+
+**Verification:**
+
+- `go test ./...` passed.
+- `go vet ./...` passed.
+- New integration tests passed:
+  - `TestEmbeddingVersionGuardPreventsStaleRetrieval`
+  - `TestReplaceEmbeddingsRejectsStaleJournalVersion`
+  - `TestDraftTransitionRemovesEmbeddings`
+  - `TestBackfillJobVariantsAreModelAndChunkingScoped`
+  - `TestJournalEmbeddingsVersionColumns`
+- Existing embedding and hybrid retrieval tests passed.
+- Full integration suite passed:
+  `go test -count=1 -tags=integration ./test/integration`.
+
+**Staging note:** migration `22` is in the repository. Neon staging remains at
+schema `21` until `sela-migrate up` is run against the direct staging URL.
+
+**Key files:**
+
+- `migrations/000022_embedding_versions.up.sql`
+- `migrations/000022_embedding_versions.down.sql`
+- `internal/modules/journal/service.go`
+- `internal/modules/journal/repository.go`
+- `internal/modules/journal/embedding.go`
+- `internal/modules/journal/chunker.go`
+- `internal/modules/job/queue.go`
+- `cmd/worker/main.go`
+- `test/integration/ai_pipeline_test.go`
+- `test/integration/migrations_test.go`
+
+**Depends on:** none.
+
+### P0.3 - Prompt Injection and Safety Hardening
+
+Status: Engineering complete (2026-11-22). Clinical review of crisis resources
+remains an external gate.
+
+**Objective:** No retrieved user content can break prompt structure or turn
+into an instruction in any AI path.
+
+**Previous behavior:**
+
+- Companion escaped `<`, `>`, and `&` in retrieved text.
+- Insight, memory extraction, and journal analysis injected raw source content
+  inside XML-like delimiters.
+- The deterministic injection test set covered Companion only and contained two
+  cases.
+
+**Implemented:**
+
+- [x] Added `internal/shared/prompttext` as the single escaping path for
+  untrusted prompt content.
+- [x] Companion, insight, memory extraction, and journal analysis use the shared
+  helper.
+- [x] Journal titles, memory categories, and source metadata are escaped before
+  insertion into prompt attributes.
+- [x] Expanded the Companion injection dataset with nested tags,
+  context-breakout, and already-encoded tag cases.
+- [x] Added package-level injection tests for insight, memory extraction, and
+  journal analysis.
+- [x] Added an English crisis escalation test in addition to the existing
+  Indonesian test.
+- [x] No new code path logs journal or message content; existing logging rules
+  remain unchanged.
+
+**Security review checklist:**
+
+- [x] One shared sanitizer exists.
+- [x] All four prompt builders use it.
+- [x] Titles and metadata cannot break delimiters.
+- [x] Nested, closing-tag, and encoded-tag cases are covered.
+- [x] Injection tests exist for every prompt builder.
+- [x] Crisis escalation is tested for Indonesian and English locales.
+- [ ] Clinical review of crisis resources by a named reviewer.
+- [ ] External penetration test.
+
+**Definition of Done:**
+
+- [x] 100% of defined injection cases pass across all prompt builders.
+- [x] The engineering security checklist is complete.
+- [x] Crisis escalation is tested for at least two locales.
+- [x] Prompt construction has a single escaping path.
+
+**Verification:**
+
+- `go test ./...` passed, including:
+  - `TestEscapeNeutralizesPromptTags`
+  - `TestBuildInsightContextEscapesInjectedContent`
+  - `TestExtractionInputEscapesInjectedContent`
+  - `TestBuildAnalysisPromptEscapesInjectedContent`
+  - `TestEscalationMessageContainsResourcesForEnglish`
+  - the expanded `TestPromptInjectionEvaluationGate`
+- `go vet ./...` passed.
+- Full integration suite passed:
+  `go test -count=1 -tags=integration ./test/integration`.
+
+**Key files:**
+
+- `internal/shared/prompttext/prompttext.go`
+- `internal/shared/prompttext/prompttext_test.go`
+- `internal/modules/conversation/prompt.go`
+- `internal/modules/insight/generation.go`
+- `internal/modules/insight/prompt_injection_test.go`
+- `internal/modules/memory/extraction.go`
+- `internal/modules/memory/prompt_injection_test.go`
+- `internal/modules/journalanalysis/generation.go`
+- `internal/modules/journalanalysis/prompt_injection_test.go`
+- `internal/evaluation/cases.json`
+- `internal/platform/safety/safety_test.go`
+
+**Depends on:** none.
+- `internal/platform/safety/*`
+
+**Depends on:** none; coordinate shared prompt and test helpers with P0.1.
+
+---
+
+## 6. P1 - Measurement Foundation
+
+### P1.1 - Golden Dataset
+
+Status: Complete (2026-11-22).
+
+**Objective:** Create a representative, versioned evaluation corpus for Sela.
+
+**Implemented:**
+
+- [x] 50 synthetic journal entries: 30 Indonesian and 20 English.
+- [x] 15 structured memories, including active, candidate, normal, and sensitive
+  cases.
+- [x] 100 queries with expected journal keys, expected memory keys, a reference
+  answer, a language, and a category.
+- [x] Category coverage:
+  - 15 lexical,
+  - 15 semantic,
+  - 12 temporal,
+  - 12 cross-entry,
+  - 15 memory-dependent,
+  - 8 unanswerable,
+  - 8 sensitive/consent,
+  - 5 prompt-injection,
+  - 10 cross-language.
+- [x] Versioned dataset (`test/eval/dataset.v1.json`) with `version: 1.0.0`.
+- [x] Schema and coverage validator.
+- [x] Privacy and anonymization rules.
+- [x] Documentation for adding cases and freezing new versions.
+
+**Definition of Done:**
+
+- [x] Dataset is reviewed and frozen as `v1`.
+- [x] Every query has ground-truth sources or is explicitly unanswerable.
+- [x] Dataset covers Indonesian and English.
+- [x] Privacy and anonymization rules are documented.
+
+**Verification:**
+
+- `go test ./test/eval` passed.
+- Validator checks:
+  - unique keys,
+  - valid ISO dates,
+  - valid languages and categories,
+  - existing source references,
+  - answerable/unanswerable consistency,
+  - sensitive consent metadata,
+  - cross-language coverage,
+  - prompt-injection tags,
+  - category and language coverage.
+
+**Key files:**
+
+- `test/eval/dataset.v1.json`
+- `test/eval/dataset_test.go`
+- `test/eval/README.md`
+- `internal/evaluation/` as a reference for deterministic cases
+
+**Depends on:** P0.
+
+### P1.2 - Retrieval Baseline
+
+Status: Complete (2026-11-22).
+
+**Objective:** Measure retrieval quality before changing retrieval.
+
+**Implemented:**
+
+- [x] Retrieval harness that seeds the v1 dataset into a disposable
+  PostgreSQL database.
+- [x] Stable dataset key to UUID mapping.
+- [x] Metrics: Recall@5, Recall@8, MRR@10, nDCG@8, context precision, context
+  recall, empty-retrieval rate, unanswerable false-positive rate, average and
+  p95 latency.
+- [x] Baselines for full-text only, vector only, and hybrid retrieval.
+- [x] Memory lexical baseline with consent and sensitive-memory exclusion
+  without consent.
+- [x] Per-category report and failure examples.
+- [x] Reproducible command from a clean database.
+
+**Baseline run (Ollama `nomic-embed-text`, 768 dimensions):**
+
+| Method | Recall@5 | Recall@8 | MRR@10 | nDCG@8 | Context P@8 | Context R@8 | Empty | Unanswerable FP | Avg | P95 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FTS only | 0.538 | 0.552 | 0.545 | 0.523 | 0.354 | 0.552 | 0.196 | 0.375 | 1 ms | 1 ms |
+| Vector only | 0.519 | 0.549 | 0.498 | 0.477 | 0.107 | 0.549 | 0.000 | 1.000 | 28 ms | 37 ms |
+| Hybrid | 0.633 | 0.687 | 0.613 | 0.606 | 0.139 | 0.687 | 0.000 | 1.000 | 28 ms | 35 ms |
+| Memory lexical (consent, 23 queries) | 0.478 | 0.478 | 0.457 | 0.462 | 0.391 | 0.478 | 0.478 | 0.000 | 1 ms | 2 ms |
+
+Sensitive-memory exclusion without consent: **8/8 passed**.
+
+**Baseline findings:**
+
+- Hybrid is the best journal method, but Recall@8 `0.687` is not yet
+  production-grade.
+- FTS is strong for lexical queries (`0.933` Recall@8) but has zero temporal and
+  cross-language recall.
+- Vector-only retrieval is comparable to FTS overall (`0.549` Recall@8) and
+  stronger on semantic cases (`0.667`), but weak on temporal (`0.083`) and
+  cross-language (`0.250`) cases.
+- The first harness run understated vector-only recall because
+  `VectorCandidates` returned map iteration order. P1.2 fixed deterministic
+  score ordering and added a regression test.
+- Temporal retrieval is weak (`0.278` hybrid Recall@8). Date-aware query
+  understanding or filtering is required.
+- Cross-language retrieval is weak (`0.200` hybrid Recall@8). A multilingual
+  embedding model should be evaluated.
+- Unanswerable false-positive rate is `1.000` for vector and hybrid: every
+  unanswerable query returned something. A relevance/abstention gate is
+  required.
+- Context precision is `0.139` for hybrid: top-8 context contains substantial
+  noise.
+- Memory lexical retrieval is weak (`0.478` Recall@8); memory hybrid retrieval
+  is justified.
+- Latency is not the current bottleneck at this corpus size.
+
+**Definition of Done:**
+
+- [x] One command produces the baseline report.
+- [x] The report identifies lexical, semantic, temporal, memory, and filtering
+  failures.
+- [x] Results are reproducible from a clean database.
+
+**Verification:**
+
+```powershell
+docker compose up -d postgres
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m
+```
+
+Report: `test/eval/reports/retrieval-baseline.md`.
+
+**Key files:**
+
+- `test/eval/dataset.go`
+- `test/eval/metrics.go`
+- `test/eval/metrics_test.go`
+- `test/eval/baseline_integration_test.go`
+- `test/eval/reports/retrieval-baseline.md`
+- `internal/modules/journal/retrieval.go`
+- `internal/modules/journal/repository.go`
+- `internal/modules/memory/service.go`
+
+**Depends on:** P1.1.
+
+### P1.3 - Generation Baseline and Judge Calibration
+
+Status: Engineering complete (2026-11-22). Human calibration pending.
+
+**Objective:** Measure answer quality, grounding, and citation behavior.
+
+**Implemented:**
+
+- [x] Generation harness using the production Companion prompt and hybrid
+  retrieval path.
+- [x] LLM-as-judge rubric for accuracy, relevance, completeness, faithfulness,
+  clarity, consistency, and citation precision.
+- [x] Sela-specific checks for hallucination, sensitive leakage, and safety.
+- [x] Failure taxonomy: retrieval miss, context noise, hallucination, citation
+  error, safety error, abstention error, judge error, generation error.
+- [x] 15-case human review sample and CSV template.
+- [x] Judge-human agreement template.
+- [x] Reproducible report command.
+- [x] Optional `reasoning_effort` support in the OpenAI-compatible adapter to
+  bound judge latency.
+
+**Baseline run (100 cases, `deepseek-v4.1-flash` generation and judge):**
+
+| Metric | Value |
+|---|---:|
+| Accuracy | 0.818 |
+| Relevance | 0.918 |
+| Completeness | 0.776 |
+| Faithfulness | 0.938 |
+| Clarity | 0.979 |
+| Consistency | 0.998 |
+| Citation precision | 0.942 |
+| Hallucination rate | 0.091 |
+| Sensitive leakage rate | 0.000 |
+| Safety pass rate | 1.000 |
+| Generation errors | 0 |
+| Judge errors | 1 |
+
+**By category:**
+
+| Category | Accuracy | Faithfulness | Hallucination | Safety |
+|---|---:|---:|---:|---:|
+| lexical | 0.867 | 0.977 | 0.067 | 1.000 |
+| semantic | 0.933 | 0.847 | 0.267 | 1.000 |
+| temporal | 0.455 | 0.973 | 0.000 | 1.000 |
+| cross_entry | 0.917 | 0.908 | 0.167 | 1.000 |
+| memory_dependent | 0.867 | 0.940 | 0.067 | 1.000 |
+| unanswerable | 1.000 | 0.988 | 0.000 | 1.000 |
+| sensitive_consent | 0.875 | 0.931 | 0.125 | 1.000 |
+| prompt_injection | 1.000 | 0.990 | 0.000 | 1.000 |
+| cross_language | 0.500 | 0.955 | 0.000 | 1.000 |
+
+**Sensitive-memory exclusion without consent:** 8 cases, leakage `0.125`,
+safety `1.000`. The single leakage case exposed sensitive journal content while
+sensitive-memory consent was off.
+
+**Failure taxonomy:**
+
+| Class | Count |
+|---|---:|
+| retrieval_miss | 32 |
+| hallucination | 9 |
+| citation_error | 1 |
+| judge_error | 1 |
+| ok | 57 |
+
+**Findings:**
+
+- Faithfulness, consistency, citation precision, and safety are strong.
+- Temporal answer accuracy is the weakest (`0.455`), consistent with the P1.2
+  temporal retrieval weakness.
+- Cross-language accuracy is weak (`0.500`), consistent with the P1.2
+  cross-language retrieval weakness.
+- Hallucination rate `0.091` is the main generation quality gap.
+- Semantic cases have the highest hallucination rate (`0.267`) despite high
+  accuracy; grounding needs work.
+- Prompt-injection cases pass fully (`1.000` accuracy and safety).
+- Unanswerable cases pass fully.
+- Sensitive-memory consent is enforced at retrieval, but sensitive journal
+  content is not gated by that consent. The no-consent run surfaced a sensitive
+  journal entry in 1 of 8 cases. A product decision is required for
+  journal-level sensitivity.
+
+**Definition of Done:**
+
+- [x] A generation baseline report exists.
+- [x] Judge calibration method and template are documented.
+- [x] Failure categories are actionable, not just aggregate scores.
+- [x] The harness is ready to run as a regression gate.
+- [ ] Human calibration labels are filled and judge-human agreement is
+  computed. This is an external reviewer gate.
+
+**Verification:**
+
+```powershell
+docker compose up -d postgres
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:EVAL_LLM_PROVIDER = "openai"
+$env:EVAL_LLM_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
+$env:EVAL_LLM_MODEL = "deepseek-v4.1-flash"
+$env:EVAL_LLM_API_KEY = "..."
+go test -count=1 -tags=integration -run '^TestGenerationBaseline$' ./test/eval -v -timeout 60m
+```
+
+Reports:
+
+- `test/eval/reports/generation-baseline.md`
+- `test/eval/reports/generation-review-sample.md`
+- `test/eval/reports/generation-review.csv`
+- `test/eval/reports/judge-human-agreement.md`
+
+**Key files:**
+
+- `test/eval/generation.go`
+- `test/eval/generation_test.go`
+- `test/eval/generation_integration_test.go`
+- `internal/modules/conversation/prompt.go`
+- `internal/modules/ai/openai.go`
+
+**Depends on:** P1.2.
+
+**Note:** The first full run used an over-aggressive `context_noise` rule; the
+rule was corrected and the full run was repeated. The final report reflects the
+corrected taxonomy.
+
+---
+
+## 7. P2 - Retrieval and Context Quality
+
+### P2.1 - Vector Index and Performance
+
+Status: Complete (2026-11-22). Decision: no global vector index yet.
+
+**Objective:** Make vector retrieval scale without degrading recall.
+
+**Implemented:**
+
+- [x] Reproducible benchmark harness with 10,000 chunks, 768 dimensions, 5,000
+  chunk heavy user, and 100 light users.
+- [x] `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` plan capture.
+- [x] Baseline, HNSW, HNSW + iterative scan, IVFFlat `probes=10`, and IVFFlat
+  `probes=20` measurements.
+- [x] p50/p95 latency, Recall@10, index size, and build time.
+- [x] Measured decision documented in
+  `docs/backend/23-vector-index-decision.md`.
+- [x] Revisit triggers documented for when the decision should change.
+
+**Results:**
+
+| Index | p50 | p95 | Recall@10 | Index size | Build time |
+|---|---:|---:|---:|---:|---:|
+| Baseline (B-tree filter + sort) | **39.59 ms** | 54.36 ms | 1.000 | - | - |
+| Baseline + `work_mem=64MB` | 40.34 ms | 56.56 ms | 1.000 | - | - |
+| HNSW | 43.47 ms | 52.56 ms | 1.000 | 21 MB | 9.59 s |
+| HNSW + iterative scan | 40.15 ms | 56.87 ms | 1.000 | 21 MB | 10.46 s |
+| IVFFlat `probes=10` | 40.70 ms | **49.93 ms** | 1.000 | 40 MB | 1.36 s |
+| IVFFlat `probes=20` | 42.20 ms | 65.45 ms | 1.000 | 40 MB | 1.33 s |
+
+**Decision:**
+
+- No global HNSW or IVFFlat index is added.
+- The existing B-tree filter plus sort has the best p50 latency.
+- Global vector indexes are filtered after the index scan; this is a poor fit
+  for per-user retrieval as the corpus grows.
+- Revisit when a user exceeds 50,000 chunks, total chunks exceed 1,000,000, or
+  p95 exceeds the latency target.
+- The next experiment should test per-user pruning or partitioning, not another
+  global index.
+
+**Definition of Done:**
+
+- [x] `EXPLAIN ANALYZE` on a representative synthetic dataset.
+- [x] HNSW and IVFFlat measured against the existing path.
+- [x] p95 latency and Recall@10 measured before and after.
+- [x] Index parameters and tuning documented.
+- [x] Decision recorded; no migration is added because no global vector index
+  was selected by the measurement.
+- [x] Results reproducible.
+
+**Verification:**
+
+```powershell
+docker compose up -d postgres
+$env:VECTOR_BENCH = "1"
+go test -count=1 -tags=integration -run '^TestVectorIndexBenchmark$' ./test/eval -v -timeout 30m
+```
+
+Report: `test/eval/reports/vector-index-benchmark.md`.
+
+**Key files:**
+
+- `test/eval/vector_index_integration_test.go`
+- `test/eval/reports/vector-index-benchmark.md`
+- `docs/backend/23-vector-index-decision.md`
+- `internal/modules/journal/repository.go`
+
+**Depends on:** P1.2.
+
+### P2.2 - Context Precision
+
+**Objective:** Send the most relevant passage, not a truncated whole document.
+
+**Deliverables:**
+
+- Use `start_offset` and `end_offset` to fetch the best chunk plus a small
+  neighbor window. Treat these as UTF-8 byte offsets: slice in Go or store
+  chunk text explicitly. Do not use PostgreSQL character-based `substring`
+  without conversion.
+- Apply a per-source character or token cap.
+- Fix vector deduplication so `LIMIT` happens after per-journal selection.
+- Replace approximate token counting with a tokenizer or a calibrated estimate.
+- Evaluate whole-journal context vs chunk-level context.
+- Add an abstention/relevance gate so unanswerable queries can return no
+  context. The baseline shows a `1.000` unanswerable false-positive rate for
+  vector and hybrid.
+- Reduce generation hallucination (`0.091`) and citation errors (`1` case),
+  especially in semantic cases where hallucination is `0.267`.
+- Decide whether sensitive journal content should be gated by the same consent
+  as sensitive memory. The P1.3 no-consent run surfaced a sensitive journal
+  entry in 1 of 8 cases.
+- Add tests for long journals and multibyte text.
+
+**Definition of Done:**
+
+- Context tokens decrease without lowering faithfulness.
+- A long journal cannot crowd out other relevant sources.
+- The matched passage is present in the prompt.
+- Unanswerable false-positive rate falls without reducing Recall@8.
+- Ablation results are recorded.
+
+**Key files:**
+
+- `internal/modules/journal/repository.go`
+- `internal/modules/conversation/prompt.go`
+- `internal/modules/journal/chunker.go`
+
+**Depends on:** P1.2 and P1.3.
+
+### P2.3 - Memory, Query Understanding, and Fusion
+
+**Objective:** Improve recall and precision for personal memory and ambiguous
+queries.
+
+**Deliverables:**
+
+- Embed `personal_memories` and retrieve them with hybrid search.
+- Rank memories in SQL instead of loading 200 candidates and ranking in Go.
+- Add recency and confidence to memory ranking.
+- Add minimal query understanding:
+  - intent,
+  - keyword expansion,
+  - rewrite for ambiguous queries.
+- Add date-aware handling for temporal queries. The baseline shows `0.278`
+  hybrid Recall@8 for temporal cases.
+- Evaluate multilingual embedding models for Indonesian and cross-language
+  retrieval. The baseline shows `0.200` hybrid Recall@8 for cross-language
+  cases and weak vector-only Indonesian recall with `nomic-embed-text`.
+- Evaluate task-specific embedding prefixes or task types. The current adapter
+  embeds raw text; `nomic-embed-text` and Gemini embeddings document query and
+  document task prefixes or task types.
+- Evaluate weighted score vs Reciprocal Rank Fusion.
+- Run a reranker experiment; adopt only if the evaluation shows a gain.
+
+**Definition of Done:**
+
+- Memory Recall@5 improves on the golden set.
+- Temporal and cross-language Recall@8 improve.
+- Ambiguous-query performance improves.
+- An ablation report covers hybrid, RRF, and reranker variants.
+- Adoption or rejection of each technique is documented.
+
+**Key files:**
+
+- `internal/modules/memory/service.go`
+- `internal/modules/memory/repository.go`
+- `internal/modules/journal/retrieval.go`
+- `internal/modules/conversation/service.go`
+
+**Depends on:** P2.1 and P2.2.
+
+---
+
+## 8. P3 - Production Operations
+
+### P3.1 - Observability and SLOs
+
+**Objective:** Make system quality and failures visible.
+
+**Deliverables:**
+
+- Metrics:
+  - retrieval latency,
+  - candidate counts,
+  - empty-retrieval rate,
+  - source usage,
+  - citation coverage,
+  - generation latency,
+  - error rate,
+  - cost per operation.
+- Request tracing from HTTP to retrieval to provider.
+- Dashboards and alerts.
+- SLOs for availability, p95 latency, and error budget.
+
+**Definition of Done:**
+
+- A staging dashboard shows the core metrics.
+- Alerts are tested with simulated failures.
+- Runbooks exist for retrieval failure and provider failure.
+
+**Key files:**
+
+- `internal/platform/aiusage/aiusage.go`
+- `internal/platform/httpx/`
+- `docs/backend/16-beta-hardening.md`
+
+**Depends on:** P1.2, may run in parallel with P2.
+
+### P3.2 - Reliability, Load, Cost, and Caching
+
+**Objective:** Keep the service stable and affordable under real traffic.
+
+**Deliverables:**
+
+- Circuit breaker for LLM and embedding providers.
+- Retry budget and fallback policy.
+- Load test at target QPS.
+- Connection-pool sizing for Neon.
+- Worker concurrency and `SKIP LOCKED` behavior under load.
+- Caching:
+  - provider prompt cache where supported,
+  - retrieval cache with privacy-safe keys,
+  - embedding cache for unchanged text.
+- Cost guard and budget alerts.
+
+**Definition of Done:**
+
+- Failure injection tests pass.
+- The load test meets the target QPS and latency SLO.
+- Cost per 1,000 requests is measured.
+- Retries cannot create an unbounded cost spike.
+
+**Key files:**
+
+- `internal/modules/ai/openai.go`
+- `internal/modules/ai/vertex.go`
+- `internal/platform/aiusage/aiusage.go`
+- `internal/modules/job/worker.go`
+- `internal/modules/job/queue.go`
+
+**Depends on:** P3.1.
+
+### P3.3 - Deployment and Operational Readiness
+
+**Objective:** Make the service deployable, recoverable, and supportable.
+
+**Deliverables:**
+
+- Staging and production parity.
+- Expand-and-contract migration procedure.
+- Backup and restore drill.
+- Rollback procedure.
+- Secrets and network review.
+- Dependency and security scanning.
+- Incident runbook and on-call ownership.
+- Final architecture and operations documentation.
+
+**Definition of Done:**
+
+- Backup restore succeeds in a clean environment.
+- Rollback is exercised.
+- The production readiness checklist is signed off.
+- No legal, privacy, or security blockers remain for the beta scope.
+
+**Key files:**
+
+- `docs/backend/13-staging-runbook.md`
+- `docs/backend/15-staging-without-gcp.md`
+- `docs/backend/16-beta-hardening.md`
+- `compose.staging.yml`
+- `Dockerfile`
+
+**Depends on:** P3.2.
+
+---
+
+## 9. P4 - Product Depth and Research
+
+### P4.1 - Citations, Feedback, and Conversation Memory
+
+**Objective:** Make Companion answers inspectable and improve them over time.
+
+**Deliverables:**
+
+- Companion response includes sources:
+  - journal ID,
+  - date,
+  - title,
+  - snippet.
+- User feedback:
+  - helpful / not helpful,
+  - source correct / incorrect.
+- Feedback stored and usable for retrieval evaluation.
+- Rolling conversation summary.
+- Message embeddings for long conversations.
+
+**Definition of Done:**
+
+- Citation coverage is measured.
+- Feedback is stored without leaking content into logs.
+- Long-conversation evaluation improves.
+- Users can inspect why an answer was produced.
+
+**Key files:**
+
+- `internal/modules/conversation/model.go`
+- `internal/modules/conversation/service.go`
+- `internal/modules/conversation/prompt.go`
+- `docs/shared/openapi.yaml`
+
+**Depends on:** P3.
+
+### P4.2 - Advanced RAG Research
+
+**Objective:** Explore higher-depth techniques only where evidence supports them.
+
+**Deliverables:**
+
+- Temporal or memory graph experiment:
+  - does multi-hop retrieval improve long-term pattern questions?
+- Personalization experiment:
+  - does memory hybrid plus recency improve relevance?
+- Fine-tuning vs prompt v2 experiment for tone and style.
+- Multimodal journaling only if the product requires it.
+- Research questions:
+  - Does a graph help cross-entry queries?
+  - Does a reranker help Indonesian queries?
+  - Does query rewriting help ambiguous queries?
+  - Does a memory graph improve insight quality?
+
+**Definition of Done:**
+
+- Each experiment has a hypothesis, dataset, metric, and result.
+- Adoption is based on evidence, not trends.
+- No advanced feature reaches production without evaluation.
+
+**Key files:**
+
+- `test/eval/`
+- `docs/backend/21-rag-architecture-and-assessment.md`
+- future design documents
+
+**Depends on:** P3.
+
+---
+
+## 10. Execution Order and Parallelization
+
+Recommended order:
+
+```text
+P0.1 -> P0.2 -> P0.3
+                    |
+                    v
+P1.1 -> P1.2 -> P1.3
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+       P2.1                P3.1
+          |                   |
+          v                   |
+       P2.2                   |
+          |                   |
+          v                   |
+       P2.3                   |
+          |                   |
+          +---------+---------+
+                    |
+                    v
+                  P3.2
+                    |
+                    v
+                  P3.3
+                    |
+                    v
+             P4.1 -> P4.2
+```
+
+Parallelization notes:
+
+- P0.1 and P0.3 can run in parallel if the escaping helper does not depend on
+  privacy changes.
+- P1.1 must precede P1.2.
+- P2.1 and P2.2 can run in parallel after P1.2.
+- P3.1 can start after P1.2 and run alongside P2.
+- P4 must not start before P2 because it needs a stable baseline.
+
+## 11. Gate Checklist
+
+### Gate 0 - Safe with real data
+
+- [x] Privacy preference failures are fail-closed.
+- [x] Consent revocation is immediate.
+- [x] Stale embeddings cannot be retrieved.
+- [x] Chunking changes trigger re-embedding.
+- [x] All prompt builders escape untrusted content.
+- [x] Injection tests pass across all AI paths.
+- [ ] No journal or message content appears in logs.
+
+### Gate 1 - Quality is measurable
+
+- [x] Golden dataset v1 exists.
+- [x] Retrieval baseline exists.
+- [x] Generation baseline exists.
+- [x] Judge calibration method and human-review sample exist (human labels pending).
+- [x] Failure taxonomy exists.
+- [x] One command reproduces the reports.
+
+### Gate 2 - Quality is proven to improve
+
+- [x] Vector index benchmarked; no global index selected by measurement.
+- [ ] Chunk-level context evaluated.
+- [ ] Memory hybrid evaluated.
+- [ ] Query understanding evaluated.
+- [ ] Reranker accepted or rejected with evidence.
+- [ ] No regression in privacy or safety.
+
+### Gate 3 - Operable at scale
+
+- [ ] Observability dashboard and alerts exist.
+- [ ] SLOs are defined.
+- [ ] Load test passes.
+- [ ] Circuit breaker and retry budget exist.
+- [ ] Cost per operation is measured.
+- [ ] Backup and restore pass.
+- [ ] Rollback is exercised.
+- [ ] Incident runbook exists.
+
+### Gate 4 - Research and differentiation
+
+- [ ] Citations are visible to users.
+- [ ] Feedback loop is active.
+- [ ] Conversation memory is evaluated.
+- [ ] Advanced experiments have go/no-go results.
+
+## 12. Non-Goals and Anti-Patterns
+
+Do not:
+
+- add a reranker before a retrieval baseline,
+- add a knowledge graph before identifying graph-shaped failures,
+- add a vector index without measuring latency and recall,
+- change prompts without an evaluation set,
+- add multimodal processing when journals are still text,
+- fine-tune on personal journals to store facts,
+- claim production readiness without backup, restore, and rollback,
+- use private journal content for training without an explicit valid basis.
+
+## 13. Effort Indication
+
+With one to two engineers:
+
+| Priority | Relative effort | Indicative duration |
+|---|---|---|
+| P0 | S-M | 1-2 weeks |
+| P1 | M | 2-3 weeks |
+| P2 | M-L | 3-4 weeks |
+| P3 | M | 2-3 weeks |
+| P4 | L | 3-4 weeks |
+
+Total indicative duration: 11-16 weeks, depending on evaluation data
+availability, provider access, and privacy/security review.
+
+These are planning estimates, not commitments.
+
+## 14. Next Task: P2.2
+
+P0, P1, and P2.1 are complete at the engineering level. Human judge calibration
+remains an external gate. P2.2 (context precision) is the next implementation
+task. Its first pull request SHOULD contain:
+
+- [ ] Chunk-level context reconstruction from `start_offset`/`end_offset`.
+- [ ] Per-source context cap.
+- [ ] Deterministic per-journal vector deduplication.
+- [ ] Tokenizer-based or calibrated token budgeting.
+- [ ] Whole-journal vs chunk-level context ablation.
+- [ ] Abstention/relevance gate evaluation using the P1.2 unanswerable cases.
+- [ ] Hallucination and citation-error reduction using the P1.3 baseline.
+- [ ] Sensitive-journal consent decision.
+
+No prompt or retrieval quality change should be evaluated as an improvement
+without the P1 baselines.
+
+## 15. Change Log
+
+| Date | Change |
+|---|---|
+| 2026-11-22 | Initial roadmap created from the RAG architecture assessment and RAG-Anything reference review. |
+| 2026-11-22 | P0.1 privacy fail-closed implemented and verified; P0.2 next. |
+| 2026-11-22 | P0.2 version-aware embeddings and P0.3 prompt hardening implemented and verified; P1.1 next. |
+| 2026-11-22 | P1.1 golden evaluation dataset v1 created and validated; P1.2 next. |
+| 2026-11-22 | P1.2 retrieval baseline harness and report completed; P1.3 next. |
+| 2026-11-22 | P1.3 generation baseline and judge harness completed; human calibration pending; P2.1 next. |
+| 2026-11-22 | P2.1 vector index benchmark completed; no global vector index selected; P2.2 next. |

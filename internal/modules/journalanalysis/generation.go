@@ -17,6 +17,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
+	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -162,25 +163,15 @@ func (s *GenerationService) Process(
 		title = strings.TrimSpace(*entry.Title)
 	}
 
-	var prompt strings.Builder
-	if err := analysisTemplate.Execute(&prompt, struct {
-		Language  string
-		EntryDate string
-		Title     string
-		Content   string
-	}{
-		Language:  language,
-		EntryDate: entry.EntryDate.Format("2006-01-02"),
-		Title:     title,
-		Content:   truncateRunes(content, maxAnalysisContentRunes),
-	}); err != nil {
-		return nil, fmt.Errorf("render journal analysis prompt: %w", err)
+	prompt, err := buildAnalysisPrompt(language, entry.EntryDate, title, content)
+	if err != nil {
+		return nil, err
 	}
 
 	started := time.Now()
 	response, err := s.llm.Generate(ctx, ai.GenerateRequest{
 		Model:          s.model,
-		System:         prompt.String(),
+		System:         prompt,
 		Messages:       []ai.Message{{Role: ai.RoleUser, Content: "Analyze the journal entry provided in the system prompt."}},
 		Temperature:    analysisTemperature,
 		MaxTokens:      analysisMaxTokens,
@@ -339,6 +330,24 @@ func (s *GenerationService) Process(
 	)
 
 	return analysisResult(analysisID), nil
+}
+
+func buildAnalysisPrompt(language string, entryDate time.Time, title, content string) (string, error) {
+	var prompt strings.Builder
+	if err := analysisTemplate.Execute(&prompt, struct {
+		Language  string
+		EntryDate string
+		Title     string
+		Content   string
+	}{
+		Language:  language,
+		EntryDate: entryDate.Format("2006-01-02"),
+		Title:     prompttext.Escape(title),
+		Content:   prompttext.Escape(truncateRunes(content, maxAnalysisContentRunes)),
+	}); err != nil {
+		return "", fmt.Errorf("render journal analysis prompt: %w", err)
+	}
+	return prompt.String(), nil
 }
 
 func validateAnalysisOutput(output *analysisOutput, content string) (*analysisOutput, string, error) {

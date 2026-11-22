@@ -88,6 +88,9 @@ func (o *OpenAI) Generate(ctx context.Context, request GenerateRequest) (*Genera
 	if request.Temperature > 0 {
 		payload["temperature"] = request.Temperature
 	}
+	if request.ReasoningEffort != "" {
+		payload["reasoning_effort"] = request.ReasoningEffort
+	}
 	if len(request.ResponseSchema) > 0 {
 		payload["response_format"] = map[string]string{"type": "json_object"}
 	}

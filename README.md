@@ -23,8 +23,8 @@ Backend Phase 2 is complete and frozen at `v0.2.0`. The pre-public backend and
 Phase 4A/4B depth work are complete on the backend.
 
 - API contract: OpenAPI `1.7.0`.
-- Database schema: migration version `21` (pre-beta, pre-public, Phase 4A, and
-  Phase 4B addenda).
+- Database schema: migration version `22` (pre-beta, pre-public, Phase 4A,
+  Phase 4B, and RAG P0 addenda).
 - Documentation index: `docs/README.md`.
 - Release notes: `CHANGELOG.md`.
 - Session handoff: `HANDOFF.md`.
@@ -34,6 +34,9 @@ Phase 4A/4B depth work are complete on the backend.
 - Pre-public backend: `docs/backend/18-prepublic.md`.
 - Per-entry journal analysis backend: `docs/backend/19-journal-analysis.md`.
 - Privacy center and advanced search: `docs/backend/20-phase-4b.md`.
+- RAG architecture and assessment: `docs/backend/21-rag-architecture-and-assessment.md`.
+- RAG production-readiness roadmap: `docs/backend/22-rag-production-readiness-roadmap.md`.
+- Vector index decision: `docs/backend/23-vector-index-decision.md`.
 - Historical freeze: `docs/backend/10-phase-2-freeze.md`.
 - Historical staging validation: `docs/backend/14-staging-validation.md`.
 - Active focus phase: `docs/backend/11-focus-phase.md`.

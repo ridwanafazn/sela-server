@@ -99,6 +99,10 @@ Each provider adapter handles:
 
 Do not expose provider-specific response structures to business modules.
 
+The OpenAI-compatible adapter supports an optional `reasoning_effort` field for
+reasoning-capable models. The evaluation harness uses `low` to bound judge
+latency; production generation may choose a different value.
+
 ## 5. Companion Request Pipeline
 
 The Companion pipeline consists of:
@@ -261,10 +265,11 @@ Important metadata:
 
 - Source ID.
 - User ID.
+- Source journal version.
+- Chunking version.
 - Chunk index.
 - Start and end offsets.
 - Embedding model.
-- Embedding version.
 - Content hash.
 - Created timestamp.
 
@@ -272,7 +277,10 @@ Rules:
 
 - The vector dimension MUST match the database column and the selected model.
 - Re-embed when source content changes, the embedding model changes, or chunking changes.
-- Mark old embeddings stale before regeneration.
+- Retrieval MUST require `journal_version = journals.version` and the current
+  chunking version. Stale vectors must never be paired with newer source text.
+- The chunking version MUST be part of the embedding job identity so a chunking
+  change enqueues regeneration.
 - A dimension change requires a migration and a full re-embedding plan.
 - The Vertex AI adapter SHOULD use Application Default Credentials or a dedicated service account, not a long-lived API key.
 - Verify Vertex AI availability and data residency in the target region before production.

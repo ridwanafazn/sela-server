@@ -26,8 +26,9 @@ func TestOpenAIGenerate(t *testing.T) {
 		}
 
 		var request struct {
-			Model    string `json:"model"`
-			Messages []struct {
+			Model           string `json:"model"`
+			ReasoningEffort string `json:"reasoning_effort"`
+			Messages        []struct {
 				Role    string `json:"role"`
 				Content string `json:"content"`
 			} `json:"messages"`
@@ -37,6 +38,9 @@ func TestOpenAIGenerate(t *testing.T) {
 		}
 		if request.Model != "test-model" || len(request.Messages) != 2 {
 			t.Errorf("request = %+v", request)
+		}
+		if request.ReasoningEffort != "low" {
+			t.Errorf("reasoning_effort = %q, want low", request.ReasoningEffort)
 		}
 
 		_ = json.NewEncoder(w).Encode(map[string]any{
@@ -52,9 +56,10 @@ func TestOpenAIGenerate(t *testing.T) {
 
 	provider := NewOpenAILLM(server.URL, "test-key", "test-model", 2*time.Second, 0)
 	response, err := provider.Generate(context.Background(), GenerateRequest{
-		System:    "System",
-		Messages:  []Message{{Role: RoleUser, Content: "Hello"}},
-		SessionID: "session-123",
+		System:          "System",
+		Messages:        []Message{{Role: RoleUser, Content: "Hello"}},
+		SessionID:       "session-123",
+		ReasoningEffort: "low",
 	})
 	if err != nil {
 		t.Fatalf("Generate: %v", err)

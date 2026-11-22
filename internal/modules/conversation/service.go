@@ -443,10 +443,11 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	if s.privacy != nil {
 		mode, err := s.privacy.AIContextMode(ctx, userID)
 		if err != nil {
-			s.log.WarnContext(ctx, "companion privacy preference lookup failed",
+			s.log.WarnContext(ctx, "companion privacy preference lookup failed; failing closed",
 				slog.String("conversation_id", conversationID),
 				slog.String("error", err.Error()),
 			)
+			allowJournals, allowMemories = privacy.ContextPolicy(privacy.ContextNone)
 		} else {
 			allowJournals, allowMemories = privacy.ContextPolicy(mode)
 		}

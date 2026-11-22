@@ -8,6 +8,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
+	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -57,9 +58,9 @@ func buildMemoryContext(memories []memory.RetrievedMemory) string {
 			"<memory id=%q status=%q category=%q confidence=%.2f>\n%s\n</memory>\n",
 			entry.ID,
 			entry.Status,
-			category,
+			prompttext.Escape(category),
 			entry.Confidence,
-			escapePromptText(truncateToRunes(entry.Content, 500)),
+			prompttext.Escape(truncateToRunes(entry.Content, 500)),
 		)
 	}
 	return builder.String()
@@ -80,14 +81,19 @@ func buildRetrievedContext(retrieved []journal.RetrievedJournal) string {
 			title = *entry.Title
 		}
 
-		header := fmt.Sprintf("<journal id=%q date=%q title=%q>\n", entry.JournalID, entry.EntryDate.Format("2006-01-02"), title)
+		header := fmt.Sprintf(
+			"<journal id=%q date=%q title=%q>\n",
+			entry.JournalID,
+			entry.EntryDate.Format("2006-01-02"),
+			prompttext.Escape(title),
+		)
 		footer := "\n</journal>\n"
 		available := remaining - len(header) - len(footer)
 		if available <= 0 {
 			break
 		}
 
-		content := escapePromptText(truncateToRunes(entry.Content, available))
+		content := prompttext.Escape(truncateToRunes(entry.Content, available))
 		builder.WriteString(header)
 		builder.WriteString(content)
 		builder.WriteString(footer)
@@ -155,13 +161,4 @@ func truncateToRunes(text string, maxRunes int) string {
 		return text
 	}
 	return string(runes[:maxRunes])
-}
-
-func escapePromptText(text string) string {
-	replacer := strings.NewReplacer(
-		"&", "&amp;",
-		"<", "&lt;",
-		">", "&gt;",
-	)
-	return replacer.Replace(text)
 }

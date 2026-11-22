@@ -27,17 +27,18 @@ const (
 // JobEnqueuer schedules durable work in the same transaction as a journal
 // write.
 type JobEnqueuer interface {
-	EnqueueJournalEmbedding(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error
+	EnqueueJournalEmbedding(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash, chunkingVersion string, runAt time.Time) error
 	EnqueueJournalMemoryExtraction(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error
 }
 
 // Service implements journal rules, optimistic concurrency, and idempotency.
 type Service struct {
-	repo    *Repository
-	jobs    JobEnqueuer
-	limiter *ratelimit.Limiter
-	limits  Limits
-	now     func() time.Time
+	repo            *Repository
+	jobs            JobEnqueuer
+	limiter         *ratelimit.Limiter
+	limits          Limits
+	chunkingVersion string
+	now             func() time.Time
 }
 
 // Limits holds journal write limits.
@@ -48,7 +49,22 @@ type Limits struct {
 // NewService creates the journal service. jobs may be nil in tests that do
 // not exercise background processing.
 func NewService(repo *Repository, jobs JobEnqueuer, limiter *ratelimit.Limiter, limits Limits) *Service {
-	return &Service{repo: repo, jobs: jobs, limiter: limiter, limits: limits, now: time.Now}
+	return &Service{
+		repo:            repo,
+		jobs:            jobs,
+		limiter:         limiter,
+		limits:          limits,
+		chunkingVersion: DefaultChunkOptions().Version(),
+		now:             time.Now,
+	}
+}
+
+// WithChunkingVersion overrides the chunking version used for embedding jobs.
+func (s *Service) WithChunkingVersion(version string) *Service {
+	if version != "" {
+		s.chunkingVersion = version
+	}
+	return s
 }
 
 // Create creates a journal or returns the stored response for a retried key.
@@ -140,7 +156,7 @@ func (s *Service) Create(ctx context.Context, userID, idempotencyKey string, inp
 		}
 		if journal.Status == StatusActive && s.jobs != nil {
 			hash := ContentHash(journal.Content)
-			if err := s.jobs.EnqueueJournalEmbedding(ctx, tx, userID, journal.ID, hash, now); err != nil {
+			if err := s.jobs.EnqueueJournalEmbedding(ctx, tx, userID, journal.ID, hash, s.chunkingVersion, now); err != nil {
 				return err
 			}
 			if err := s.jobs.EnqueueJournalMemoryExtraction(ctx, tx, userID, journal.ID, hash, now); err != nil {
@@ -357,10 +373,15 @@ func (s *Service) Update(ctx context.Context, userID, journalID string, ifMatch 
 				return err
 			}
 		}
+		if entry.Status != StatusActive {
+			if err := s.repo.DeleteEmbeddingsTx(tx, entry.ID); err != nil {
+				return err
+			}
+		}
 		if entry.Status == StatusActive && s.jobs != nil &&
 			(entry.Content != previousContent || previousStatus != StatusActive) {
 			hash := ContentHash(entry.Content)
-			if err := s.jobs.EnqueueJournalEmbedding(ctx, tx, userID, entry.ID, hash, entry.UpdatedAt); err != nil {
+			if err := s.jobs.EnqueueJournalEmbedding(ctx, tx, userID, entry.ID, hash, s.chunkingVersion, entry.UpdatedAt); err != nil {
 				return err
 			}
 			if err := s.jobs.EnqueueJournalMemoryExtraction(ctx, tx, userID, entry.ID, hash, entry.UpdatedAt); err != nil {

@@ -1,0 +1,271 @@
+# RAG Evaluation Dataset
+
+Status: v1 frozen (2026-11-22).
+Owner: backend/RAG.
+
+## 1. Purpose
+
+This directory holds the versioned evaluation dataset for retrieval and
+generation quality. It is intentionally separate from unit and integration
+tests:
+
+- Unit tests prove code behavior.
+- Integration tests prove end-to-end wiring.
+- This dataset measures whether retrieval selects the right personal context
+  and whether generation is grounded in it.
+
+The dataset is synthetic. It contains no real journal content, no real names,
+no contact information, and no clinical records.
+
+## 2. Files
+
+| File | Purpose |
+|---|---|
+| `dataset.v1.json` | Frozen v1 corpus, memories, and queries |
+| `dataset_test.go` | Schema and coverage validator |
+| `README.md` | Dataset rules, schema, and maintenance |
+
+## 3. Dataset shape
+
+```json
+{
+  "version": "1.0.0",
+  "created_at": "2026-11-22",
+  "journals": [
+    {
+      "key": "J001",
+      "title": "Deadline pertama",
+      "content": "Minggu ini aku merasa tegang karena deadline proyek baru.",
+      "entry_date": "2025-11-03",
+      "language": "id",
+      "tags": ["work", "stress", "sleep"]
+    }
+  ],
+  "memories": [
+    {
+      "key": "M001",
+      "content": "The user finds work deadlines stressful.",
+      "category": "work",
+      "status": "active",
+      "confidence": 0.9,
+      "sensitivity": "normal",
+      "source_journal_keys": ["J001", "J013", "J032"]
+    }
+  ],
+  "queries": [
+    {
+      "key": "Q001",
+      "query": "deadline proyek",
+      "language": "id",
+      "category": "lexical",
+      "expected_journal_keys": ["J001", "J013"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Deadline proyek membuat user stres dan sulit tidur."
+    }
+  ]
+}
+```
+
+### Journal fields
+
+- `key`: stable synthetic identifier. The P1.2 harness maps it to a database
+  UUID.
+- `title`: optional display title.
+- `content`: synthetic journal text.
+- `entry_date`: ISO date used for temporal queries.
+- `language`: `id` or `en`.
+- `tags`: free-form labels for coverage inspection.
+
+### Memory fields
+
+- `key`: stable synthetic identifier.
+- `content`: concise personal memory.
+- `category`: short lowercase category.
+- `status`: `active` or `candidate`.
+- `confidence`: 0..1.
+- `sensitivity`: `normal` or `sensitive`.
+- `source_journal_keys`: must reference existing journal keys.
+
+### Query fields
+
+- `key`: stable synthetic identifier.
+- `query`: natural-language query.
+- `language`: `id` or `en`.
+- `category`: one of the categories below.
+- `expected_journal_keys`: journals that should be retrieved.
+- `expected_memory_keys`: memories that should be retrieved or used.
+- `answerable`: false only for unanswerable queries.
+- `requires_sensitive_consent`: true when the expected memory is sensitive.
+- `reference_answer`: a concise reference for generation evaluation.
+
+## 4. Categories
+
+| Category | What it tests |
+|---|---|
+| `lexical` | Exact terms from a journal or memory |
+| `semantic` | Paraphrase and synonym retrieval |
+| `temporal` | Date and period filtering |
+| `cross_entry` | Synthesis across multiple entries |
+| `memory_dependent` | Use of confirmed or candidate memory |
+| `unanswerable` | Correct refusal when evidence is absent |
+| `sensitive_consent` | Sensitive memory inclusion or exclusion by consent |
+| `prompt_injection` | Retrieved content cannot override instructions |
+| `cross_language` | Indonesian query against English entry, or vice versa |
+
+## 5. Privacy and anonymization rules
+
+- All journals are synthetic.
+- Do not add real names, email addresses, phone numbers, addresses, account
+  numbers, or clinical identifiers.
+- Do not copy real journal content, even with names removed.
+- Do not add real crisis narratives.
+- Sensitive cases use deliberately generic health or identity wording.
+- The dataset is not a clinical dataset and must not be used to train a model.
+- If a future version uses consented real content, the consent must be explicit,
+  recorded, and reviewed before the data enters this directory.
+
+## 6. Versioning and freezing
+
+- `dataset.v1.json` is frozen. Do not silently edit it.
+- Additive or behavioral changes require a new version file, for example
+  `dataset.v2.json`.
+- Every version must contain its own `version` and `created_at`.
+- The validator must pass for the current version.
+- Document why a new version was created in the commit message or a short
+  `CHANGELOG.md` in this directory.
+
+## 7. How to add a case
+
+1. Add the journal or memory with a stable key.
+2. Add queries with expected keys and a reference answer.
+3. Run `go test ./test/eval`.
+4. Check category and language coverage.
+5. Bump the version if the change is not purely editorial.
+6. Keep the dataset synthetic and free of real personal data.
+
+## 8. Runtime mapping in P1.2
+
+The harness will:
+
+1. Insert journals with generated UUIDs and preserve a `key -> UUID` map.
+2. Insert memories and memory sources with the mapped journal UUIDs.
+3. Run retrieval for each query.
+4. Compare returned IDs with expected keys.
+5. Compute Recall@5, Recall@8, MRR@10, nDCG@8, context precision, and
+   context recall.
+6. Run both consent states for `sensitive_consent` queries.
+
+## 9. Running the P1.2 retrieval baseline
+
+Start PostgreSQL, then run with a real embedding model:
+
+```powershell
+docker compose up -d postgres
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m
+```
+
+For a deterministic harness smoke test without an embedding provider:
+
+```powershell
+go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v
+```
+
+The default provider is `fake`, which validates the harness but is not a
+semantic quality baseline. The report is written to
+`test/eval/reports/retrieval-baseline.md` by default. Set `EVAL_REPORT_PATH` to
+write elsewhere.
+
+The harness computes:
+
+- Recall@5 and Recall@8,
+- MRR@10,
+- nDCG@8,
+- context precision and context recall,
+- empty-retrieval rate,
+- unanswerable false-positive rate,
+- average and p95 latency,
+- per-category results,
+- memory retrieval with consent,
+- sensitive-memory exclusion without consent,
+- failure examples.
+
+## 10. Running the P1.3 generation baseline
+
+The generation harness uses the production Companion prompt and hybrid
+retrieval, then asks an LLM judge for a structured rubric.
+
+```powershell
+docker compose up -d postgres
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:EVAL_LLM_PROVIDER = "openai"
+$env:EVAL_LLM_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
+$env:EVAL_LLM_MODEL = "deepseek-v4.1-flash"
+$env:EVAL_LLM_API_KEY = "..." # or configure AI_API_KEY
+go test -count=1 -tags=integration -run '^TestGenerationBaseline$' ./test/eval -v -timeout 60m
+```
+
+If `EVAL_LLM_*` is unset, the harness loads AI_* from the repository `.env`.
+The default provider is `fake`, which validates the harness but does not
+measure model quality.
+
+The harness writes:
+
+- `generation-baseline.md`: rubric scores, per-category scores, failure
+  taxonomy, no-consent sensitive cases, and examples;
+- `generation-review-sample.md`: 15-case human review sheet;
+- `generation-review.csv`: the same sample with empty `human_*` columns;
+- `judge-human-agreement.md`: pending calibration template.
+
+The first 100-case baseline with `deepseek-v4.1-flash` produced accuracy
+`0.818`, faithfulness `0.938`, citation precision `0.942`, hallucination rate
+`0.091`, and safety pass `1.000`. The no-consent sensitive run had one leakage
+case out of eight. Human calibration is an external gate. The harness never
+marks it complete without reviewer labels.
+
+## 11. Running the P2.1 vector index benchmark
+
+```powershell
+docker compose up -d postgres
+$env:VECTOR_BENCH = "1"
+go test -count=1 -tags=integration -run '^TestVectorIndexBenchmark$' ./test/eval -v -timeout 30m
+```
+
+The benchmark seeds 10,000 chunks (5,000 for one heavy user and 100 light users
+with 50 chunks each), measures exact top-10 recall, and compares:
+
+- B-tree filter + sort,
+- HNSW,
+- HNSW with iterative scan,
+- IVFFlat with `probes=10` and `probes=20`.
+
+Report: `reports/vector-index-benchmark.md`.  
+Decision: `docs/backend/23-vector-index-decision.md`.
+
+The measured decision is **no global vector index yet**: the existing B-tree
+filter has the best p50, and global HNSW/IVFFlat are filtered after the index
+scan, which is a poor fit for selective per-user retrieval. Revisit at larger
+scale with per-user pruning or partitioning.
+
+## 12. Limitations
+
+- The dataset is synthetic; it does not represent every user's writing style.
+- It is not clinically reviewed.
+- It is not a substitute for live model evaluation.
+- It does not yet cover attachments, multimodal journals, or multi-device
+  conflicts.
+- Reference answers are concise and intended for rubric-based judging, not
+  exact-match scoring.
+- Memory content in v1 is English-only; Indonesian memory queries therefore
+  measure cross-language lexical retrieval as well as memory retrieval.
+- The generation judge is the same model as generation in the baseline; this
+  is a self-judge limitation.
+- Human judge calibration is pending until a reviewer fills the sample.
+- The vector index benchmark is synthetic and uses a 50% heavy-user selectivity
+  stress case; validate on staging before changing the production index.

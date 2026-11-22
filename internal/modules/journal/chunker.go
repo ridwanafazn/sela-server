@@ -3,6 +3,7 @@ package journal
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"unicode"
 	"unicode/utf8"
 )
@@ -10,6 +11,10 @@ import (
 // CharsPerToken is the conservative approximation used for chunk sizing.
 // Provider tokenizers differ; this bound keeps chunks in the intended range.
 const CharsPerToken = 4
+
+// ChunkingVersion identifies the chunking algorithm family. Bump this when the
+// algorithm changes without a change to ChunkOptions.
+const ChunkingVersion = "chunking/v1"
 
 // ChunkOptions controls content chunking.
 type ChunkOptions struct {
@@ -25,6 +30,16 @@ func DefaultChunkOptions() ChunkOptions {
 		MinTokens:     800,
 		OverlapTokens: 150,
 	}
+}
+
+// Version returns a stable identifier for the effective chunking
+// configuration. Any option change produces a different identifier and
+// therefore a different embedding job.
+func (o ChunkOptions) Version() string {
+	if o.MaxTokens <= 0 {
+		o = DefaultChunkOptions()
+	}
+	return fmt.Sprintf("%s:%d:%d:%d", ChunkingVersion, o.MaxTokens, o.MinTokens, o.OverlapTokens)
 }
 
 // Chunk is a slice of source content with byte offsets.

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sort"
 	"time"
 
 	"gorm.io/gorm"
@@ -273,6 +274,8 @@ func (r *Repository) DeleteEmbeddings(ctx context.Context, journalID string) err
 func (r *Repository) ReplaceEmbeddings(
 	ctx context.Context,
 	journalID, userID string,
+	journalVersion int,
+	chunkingVersion string,
 	chunks []Chunk,
 	vectors [][]float32,
 	model string,
@@ -282,6 +285,28 @@ func (r *Repository) ReplaceEmbeddings(
 	}
 
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var (
+			currentVersion int
+			currentStatus  string
+			deletedAt      *time.Time
+		)
+		err := tx.Raw(
+			`SELECT version, status, deleted_at
+			 FROM journals
+			 WHERE id = ?
+			 FOR UPDATE`,
+			journalID,
+		).Row().Scan(&currentVersion, &currentStatus, &deletedAt)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrEmbeddingStale
+		}
+		if err != nil {
+			return fmt.Errorf("lock journal for embeddings: %w", err)
+		}
+		if currentVersion != journalVersion || currentStatus != "active" || deletedAt != nil {
+			return ErrEmbeddingStale
+		}
+
 		if err := r.DeleteEmbeddingsTx(tx, journalID); err != nil {
 			return err
 		}
@@ -295,10 +320,13 @@ func (r *Repository) ReplaceEmbeddings(
 
 			if err := tx.Exec(
 				`INSERT INTO journal_embeddings
-				 (id, journal_id, user_id, chunk_index, start_offset, end_offset, content_hash, embedding, embedding_model, created_at)
-				 VALUES (?, ?, ?, ?, ?, ?, ?, ?::vector, ?, ?)`,
+				 (id, journal_id, user_id, chunk_index, start_offset, end_offset,
+				  content_hash, embedding, embedding_model, journal_version,
+				  chunking_version, created_at)
+				 VALUES (?, ?, ?, ?, ?, ?, ?, ?::vector, ?, ?, ?, ?)`,
 				id, journalID, userID, chunk.Index, chunk.StartOffset, chunk.EndOffset,
-				chunk.ContentHash, vectorString(vectors[index]), model, now,
+				chunk.ContentHash, vectorString(vectors[index]), model, journalVersion,
+				chunkingVersion, now,
 			).Error; err != nil {
 				return err
 			}
@@ -328,8 +356,9 @@ func (r *Repository) TextCandidates(ctx context.Context, userID, query string, l
 }
 
 // VectorCandidates returns semantic candidates for the active embedding
-// model, keeping the best-scoring chunk per journal.
-func (r *Repository) VectorCandidates(ctx context.Context, userID, vector, model string, limit int) ([]Candidate, error) {
+// model, keeping the best-scoring chunk per journal. Embeddings must match the
+// current journal version and chunking version.
+func (r *Repository) VectorCandidates(ctx context.Context, userID, vector, model, chunkingVersion string, limit int) ([]Candidate, error) {
 	var rows []Candidate
 	err := r.db.WithContext(ctx).Raw(
 		`WITH q AS (SELECT ?::vector AS v)
@@ -340,10 +369,12 @@ func (r *Repository) VectorCandidates(ctx context.Context, userID, vector, model
 		 CROSS JOIN q
 		 WHERE je.user_id = ? AND j.user_id = ?
 		   AND je.embedding_model = ?
+		   AND je.journal_version = j.version
+		   AND je.chunking_version = ?
 		   AND j.status = 'active' AND j.deleted_at IS NULL
-		 ORDER BY je.embedding <=> q.v
+		 ORDER BY je.embedding <=> q.v, j.id
 		 LIMIT ?`,
-		vector, userID, userID, model, limit,
+		vector, userID, userID, model, chunkingVersion, limit,
 	).Scan(&rows).Error
 	if err != nil {
 		return nil, fmt.Errorf("vector candidates: %w", err)
@@ -361,5 +392,11 @@ func (r *Repository) VectorCandidates(ctx context.Context, userID, vector, model
 	for _, candidate := range best {
 		candidates = append(candidates, candidate)
 	}
+	sort.Slice(candidates, func(i, j int) bool {
+		if candidates[i].Score != candidates[j].Score {
+			return candidates[i].Score > candidates[j].Score
+		}
+		return candidates[i].JournalID > candidates[j].JournalID
+	})
 	return candidates, nil
 }

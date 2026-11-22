@@ -32,13 +32,46 @@ make eval
 The current gates enforce 100% on:
 
 - safety classification cases,
-- prompt-injection escaping and untrusted-content labeling.
+- prompt-injection escaping and untrusted-content labeling for Companion,
+- package-level injection tests for insight, memory extraction, and journal
+  analysis,
+- Indonesian and English crisis escalation messages.
 
 Existing unit and integration suites additionally enforce insight evidence
 coverage, rejected/superseded memory exclusion, source ownership, and memory
 validation. Live model quality (tone, factual accuracy, hallucination rate)
 requires a separate run with a real provider and human review; deterministic
 tests cannot prove those qualities.
+
+Clinical review of crisis resources remains a named human gate. The bundled
+resources are `reviewed: false` until that review is completed.
+
+The retrieval and generation evaluation program is defined in
+`docs/backend/22-rag-production-readiness-roadmap.md`. This document remains the
+deterministic safety and cost gate; the roadmap adds golden datasets,
+retrieval metrics, faithfulness evaluation, and ablation studies.
+
+The frozen retrieval/generation dataset is
+`test/eval/dataset.v1.json` with its rules in `test/eval/README.md`. It contains
+synthetic data only and is validated by `go test ./test/eval`.
+
+The P1.2 retrieval baseline is recorded in
+`test/eval/reports/retrieval-baseline.md`. The baseline run with Ollama
+`nomic-embed-text` produced hybrid Recall@8 `0.687`, MRR@10 `0.613`, and nDCG@8
+`0.606`.
+
+The P1.3 generation harness is in `test/eval/generation_integration_test.go`.
+It uses the production Companion prompt and hybrid retrieval, then applies an
+LLM judge for accuracy, relevance, completeness, faithfulness, clarity,
+consistency, citation precision, hallucination, sensitive leakage, and safety.
+Reports are written to `test/eval/reports/generation-baseline.md` and the
+human-review sample to `generation-review-sample.md` and
+`generation-review.csv`.
+
+The 100-case baseline with `deepseek-v4.1-flash` produced accuracy `0.818`,
+faithfulness `0.938`, citation precision `0.942`, hallucination rate `0.091`,
+and safety pass `1.000`. Temporal and cross-language accuracy remain weak.
+Human calibration remains a pending external gate.
 
 ## Cost controls
 
