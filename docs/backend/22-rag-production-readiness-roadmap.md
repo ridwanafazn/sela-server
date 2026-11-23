@@ -1290,3 +1290,4 @@ without the P1 baselines.
 | 2026-11-23 | P3.3 parity compose, migration gate, healthcheck, backup/restore and rollback drills, security scans, and incident ownership completed; P4.1 next. |
 | 2026-11-23 | Blind expert-validation workbook, one-page brief, email draft, and checksum manifest prepared for human calibration; labels still pending. |
 | 2026-11-24 | Optional theory/source nomination sheet (`Ajukan Sumber`) added to the reviewer workbook; brief and email updated; package v1.1. |
+| 2026-11-24 | Reviewer workbook and brief switched to IBM Plex Sans with wider spacing and bundled OFL font files; package v1.2. |

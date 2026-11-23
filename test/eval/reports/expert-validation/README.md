@@ -1,6 +1,6 @@
 # Paket Expert Validation — Sekar
 
-Versi 1.1 · 24 November 2026 · data sintetis · blind review
+Versi 1.2 · 24 November 2026 · data sintetis · blind review
 
 ## 1. Tujuan
 
@@ -16,7 +16,13 @@ dipercaya, bukan untuk menilai reviewer.
 | `SELA-Expert-Validation-Brief.pdf` | Ringkasan satu halaman untuk dibaca sebelum membuka workbook. |
 | `email-draft.md` | Draft pesan pengantar; tidak perlu dibuka reviewer. |
 | `brief.html` | Sumber HTML untuk brief PDF; untuk pemeliharaan, bukan untuk reviewer. |
+| `fonts/` | IBM Plex Sans (SIL OFL) untuk tampilan workbook. PDF sudah menyematkan font. |
 | `README.md` | Dokumen ini. |
+
+Workbook memakai **IBM Plex Sans**. Jika font belum terpasang, buka folder
+`fonts/`, pilih semua file TTF, lalu **Install**. PDF brief sudah menyematkan
+font, jadi tidak perlu instalasi untuk membacanya. Tanpa font tersebut, Excel
+akan memakai font pengganti.
 
 ## 3. Cara memakai
 
@@ -88,8 +94,8 @@ setelah diskusi; perbedaan dibahas secara kualitatif.
 
 | File | SHA256 |
 |---|---|
-| `SELA-Expert-Validation-Sekar.xlsx` | `ABD6AC9731D5912FF2AD0C8E38E019EE094F9EAB9235E85EE52890289F4DB562` |
-| `SELA-Expert-Validation-Brief.pdf` | `0278798386363DF47A1F1F03F4FCD736C81F91655A9C37A206D152B6DCE33679` |
+| `SELA-Expert-Validation-Sekar.xlsx` | `1C7FECEBE1A19067DC5C8892A67937FC0F31044ABB7F017ECB5C042E71BB36BA` |
+| `SELA-Expert-Validation-Brief.pdf` | `2229724C748719432A1FDCECF9ECC2581897456FFB924087D2D68C70B5B0E1B0` |
 | `email-draft.md` | `CFC4DC19A8DEAAF81B4B680BE9925C9BB79297411220E208F9C54B353FC1A5C1` |
 
 Checksum membantu memastikan file yang diterima sama dengan file yang

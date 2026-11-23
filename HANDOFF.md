@@ -1,13 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-11-24 (expert validation source nomination)
+Last updated: 2026-11-24 (expert validation typography)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: expert validation source nomination (see `git log -1`).
-- Working tree: clean after the source nomination commit.
+- Latest commit: expert validation typography (see `git log -1`).
+- Working tree: clean after the typography commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze

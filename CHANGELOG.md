@@ -450,6 +450,18 @@ parse error (Q079); the main run has none.
 - No judge score appears in the workbook.
 - Package version is `1.1`, dated 2026-11-24.
 
+## Unreleased — Expert validation typography — 2026-11-24
+
+### Changed
+
+- Reviewer workbook and brief now use IBM Plex Sans.
+- Increased spacing, row heights, margins, and column widths across the
+  workbook; removed the densest border treatment.
+- Brief remains one A4 page but uses larger type and more whitespace.
+- Bundled IBM Plex Sans TTF files and the SIL OFL license for reviewers whose
+  machines do not have the font installed.
+- Package version is `1.2`, dated 2026-11-24.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

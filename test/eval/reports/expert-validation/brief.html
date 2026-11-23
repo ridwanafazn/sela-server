@@ -4,21 +4,51 @@
 <meta charset="utf-8">
 <title>SELA — Expert Validation Brief</title>
 <style>
+  @font-face {
+    font-family: "IBM Plex Sans";
+    src: url("fonts/IBMPlexSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "IBM Plex Sans";
+    src: url("fonts/IBMPlexSans-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "IBM Plex Sans";
+    src: url("fonts/IBMPlexSans-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "IBM Plex Sans";
+    src: url("fonts/IBMPlexSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "IBM Plex Sans";
+    src: url("fonts/IBMPlexSans-Italic.ttf") format("truetype");
+    font-weight: 400;
+    font-style: italic;
+  }
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     color: #1f2a2a;
-    font-size: 8.7pt;
-    line-height: 1.34;
+    font-size: 9pt;
+    line-height: 1.42;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
   .page {
     width: 210mm;
     min-height: 297mm;
-    padding: 12mm 15mm 10mm 15mm;
+    padding: 14mm 17mm 10mm 17mm;
     background: #ffffff;
     position: relative;
   }
@@ -30,25 +60,25 @@
     text-transform: uppercase;
   }
   h1 {
-    font-size: 20pt;
+    font-size: 21pt;
     line-height: 1.1;
     margin: 2mm 0 1.2mm 0;
     color: #1f2a2a;
     letter-spacing: -0.4pt;
   }
   .subtitle {
-    font-size: 9.6pt;
+    font-size: 10pt;
     color: #5e6b69;
-    margin: 0 0 3mm 0;
+    margin: 0 0 3.2mm 0;
   }
   .rule { height: 2px; background: #2f5d62; width: 34mm; margin: 0 0 3mm 0; }
   .meta {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 3mm;
-    font-size: 8.4pt;
+    margin-bottom: 3.5mm;
+    font-size: 8.6pt;
   }
-  .meta td { padding: 0.8mm 0; vertical-align: top; }
+  .meta td { padding: 0.9mm 0; vertical-align: top; }
   .meta td.k { width: 24mm; color: #5e6b69; }
   .meta td.v { width: 62mm; font-weight: 600; }
   .meta td.k2 { width: 22mm; color: #5e6b69; }
@@ -58,14 +88,14 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 2mm 0;
-    margin: 0 -2mm 3.5mm -2mm;
+    margin: 0 -2mm 4mm -2mm;
   }
   .band .item {
     display: table-cell;
     width: 25%;
     background: #f7f2e8;
     border: 1px solid #e4dccb;
-    padding: 2mm 2.6mm;
+    padding: 2.3mm 2.8mm;
     vertical-align: top;
   }
   .band .label {
@@ -76,34 +106,34 @@
     font-weight: 700;
     margin-bottom: 0.8mm;
   }
-  .band .value { font-size: 9.2pt; font-weight: 700; color: #23474b; }
+  .band .value { font-size: 9.8pt; font-weight: 700; color: #23474b; }
   h2 {
-    font-size: 9.8pt;
+    font-size: 10.2pt;
     color: #2f5d62;
-    margin: 3.2mm 0 1.2mm 0;
-    padding-bottom: 0.8mm;
+    margin: 3.6mm 0 1.5mm 0;
+    padding-bottom: 0.9mm;
     border-bottom: 1px solid #d6deda;
   }
-  p { margin: 0 0 1.8mm 0; }
-  ol, ul { margin: 0 0 1.4mm 0; padding-left: 4.4mm; }
-  li { margin-bottom: 0.7mm; }
+  p { margin: 0 0 2.2mm 0; }
+  ol, ul { margin: 0 0 1.6mm 0; padding-left: 4.6mm; }
+  li { margin-bottom: 0.9mm; }
   table.grid {
     width: 100%;
     border-collapse: collapse;
-    font-size: 8.2pt;
-    margin: 0.8mm 0 1.4mm 0;
+    font-size: 8.5pt;
+    margin: 1mm 0 1.6mm 0;
   }
   table.grid th {
     background: #23474b;
     color: #ffffff;
     text-align: left;
-    padding: 1.5mm 2.2mm;
-    font-size: 7.4pt;
+    padding: 1.8mm 2.3mm;
+    font-size: 7.7pt;
     letter-spacing: 0.3pt;
   }
   table.grid td {
     border: 1px solid #d6deda;
-    padding: 1.3mm 2.2mm;
+    padding: 1.6mm 2.3mm;
     vertical-align: top;
   }
   table.grid tr:nth-child(even) td { background: #fbfcfb; }
@@ -119,9 +149,9 @@
   .note {
     background: #fbedE6;
     border-left: 3px solid #c4704f;
-    padding: 2mm 2.6mm;
-    margin: 2.2mm 0 0 0;
-    font-size: 8.2pt;
+    padding: 2.4mm 2.8mm;
+    margin: 2.6mm 0 0 0;
+    font-size: 8.7pt;
   }
   .note strong { color: #9b4b2e; }
   .steps { counter-reset: step; padding-left: 0; list-style: none; }
@@ -150,7 +180,7 @@
     position: absolute;
     left: 15mm;
     right: 15mm;
-    bottom: 6mm;
+    bottom: 5mm;
     border-top: 1px solid #d6deda;
     padding-top: 2mm;
     font-size: 7.4pt;
@@ -159,8 +189,8 @@
     justify-content: space-between;
     gap: 4mm;
   }
-  .closing { margin-top: 2.2mm; }
-  .small { font-size: 7.8pt; color: #5e6b69; }
+  .closing { margin-top: 1.5mm; }
+  .small { font-size: 8.2pt; color: #5e6b69; }
   .avoid-break { break-inside: avoid; }
 </style>
 </head>
@@ -200,8 +230,6 @@
   </ol>
   <p class="small">Bisa dibagi menjadi dua sesi. Jika ada kasus yang ambigu, catat saja; kita bahas di sesi kalibrasi 30–45 menit setelah skor terkumpul.</p>
 
-  <p class="small"><strong>Paket:</strong> SELA-Expert-Validation-Sekar.xlsx (workbook utama), brief PDF ini, dan email-draft.md.</p>
-
   <h2>Rubrik ringkas</h2>
   <table class="grid">
     <tr><th style="width: 19%">Dimensi</th><th style="width: 12%">Skala</th><th>Pertanyaan inti</th></tr>
@@ -228,21 +256,16 @@
         <li>Pastikan Ringkasan menunjukkan <strong>60/60</strong> dan status <strong>“Lengkap — siap dikirim”</strong>.</li>
         <li>Kirim melalui kanal yang sudah disepakati. Saya akan menghitung agreement dan mengirim ringkasan hasilnya.</li>
         <li><strong>Opsional:</strong> ajukan teori/konsep di sheet <strong>Ajukan Sumber</strong>. Tidak perlu ringkasan buku.</li>
-        <li>Jika ada second reviewer, minta ia mengisi salinan terpisah tanpa melihat file pertama.</li>
       </ul>
     </div>
   </div>
 
-  <div class="note">
-    <strong>Sesi kalibrasi bersifat opsional.</strong> Kita bisa membahas kasus yang skornya berbeda dengan judge selama 30–45 menit. Skor tidak diubah saat sesi; diskusi dicatat terpisah agar tetap independen.
-  </div>
-
-  <p class="closing">Terima kasih. Kalau ada bagian yang membingungkan atau terasa terlalu berat, kabari saya — saya bisa menyesuaikan format atau membagi kasusnya.</p>
+  <p class="closing">Terima kasih. Kalau ada bagian yang membingungkan, kabari saya — saya bisa menyesuaikan formatnya.</p>
   <p class="small">— Ridwan</p>
 
   <div class="footer">
     <span>SELA · Backend/RAG · Dokumen untuk reviewer</span>
-    <span>Data sintetis · Versi paket 1.1 · 24 Nov 2026</span>
+    <span>Data sintetis · Versi paket 1.2 · 24 Nov 2026</span>
   </div>
 </div>
 </body>
