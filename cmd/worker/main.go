@@ -259,6 +259,7 @@ func run() error {
 
 	log.Info("worker started",
 		slog.String("worker_id", workerID),
+		slog.Int("worker_concurrency", cfg.Worker.Concurrency),
 		slog.String("embedding_provider", cfg.AI.EmbeddingProvider),
 		slog.String("embedding_model", embeddingModel),
 		slog.String("memory_prompt_version", prompts.MemoryExtractionVersion),
@@ -278,7 +279,7 @@ func run() error {
 		}
 	}
 
-	return worker.Run(ctx)
+	return worker.RunConcurrent(ctx, cfg.Worker.Concurrency)
 }
 
 func runMemoryBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *slog.Logger) error {

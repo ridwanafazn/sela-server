@@ -168,7 +168,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		cfg.AI.EmbeddingDimension,
 		journal.DefaultChunkOptions().Version(),
 		log,
-	).WithMetrics(metricsRegistry)
+	).WithMetrics(metricsRegistry).WithCache(cfg.Retrieval.CacheTTL, cfg.Retrieval.CacheMaxEntries)
 	memoryRepo := memory.NewRepository(db.Gorm)
 	memoryService := memory.NewService(memoryRepo, log).
 		WithQueue(queue).

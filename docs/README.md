@@ -72,6 +72,7 @@ Use this order when documents disagree:
 | `backend/24-context-precision-and-abstention.md` | Current | P2.2 chunk excerpts, token budget, ablation, gate, and sensitive-journal consent decision |
 | `backend/25-memory-query-fusion.md` | Current | P2.3 memory hybrid, temporal queries, query understanding, fusion, prefix, reranker, and long-journal evaluation |
 | `backend/26-observability-and-slo.md` | Current | P3.1 metrics, tracing, SLOs, dashboard, alerts, and runbooks |
+| `backend/27-reliability-and-cost.md` | Current | P3.2 circuit breaker, retry budget, load test, worker concurrency, cache, and cost controls |
 
 ## Sync to the mobile repository
 

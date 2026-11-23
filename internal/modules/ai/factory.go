@@ -17,7 +17,9 @@ func NewLLM(cfg config.AI) (LLMProvider, error) {
 	case "fake":
 		return NewFakeLLM(), nil
 	case "openai":
-		return NewOpenAILLM(cfg.BaseURL, cfg.APIKey, cfg.Model, cfg.Timeout, cfg.MaxRetries), nil
+		provider := NewOpenAILLM(cfg.BaseURL, cfg.APIKey, cfg.Model, cfg.Timeout, cfg.MaxRetries)
+		provider.WithResilience(cfg.CircuitFailureThreshold, cfg.CircuitOpenDuration, cfg.RetryBudgetPerMinute)
+		return provider, nil
 	default:
 		return nil, fmt.Errorf("unsupported AI provider %q", cfg.Provider)
 	}
@@ -29,20 +31,22 @@ func NewEmbedding(ctx context.Context, cfg config.AI) (EmbeddingProvider, error)
 	case "fake":
 		return NewFakeEmbedding(cfg.EmbeddingDimension), nil
 	case "openai":
-		return NewOpenAIEmbedding(
+		provider := NewOpenAIEmbedding(
 			cfg.EmbeddingBaseURL,
 			cfg.EmbeddingAPIKey,
 			cfg.EmbeddingModel,
 			cfg.EmbeddingDimension,
 			cfg.EmbeddingTimeout,
 			cfg.MaxRetries,
-		), nil
+		)
+		provider.WithResilience(cfg.CircuitFailureThreshold, cfg.CircuitOpenDuration, cfg.RetryBudgetPerMinute)
+		return provider, nil
 	case "vertex":
 		tokens, err := google.DefaultTokenSource(ctx, cloudPlatformScope)
 		if err != nil {
 			return nil, fmt.Errorf("create Vertex AI token source: %w", err)
 		}
-		return NewVertexEmbedding(
+		provider := NewVertexEmbedding(
 			cfg.VertexProjectID,
 			cfg.VertexRegion,
 			cfg.VertexEmbeddingModel,
@@ -51,7 +55,9 @@ func NewEmbedding(ctx context.Context, cfg config.AI) (EmbeddingProvider, error)
 			tokens,
 			cfg.EmbeddingTimeout,
 			cfg.MaxRetries,
-		), nil
+		)
+		provider.WithResilience(cfg.CircuitFailureThreshold, cfg.CircuitOpenDuration, cfg.RetryBudgetPerMinute)
+		return provider, nil
 	default:
 		return nil, fmt.Errorf("unsupported embedding provider %q", cfg.EmbeddingProvider)
 	}

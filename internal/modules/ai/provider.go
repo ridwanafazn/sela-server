@@ -104,6 +104,10 @@ func ErrorCategory(err error) string {
 		return "dimension_mismatch"
 	case errors.Is(err, ErrInvalidRequest):
 		return "invalid_request"
+	case errors.Is(err, ErrCircuitOpen):
+		return "circuit_open"
+	case errors.Is(err, ErrRetryBudget):
+		return "retry_budget_exhausted"
 	default:
 		return "unknown"
 	}

@@ -1,13 +1,14 @@
 # Session Handoff
 
-Last updated: 2026-11-23 (RAG P3.1 observability and SLOs)
+Last updated: 2026-11-23 (RAG P3.2 reliability, load, cost, and caching)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: RAG P3.1 observability and SLOs (see `git log -1`).
-- Working tree: clean after the P3.1 commit.
+- Latest commit: RAG P3.2 reliability, load, cost, and caching (see
+  `git log -1`).
+- Working tree: clean after the P3.2 commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -57,7 +58,11 @@ Last updated: 2026-11-23 (RAG P3.1 observability and SLOs)
   trace correlation, SLOs, Grafana dashboard, Prometheus alerts, simulated
   failure tests, and retrieval/provider runbooks. See
   `docs/backend/26-observability-and-slo.md`.
-- Next backend implementation task: P3.2 reliability, load, cost, and caching.
+- RAG P3.2 reliability, load, cost, and caching: complete (2026-11-23).
+  Provider circuit breaker, shared retry budget, worker concurrency, optional
+  privacy-safe retrieval cache, local 20 QPS load test, and cost alert. See
+  `docs/backend/27-reliability-and-cost.md`.
+- Next backend implementation task: P3.3 deployment and operational readiness.
 
 ## Phase progression
 
@@ -78,6 +83,7 @@ Last updated: 2026-11-23 (RAG P3.1 observability and SLOs)
 | RAG P2.2 - Context precision | Complete | Chunk excerpts, dedupe before limit, token budget, ablation, gate decision, consent decision. |
 | RAG P2.3 - Memory and fusion | Complete | Memory embeddings, hybrid SQL ranking, temporal filters, query understanding, fusion/prefix/reranker ablations. |
 | RAG P3.1 - Observability and SLOs | Complete | Metrics, trace correlation, SLOs, dashboard/alerts, simulated failure tests, runbooks. |
+| RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -537,7 +543,7 @@ Required local staging values:
 
 ## Next steps
 
-1. Begin P3.2 reliability, load, cost, and caching from
+1. Begin P3.3 deployment and operational readiness from
    `docs/backend/22-rag-production-readiness-roadmap.md`, and complete human
    calibration of the P1.3 15-case sample in parallel. Add a long-journal
    generation dataset before claiming an answer-quality gain from P2.2/P2.3. No

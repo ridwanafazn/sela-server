@@ -348,6 +348,41 @@ parse error (Q079); the main run has none.
 - `go test ./internal/platform/httpx -run 'TestMetricsEndpointAndHTTPMetrics|TestMetricsToken|TestAlertsEndpoint' -v`
 - `go test -count=1 -tags=integration -run '^TestMetricsEndpointAndRetrievalMetrics$' ./test/integration -v`
 
+## Unreleased — RAG P3.2 reliability, load, cost, and caching — 2026-11-23
+
+### Added
+
+- Process-local circuit breaker for OpenAI-compatible and Vertex providers.
+- Shared retry token bucket limiting retry amplification.
+- `AI_CIRCUIT_FAILURE_THRESHOLD`, `AI_CIRCUIT_OPEN_DURATION`, and
+  `AI_RETRY_BUDGET_PER_MINUTE`.
+- Concurrent worker execution with distinct worker IDs and `SKIP LOCKED`
+  claiming.
+- `WORKER_CONCURRENCY` and `RunConcurrent`.
+- Optional privacy-safe retrieval cache with hashed user-scoped keys, TTL, and
+  bounded entries.
+- `RETRIEVAL_CACHE_TTL` and `RETRIEVAL_CACHE_MAX_ENTRIES`.
+- Local Companion load test at 20 QPS.
+- `SelaHighAICostRate` Prometheus alert.
+- `docs/backend/27-reliability-and-cost.md`.
+
+### Result
+
+- Circuit breaker opens after consecutive provider failures and recovers after
+  cooldown.
+- Retry budget stops retries and bounds provider hits.
+- Four concurrent workers claimed 10 jobs exactly once.
+- Local load test: 18.4 QPS, zero errors, p95 `33.6ms`, p99 `41.0ms`, cost per
+  1,000 fake-provider requests `$1.34`.
+
+### Verification
+
+- `go test ./internal/modules/ai -run 'TestCircuitBreaker|TestRetryBudget|TestOpenAICircuitOpen|TestOpenAIRetryBudget' -v`
+- `go test -count=1 -tags=integration -run '^TestWorkerRunConcurrentClaimsEachJobOnce$' ./test/integration -v`
+- `LOAD_TEST=1 go test -count=1 -tags=integration -run '^TestCompanionLoad$' ./test/integration -v`
+- `go test ./...`
+- `go test -count=1 -tags=integration ./test/integration`
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

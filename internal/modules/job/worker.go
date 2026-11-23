@@ -3,7 +3,9 @@ package job
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
@@ -39,13 +41,49 @@ func NewWorker(queue *Queue, handlers map[string]Handler, workerID string, poll 
 
 // Run processes jobs until the context is cancelled.
 func (w *Worker) Run(ctx context.Context) error {
+	return w.runLoop(ctx, w.workerID)
+}
+
+// RunConcurrent processes jobs with multiple SKIP LOCKED consumers. Each
+// consumer uses a distinct worker ID so stale-lock recovery remains accurate.
+func (w *Worker) RunConcurrent(ctx context.Context, concurrency int) error {
+	if concurrency <= 1 {
+		return w.Run(ctx)
+	}
+
+	var wait sync.WaitGroup
+	errCh := make(chan error, concurrency)
+	for index := 0; index < concurrency; index++ {
+		wait.Add(1)
+		go func(workerIndex int) {
+			defer wait.Done()
+			workerID := fmt.Sprintf("%s-%d", w.workerID, workerIndex)
+			if err := w.runLoop(ctx, workerID); err != nil {
+				errCh <- err
+			}
+		}(index)
+	}
+	wait.Wait()
+	close(errCh)
+	for err := range errCh {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (w *Worker) runLoop(ctx context.Context, workerID string) error {
 	for {
-		processed, err := w.ProcessOnce(ctx)
+		processed, err := w.processOnce(ctx, workerID)
 		if err != nil {
 			if errors.Is(err, context.Canceled) {
 				return nil
 			}
-			w.log.Error("job processing failed", slog.String("error", err.Error()))
+			w.log.Error("job processing failed",
+				slog.String("worker_id", workerID),
+				slog.String("error", err.Error()),
+			)
 		}
 		if processed {
 			continue
@@ -63,7 +101,11 @@ func (w *Worker) Run(ctx context.Context) error {
 
 // ProcessOnce claims and handles at most one job.
 func (w *Worker) ProcessOnce(ctx context.Context) (bool, error) {
-	claimed, err := w.queue.Claim(ctx, w.workerID)
+	return w.processOnce(ctx, w.workerID)
+}
+
+func (w *Worker) processOnce(ctx context.Context, workerID string) (bool, error) {
+	claimed, err := w.queue.Claim(ctx, workerID)
 	if err != nil {
 		return false, err
 	}

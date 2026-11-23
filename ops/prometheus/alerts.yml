@@ -87,3 +87,12 @@ groups:
         annotations:
           summary: Companion generation p95 exceeds 15s
           description: Generation latency is above the agreed target.
+
+      - alert: SelaHighAICostRate
+        expr: sum(rate(ai_cost_usd_total[1h])) * 3600 > 5
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: Estimated AI cost exceeds $5/hour
+          description: Tune this threshold to the current global monthly budget.

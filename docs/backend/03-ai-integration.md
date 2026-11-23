@@ -571,13 +571,17 @@ Avoid sending every historical journal to the provider.
 
 ## 13. Caching
 
-Initial recommendation:
+Implemented in P3.2:
 
 - Use provider-side prompt caching when supported.
 - Cache stable system instructions where possible.
-- Avoid application caching of sensitive personalized context until invalidation and isolation are well defined.
+- The optional retrieval cache is disabled by default, is process-local, uses
+  a hashed user-scoped key, has a short TTL, and is bounded by entries.
+- Unchanged journal and memory text is not re-embedded: content hashes and
+  idempotent jobs reuse stored vectors.
+- Do not add Redis to the MVP solely for AI caching.
 
-Do not add Redis to the MVP solely for AI caching.
+See `docs/backend/27-reliability-and-cost.md`.
 
 ## 14. Resilience
 
@@ -596,13 +600,18 @@ Initial timeout policy:
 - Full Companion request budget: 90 seconds.
 - Insight job budget: 10 minutes across attempts.
 
-Initial retry policy:
+Implemented retry policy:
 
-- Maximum 3 attempts.
+- Maximum 3 attempts by default.
 - Exponential backoff with jitter: approximately 1s, 2s, 4s.
 - Retry `429`, `5xx`, and timeouts.
-- Do not retry `400`, `401`, `403`, or `404`.
-- Open a short circuit breaker after repeated provider failures.
+- Do not retry `400` or invalid responses.
+- A process-local circuit breaker opens after consecutive provider failures.
+- A shared retry token bucket caps retry amplification per minute.
+- Configuration: `AI_CIRCUIT_FAILURE_THRESHOLD`,
+  `AI_CIRCUIT_OPEN_DURATION`, and `AI_RETRY_BUDGET_PER_MINUTE`.
+
+See `docs/backend/27-reliability-and-cost.md`.
 
 Retry transient errors only.
 

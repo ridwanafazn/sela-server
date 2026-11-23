@@ -50,6 +50,16 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.Observability.MetricsToken != "" {
 		t.Errorf("MetricsToken default = %q, want empty", cfg.Observability.MetricsToken)
 	}
+	if cfg.AI.CircuitFailureThreshold != 5 || cfg.AI.CircuitOpenDuration != 30*time.Second || cfg.AI.RetryBudgetPerMinute != 60 {
+		t.Errorf("AI resilience defaults = (%d, %s, %d)",
+			cfg.AI.CircuitFailureThreshold, cfg.AI.CircuitOpenDuration, cfg.AI.RetryBudgetPerMinute)
+	}
+	if cfg.Worker.Concurrency != 4 {
+		t.Errorf("Worker.Concurrency = %d, want 4", cfg.Worker.Concurrency)
+	}
+	if cfg.Retrieval.CacheTTL != 0 || cfg.Retrieval.CacheMaxEntries != 1000 {
+		t.Errorf("Retrieval cache defaults = (%s, %d)", cfg.Retrieval.CacheTTL, cfg.Retrieval.CacheMaxEntries)
+	}
 	if cfg.RateLimit.Secret != cfg.JWT.AccessSecret {
 		t.Error("RATE_LIMIT_SECRET did not fall back to JWT_ACCESS_SECRET")
 	}

@@ -23,6 +23,8 @@ type OpenAI struct {
 	httpClient         *http.Client
 	timeout            time.Duration
 	maxRetries         int
+	breaker            *CircuitBreaker
+	retryBudget        *RetryBudget
 }
 
 // NewOpenAILLM creates an OpenAI-compatible text provider.
@@ -42,6 +44,13 @@ func NewOpenAIEmbedding(baseURL, apiKey, model string, dimension int, timeout ti
 	provider := NewOpenAILLM(baseURL, apiKey, model, timeout, maxRetries)
 	provider.embeddingDimension = dimension
 	return provider
+}
+
+// WithResilience configures a circuit breaker and shared retry budget.
+func (o *OpenAI) WithResilience(failureThreshold int, openDuration time.Duration, retriesPerMinute int) *OpenAI {
+	o.breaker = NewCircuitBreaker(failureThreshold, openDuration)
+	o.retryBudget = NewRetryBudget(retriesPerMinute)
+	return o
 }
 
 type openAIMessage struct {
@@ -186,12 +195,19 @@ func (o *OpenAI) post(ctx context.Context, path string, payload any, sessionID s
 	if err != nil {
 		return nil, fmt.Errorf("%w: encode request: %v", ErrInvalidRequest, err)
 	}
+	if o.breaker != nil && !o.breaker.Allow() {
+		return nil, ErrCircuitOpen
+	}
 
 	attempts := o.maxRetries + 1
 	var lastErr error
 
 	for attempt := 0; attempt < attempts; attempt++ {
 		if attempt > 0 {
+			if o.retryBudget != nil && !o.retryBudget.Allow() {
+				lastErr = ErrRetryBudget
+				break
+			}
 			backoff := time.Duration(1<<uint(attempt-1)) * time.Second
 			backoff += time.Duration(rand.IntN(250)) * time.Millisecond
 			timer := time.NewTimer(backoff)
@@ -205,14 +221,23 @@ func (o *OpenAI) post(ctx context.Context, path string, payload any, sessionID s
 
 		body, err := o.attempt(ctx, path, encoded, sessionID)
 		if err == nil {
+			o.breaker.Record(true)
 			return body, nil
 		}
 		lastErr = err
 		if !Retryable(err) {
+			if errors.Is(err, ErrAuthentication) {
+				o.breaker.Record(false)
+			} else {
+				o.breaker.Record(true)
+			}
 			return nil, err
 		}
 	}
 
+	if lastErr != nil && !errors.Is(lastErr, context.Canceled) {
+		o.breaker.Record(false)
+	}
 	return nil, lastErr
 }
 

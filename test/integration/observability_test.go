@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -81,14 +82,19 @@ func TestMetricsEndpointAndRetrievalMetrics(t *testing.T) {
 		768,
 		journal.DefaultChunkOptions().Version(),
 		testLogger(),
-	).WithMetrics(registry)
-	if _, err := retrieval.Retrieve(ctx, user.User.ID, "sleep work", 8); err != nil {
-		t.Fatalf("retrieve: %v", err)
+	).WithMetrics(registry).WithCache(time.Minute, 10)
+	for attempt := 0; attempt < 2; attempt++ {
+		if _, err := retrieval.Retrieve(ctx, user.User.ID, "sleep work", 8); err != nil {
+			t.Fatalf("retrieve: %v", err)
+		}
 	}
 	if got := registry.CounterValue("retrieval_requests_total", observability.Labels{"kind": "journal"}); got < 1 {
 		t.Errorf("retrieval requests = %f, want at least 1", got)
 	}
 	if got := registry.HistogramCount("retrieval_duration_seconds", observability.Labels{"kind": "journal"}); got < 1 {
 		t.Errorf("retrieval duration observations = %d, want at least 1", got)
+	}
+	if got := registry.CounterValue("retrieval_cache_total", observability.Labels{"kind": "journal", "result": "hit"}); got != 1 {
+		t.Errorf("retrieval cache hits = %f, want 1", got)
 	}
 }

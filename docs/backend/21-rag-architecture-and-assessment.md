@@ -1,8 +1,8 @@
 # RAG Architecture and Assessment
 
 Date: 2026-11-23
-Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, P2.3, and P3.1
-are complete. Human judge calibration is pending. P3.2 is next.
+Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, P2.3, P3.1, and
+P3.2 are complete. Human judge calibration is pending. P3.3 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -296,7 +296,7 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Citations | Partial | Insights have evidence; Companion does not expose sources |
 | Prompt-injection defense | Present | Shared escaping across Companion, insight, extraction, and analysis |
 | Access control and consent | Present | Fail-closed on preference lookup error after P0.1 |
-| Observability | Present | HTTP/retrieval/generation/provider metrics, trace IDs, SLOs, dashboard and alert artifacts; hosted dashboard is P3.3 |
+| Observability | Present | HTTP/retrieval/generation/provider metrics, trace IDs, SLOs, dashboard/alert artifacts, load test, and cost controls |
 | Cost and rate limits | Present | User/global budgets and request limits |
 | Caching | Missing | Deliberately deferred |
 | Feedback loop | Partial | Memory and insight feedback; no retrieval tuning |
@@ -363,6 +363,8 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 - Hybrid memory retrieval, temporal date filtering, and deterministic bilingual
   query expansion with measured gains.
 - Cost, rate-limit, and usage controls.
+- Bounded provider retries, circuit breaker, worker concurrency, and optional
+  privacy-safe retrieval cache.
 - Documentation that states deferred work honestly.
 
 ### 8.2 P0 risks
@@ -447,6 +449,9 @@ Repository evidence:
 - `test/eval/reports/reranker-experiment.md`
 - `test/eval/reports/long-journal-eval.md`
 - `test/eval/reports/ambiguous-ablation.md`
+- `test/eval/reports/load-test.md`
+- `internal/modules/ai/resilience.go`
+- `internal/modules/journal/retrieval_cache.go`
 - `internal/platform/observability/*`
 - `internal/platform/httpx/metrics.go`
 - `ops/grafana/sela-observability.json`

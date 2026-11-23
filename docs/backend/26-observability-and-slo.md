@@ -94,7 +94,7 @@ The Grafana dashboard covers request rate, API p95, 5xx rate, retrieval p95,
 empty retrieval, generation p95, provider error rate, and estimated AI cost per
 hour.
 
-Alerts mirror the in-process rules:
+Alerts mirror the in-process rules; the cost-rate alert is Prometheus-only:
 
 | Alert | Condition |
 |---|---|
@@ -105,6 +105,7 @@ Alerts mirror the in-process rules:
 | `SelaHighEmptyRetrieval` | journal empty rate > 20% for 10m |
 | `SelaHighProviderErrorRate` | provider error rate > 5% for 5m |
 | `SelaHighGenerationP95` | Companion p95 > 15s for 10m |
+| `SelaHighAICostRate` | estimated AI cost > $5/hour for 15m |
 
 Config:
 

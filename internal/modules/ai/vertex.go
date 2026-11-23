@@ -17,15 +17,17 @@ import (
 
 // VertexEmbedding calls the Vertex AI prediction endpoint for embeddings.
 type VertexEmbedding struct {
-	projectID  string
-	region     string
-	model      string
-	baseURL    string
-	dimension  int
-	tokens     oauth2.TokenSource
-	httpClient *http.Client
-	timeout    time.Duration
-	maxRetries int
+	projectID   string
+	region      string
+	model       string
+	baseURL     string
+	dimension   int
+	tokens      oauth2.TokenSource
+	httpClient  *http.Client
+	timeout     time.Duration
+	maxRetries  int
+	breaker     *CircuitBreaker
+	retryBudget *RetryBudget
 }
 
 // NewVertexEmbedding creates a Vertex AI embedding provider. baseURL can be
@@ -52,6 +54,13 @@ func NewVertexEmbedding(
 		timeout:    timeout,
 		maxRetries: maxRetries,
 	}
+}
+
+// WithResilience configures a circuit breaker and shared retry budget.
+func (v *VertexEmbedding) WithResilience(failureThreshold int, openDuration time.Duration, retriesPerMinute int) *VertexEmbedding {
+	v.breaker = NewCircuitBreaker(failureThreshold, openDuration)
+	v.retryBudget = NewRetryBudget(retriesPerMinute)
+	return v
 }
 
 type vertexEmbeddingResponse struct {
@@ -135,12 +144,19 @@ func (v *VertexEmbedding) post(ctx context.Context, endpoint string, payload any
 	if err != nil {
 		return nil, fmt.Errorf("%w: encode request: %v", ErrInvalidRequest, err)
 	}
+	if v.breaker != nil && !v.breaker.Allow() {
+		return nil, ErrCircuitOpen
+	}
 
 	attempts := v.maxRetries + 1
 	var lastErr error
 
 	for attempt := 0; attempt < attempts; attempt++ {
 		if attempt > 0 {
+			if v.retryBudget != nil && !v.retryBudget.Allow() {
+				lastErr = ErrRetryBudget
+				break
+			}
 			backoff := time.Duration(1<<uint(attempt-1)) * time.Second
 			backoff += time.Duration(rand.IntN(250)) * time.Millisecond
 			timer := time.NewTimer(backoff)
@@ -154,14 +170,23 @@ func (v *VertexEmbedding) post(ctx context.Context, endpoint string, payload any
 
 		body, err := v.attempt(ctx, endpoint, encoded)
 		if err == nil {
+			v.breaker.Record(true)
 			return body, nil
 		}
 		lastErr = err
 		if !Retryable(err) {
+			if errors.Is(err, ErrAuthentication) {
+				v.breaker.Record(false)
+			} else {
+				v.breaker.Record(true)
+			}
 			return nil, err
 		}
 	}
 
+	if lastErr != nil && !errors.Is(lastErr, context.Canceled) {
+		v.breaker.Record(false)
+	}
 	return nil, lastErr
 }
 

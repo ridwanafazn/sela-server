@@ -180,6 +180,10 @@ go test -count=1 -tags=integration -run '^TestAmbiguousFollowUpAblation$' ./test
 go test ./internal/platform/observability -run 'TestAlertRulesFireOnSimulatedFailures' -v
 go test ./internal/platform/httpx -run 'TestMetricsEndpointAndHTTPMetrics|TestMetricsToken|TestAlertsEndpoint' -v
 go test -count=1 -tags=integration -run '^TestMetricsEndpointAndRetrievalMetrics$' ./test/integration -v
+go test ./internal/modules/ai -run 'TestCircuitBreaker|TestRetryBudget|TestOpenAICircuitOpen|TestOpenAIRetryBudget' -v
+go test -count=1 -tags=integration -run '^TestWorkerRunConcurrentClaimsEachJobOnce$' ./test/integration -v
+$env:LOAD_TEST = "1"
+go test -count=1 -tags=integration -run '^TestCompanionLoad$' ./test/integration -v -timeout 5m
 $env:VECTOR_BENCH = "1"
 go test -count=1 -tags=integration -run '^TestVectorIndexBenchmark$' ./test/eval -v -timeout 30m
 npx --yes @redocly/cli@2.78.0 lint docs/shared/openapi.yaml

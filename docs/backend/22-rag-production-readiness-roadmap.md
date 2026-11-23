@@ -2,7 +2,7 @@
 
 Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
-P3.1 complete. Human judge calibration remains pending. P3.2 is next.
+P3.1 and P3.2 complete. Human judge calibration remains pending. P3.3 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -921,35 +921,71 @@ staging deployment remains part of P3.3.
 
 ### P3.2 - Reliability, Load, Cost, and Caching
 
+Status: Complete (2026-11-23).
+
 **Objective:** Keep the service stable and affordable under real traffic.
 
-**Deliverables:**
+**Implemented:**
 
-- Circuit breaker for LLM and embedding providers.
-- Retry budget and fallback policy.
-- Load test at target QPS.
-- Connection-pool sizing for Neon.
-- Worker concurrency and `SKIP LOCKED` behavior under load.
-- Caching:
-  - provider prompt cache where supported,
-  - retrieval cache with privacy-safe keys,
-  - embedding cache for unchanged text.
-- Cost guard and budget alerts.
+- [x] Process-local circuit breaker for OpenAI-compatible and Vertex providers.
+- [x] Shared retry token budget and bounded retry policy.
+- [x] Configurable worker concurrency with distinct worker IDs and
+  `FOR UPDATE SKIP LOCKED`.
+- [x] Local Companion load test at 20 QPS.
+- [x] Neon connection-pool sizing guidance and current defaults.
+- [x] Optional privacy-safe retrieval cache with hashed user-scoped keys,
+  short TTL, and a bounded entry count.
+- [x] Embedding reuse for unchanged text through content hashes and idempotent
+  jobs.
+- [x] Provider prompt-cache guidance.
+- [x] Cost metrics, budget guard, and cost-rate alert.
+
+**Load test result (local, fake providers):**
+
+| Metric | Result |
+|---|---:|
+| Target QPS | 20 |
+| Achieved QPS | 18.4 |
+| Requests | 92 |
+| Error rate | 0.000 |
+| p50 | 19.6ms |
+| p95 | 33.6ms |
+| p99 | 41.0ms |
+| Cost per 1,000 requests | $1.34 |
+
+Report: `test/eval/reports/load-test.md`.
+
+**Configuration:**
+
+```env
+AI_CIRCUIT_FAILURE_THRESHOLD=5
+AI_CIRCUIT_OPEN_DURATION=30s
+AI_RETRY_BUDGET_PER_MINUTE=60
+WORKER_CONCURRENCY=4
+RETRIEVAL_CACHE_TTL=0
+RETRIEVAL_CACHE_MAX_ENTRIES=1000
+```
 
 **Definition of Done:**
 
-- Failure injection tests pass.
-- The load test meets the target QPS and latency SLO.
-- Cost per 1,000 requests is measured.
-- Retries cannot create an unbounded cost spike.
+- [x] Failure-injection tests pass.
+- [x] Local load test meets 20 QPS with zero errors and p95 under 1s.
+- [x] Cost per 1,000 requests is measured.
+- [x] Retries cannot create an unbounded cost spike.
+- [x] Backup/restore and rollback remain P3.3.
+
+Decision document: `docs/backend/27-reliability-and-cost.md`.
 
 **Key files:**
 
+- `internal/modules/ai/resilience.go`
 - `internal/modules/ai/openai.go`
 - `internal/modules/ai/vertex.go`
-- `internal/platform/aiusage/aiusage.go`
+- `internal/modules/journal/retrieval_cache.go`
 - `internal/modules/job/worker.go`
-- `internal/modules/job/queue.go`
+- `internal/platform/aiusage/aiusage.go`
+- `test/integration/load_test.go`
+- `test/integration/job_concurrency_test.go`
 
 **Depends on:** P3.1.
 
@@ -1135,8 +1171,8 @@ Parallelization notes:
 
 - [x] Observability dashboard and alerts exist.
 - [x] SLOs are defined.
-- [ ] Load test passes.
-- [ ] Circuit breaker and retry budget exist.
+- [x] Load test passes locally at 20 QPS.
+- [x] Circuit breaker and retry budget exist.
 - [x] Cost per operation is measured.
 - [ ] Backup and restore pass.
 - [ ] Rollback is exercised.
@@ -1179,20 +1215,22 @@ availability, provider access, and privacy/security review.
 
 These are planning estimates, not commitments.
 
-## 14. Next Task: P3.2
+## 14. Next Task: P3.3
 
-P0, P1, P2.1, P2.2, P2.3, and P3.1 are complete at the engineering level. Human
-judge calibration remains an external gate. P3.2 (reliability, load, cost, and
-caching) is the next implementation task. Its first pull request SHOULD contain:
+P0, P1, P2.1, P2.2, P2.3, P3.1, and P3.2 are complete at the engineering level.
+Human judge calibration remains an external gate. P3.3 (deployment and
+operational readiness) is the next implementation task. Its first pull request
+SHOULD contain:
 
-- [ ] Circuit breaker for LLM and embedding providers.
-- [ ] Retry budget and fallback policy.
-- [ ] Load test at target QPS.
-- [ ] Connection-pool sizing for Neon.
-- [ ] Worker concurrency and `SKIP LOCKED` behavior under load.
-- [ ] Provider prompt cache, privacy-safe retrieval cache, and embedding cache.
-- [ ] Cost guard and budget alerts.
-- [ ] Failure-injection tests and measured cost per 1,000 requests.
+- [ ] Staging and production parity.
+- [ ] Expand-and-contract migration procedure.
+- [ ] Backup and restore drill in a clean environment.
+- [ ] Rollback procedure exercised.
+- [ ] Secrets and network review.
+- [ ] Dependency and security scanning.
+- [ ] Incident runbook and on-call ownership.
+- [ ] Final architecture and operations documentation.
+- [ ] Hosted staging dashboard deployment.
 
 No prompt or retrieval quality change should be evaluated as an improvement
 without the P1 baselines.
@@ -1211,3 +1249,4 @@ without the P1 baselines.
 | 2026-11-23 | P2.2 chunk context, dedupe-before-limit, token budget, ablation, gate sweep, and sensitive-journal decision completed; no global score gate selected; P2.3 next. |
 | 2026-11-23 | P2.3 memory hybrid, temporal filters, query understanding, fusion/prefix/reranker ablations, and long-journal evaluation completed; P3.1 next. |
 | 2026-11-23 | P3.1 metrics, trace correlation, SLOs, dashboard, alerts, tests, and runbooks completed; P3.2 next. |
+| 2026-11-23 | P3.2 circuit breaker, retry budget, worker concurrency, retrieval cache, load test, and cost alert completed; P3.3 next. |

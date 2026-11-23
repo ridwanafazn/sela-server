@@ -69,6 +69,7 @@ type RetrievalService struct {
 	fusion          FusionMode
 	queryPrefix     string
 	excerpts        bool
+	cache           *retrievalCache
 	metrics         *observability.Registry
 	log             *slog.Logger
 	now             func() time.Time
@@ -153,6 +154,12 @@ func (s *RetrievalService) WithMetrics(registry *observability.Registry) *Retrie
 	return s
 }
 
+// WithCache enables the process-local retrieval cache. A zero TTL disables it.
+func (s *RetrievalService) WithCache(ttl time.Duration, maxEntries int) *RetrievalService {
+	s.cache = newRetrievalCache(ttl, maxEntries)
+	return s
+}
+
 // Retrieve returns the top ranked active journals for a query.
 func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, limit int) ([]RetrievedJournal, error) {
 	started := time.Now()
@@ -174,6 +181,24 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 	if dateRange.Matched {
 		dateFrom = &dateRange.Start
 		dateTo = &dateRange.End
+	}
+
+	cacheKey := retrievalCacheKey(userID, query, dateRange, limit)
+	if s.cache != nil {
+		if cached, ok := s.cache.get(cacheKey); ok {
+			s.observeCache("hit")
+			outcome := "success"
+			if len(cached) == 0 {
+				outcome = "empty"
+			}
+			if s.metrics != nil {
+				s.metrics.ObserveHistogram("retrieval_duration_seconds", observability.Labels{"kind": "journal"}, time.Since(started).Seconds(), observability.RetrievalDurationBuckets)
+				s.metrics.IncCounter("retrieval_requests_total", observability.Labels{"kind": "journal", "outcome": outcome}, 1)
+				s.metrics.ObserveHistogram("retrieval_sources", observability.Labels{"kind": "journal"}, float64(len(cached)), observability.CountBuckets)
+			}
+			return cached, nil
+		}
+		s.observeCache("miss")
 	}
 
 	textCandidates, err := s.repo.TextCandidatesBetween(ctx, userID, buildTextQuery(expandedQuery), dateFrom, dateTo, 30)
@@ -321,6 +346,12 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		outcome = "empty"
 	}
 	s.observeRetrieval(started, len(textCandidates), len(vectorCandidates), dateCount, len(results), dateRange.Matched, outcome)
+	if s.cache != nil {
+		s.cache.set(cacheKey, results)
+		if s.metrics != nil {
+			s.metrics.SetGauge("retrieval_cache_entries", observability.Labels{"kind": "journal"}, float64(s.cache.size()))
+		}
+	}
 
 	s.log.DebugContext(ctx, "journal retrieval completed",
 		slog.String("trace_id", requestid.From(ctx)),
@@ -334,6 +365,16 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 	)
 
 	return results, nil
+}
+
+func (s *RetrievalService) observeCache(result string) {
+	if s.metrics == nil {
+		return
+	}
+	s.metrics.IncCounter("retrieval_cache_total", observability.Labels{
+		"kind":   "journal",
+		"result": result,
+	}, 1)
 }
 
 func (s *RetrievalService) recordError(stage string) {

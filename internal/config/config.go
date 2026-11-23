@@ -39,7 +39,20 @@ type Config struct {
 	Email         Email
 	PrePublic     PrePublic
 	Observability Observability
+	Retrieval     Retrieval
+	Worker        Worker
 	Log           Log
+}
+
+// Retrieval holds retrieval cache settings. The cache is disabled by default.
+type Retrieval struct {
+	CacheTTL        time.Duration
+	CacheMaxEntries int
+}
+
+// Worker holds background-worker settings.
+type Worker struct {
+	Concurrency int
 }
 
 // App holds process-level settings.
@@ -149,6 +162,9 @@ type AI struct {
 	EmbeddingCostPerMillion float64
 	UserMonthlyBudgetUSD    float64
 	GlobalMonthlyBudgetUSD  float64
+	CircuitFailureThreshold int
+	CircuitOpenDuration     time.Duration
+	RetryBudgetPerMinute    int
 }
 
 // Safety holds crisis resource configuration.
@@ -365,6 +381,9 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 		EmbeddingCostPerMillion: floatValue(lookup, "AI_EMBEDDING_COST_PER_MILLION", 0, &problems),
 		UserMonthlyBudgetUSD:    floatValue(lookup, "AI_USER_MONTHLY_BUDGET_USD", 0, &problems),
 		GlobalMonthlyBudgetUSD:  floatValue(lookup, "AI_GLOBAL_MONTHLY_BUDGET_USD", 0, &problems),
+		CircuitFailureThreshold: intValue(lookup, "AI_CIRCUIT_FAILURE_THRESHOLD", 5, &problems),
+		CircuitOpenDuration:     durationValue(lookup, "AI_CIRCUIT_OPEN_DURATION", 30*time.Second, &problems),
+		RetryBudgetPerMinute:    intValue(lookup, "AI_RETRY_BUDGET_PER_MINUTE", 60, &problems),
 	}
 	safetyCfg := Safety{
 		ResourcesFile: strings.TrimSpace(stringValue(lookup, "SAFETY_RESOURCES_FILE", "")),
@@ -403,6 +422,19 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 	observabilityCfg := Observability{
 		MetricsToken: strings.TrimSpace(stringValue(lookup, "METRICS_TOKEN", "")),
 	}
+	workerCfg := Worker{
+		Concurrency: intValue(lookup, "WORKER_CONCURRENCY", 4, &problems),
+	}
+	if workerCfg.Concurrency < 1 || workerCfg.Concurrency > 32 {
+		problems = append(problems, "WORKER_CONCURRENCY must be between 1 and 32")
+	}
+	retrievalCfg := Retrieval{
+		CacheTTL:        durationValue(lookup, "RETRIEVAL_CACHE_TTL", 0, &problems),
+		CacheMaxEntries: intValue(lookup, "RETRIEVAL_CACHE_MAX_ENTRIES", 1000, &problems),
+	}
+	if retrievalCfg.CacheTTL < 0 || retrievalCfg.CacheMaxEntries < 1 {
+		problems = append(problems, "RETRIEVAL_CACHE_TTL must be >= 0 and RETRIEVAL_CACHE_MAX_ENTRIES >= 1")
+	}
 	if prePublicCfg.TermsVersion == "" {
 		problems = append(problems, "TERMS_VERSION must not be empty")
 	}
@@ -426,6 +458,15 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 	}
 	if aiCfg.MaxRetries < 0 || aiCfg.MaxRetries > 5 {
 		problems = append(problems, "AI_MAX_RETRIES must be between 0 and 5")
+	}
+	if aiCfg.CircuitFailureThreshold < 1 || aiCfg.CircuitFailureThreshold > 50 {
+		problems = append(problems, "AI_CIRCUIT_FAILURE_THRESHOLD must be between 1 and 50")
+	}
+	if aiCfg.RetryBudgetPerMinute < 1 || aiCfg.RetryBudgetPerMinute > 600 {
+		problems = append(problems, "AI_RETRY_BUDGET_PER_MINUTE must be between 1 and 600")
+	}
+	if aiCfg.CircuitOpenDuration <= 0 {
+		problems = append(problems, "AI_CIRCUIT_OPEN_DURATION must be greater than zero")
 	}
 	if isOneOf(appEnv, EnvStaging, EnvProduction) &&
 		aiCfg.Provider == "openai" &&
@@ -495,6 +536,8 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 		Email:         emailCfg,
 		PrePublic:     prePublicCfg,
 		Observability: observabilityCfg,
+		Retrieval:     retrievalCfg,
+		Worker:        workerCfg,
 		Log: Log{
 			Level:  logLevel,
 			Format: logFormat,
