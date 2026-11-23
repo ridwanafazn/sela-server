@@ -21,18 +21,23 @@ const (
 
 // Candidate is a retrieval result from one search channel.
 type Candidate struct {
-	JournalID string    `gorm:"column:journal_id"`
-	Title     *string   `gorm:"column:title"`
-	Content   string    `gorm:"column:content"`
-	EntryDate time.Time `gorm:"column:entry_date"`
-	Score     float64   `gorm:"column:score"`
+	JournalID   string    `gorm:"column:journal_id"`
+	Title       *string   `gorm:"column:title"`
+	Content     string    `gorm:"column:content"`
+	EntryDate   time.Time `gorm:"column:entry_date"`
+	ChunkIndex  int       `gorm:"column:chunk_index"`
+	StartOffset int       `gorm:"column:start_offset"`
+	EndOffset   int       `gorm:"column:end_offset"`
+	Score       float64   `gorm:"column:score"`
 }
 
-// RetrievedJournal is a ranked journal with score breakdown.
+// RetrievedJournal is a ranked journal with score breakdown and a bounded
+// query-centered excerpt for prompt assembly.
 type RetrievedJournal struct {
 	JournalID    string
 	Title        *string
 	Content      string
+	Excerpt      string
 	EntryDate    time.Time
 	Score        float64
 	VectorScore  float64
@@ -47,6 +52,9 @@ type RetrievalService struct {
 	model           string
 	dimension       int
 	chunkingVersion string
+	minScore        float64
+	minVectorScore  float64
+	excerpts        bool
 	log             *slog.Logger
 	now             func() time.Time
 }
@@ -75,9 +83,38 @@ func NewRetrievalService(
 		model:           model,
 		dimension:       dimension,
 		chunkingVersion: chunkingVersion,
+		minScore:        minScore,
+		excerpts:        true,
 		log:             log,
 		now:             time.Now,
 	}
+}
+
+// WithMinScore overrides the minimum hybrid score. It is used by evaluation
+// harnesses to measure abstention trade-offs.
+func (s *RetrievalService) WithMinScore(value float64) *RetrievalService {
+	if value >= 0 && value <= 1 {
+		s.minScore = value
+	}
+	return s
+}
+
+// WithMinVectorScore gates candidates by cosine similarity alone. Unlike the
+// hybrid score, it is not inflated by lexical overlap or recency, so it is a
+// better abstention signal for unanswerable questions.
+func (s *RetrievalService) WithMinVectorScore(value float64) *RetrievalService {
+	if value >= 0 && value <= 1 {
+		s.minVectorScore = value
+	}
+	return s
+}
+
+// WithExcerpts enables or disables query-centered chunk excerpts. Disabling it
+// is used by evaluation harnesses to compare chunk-level context with
+// whole-journal context.
+func (s *RetrievalService) WithExcerpts(enabled bool) *RetrievalService {
+	s.excerpts = enabled
+	return s
 }
 
 // Retrieve returns the top ranked active journals for a query.
@@ -113,6 +150,9 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		existing, ok := merged[candidate.JournalID]
 		if ok {
 			existing.vector = candidate.Score
+			existing.candidate.ChunkIndex = candidate.ChunkIndex
+			existing.candidate.StartOffset = candidate.StartOffset
+			existing.candidate.EndOffset = candidate.EndOffset
 			continue
 		}
 		merged[candidate.JournalID] = &scoredCandidate{candidate: candidate, vector: candidate.Score}
@@ -146,14 +186,28 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		recency := math.Pow(0.5, days/90)
 
 		score := vectorWeight*item.vector + textWeight*textNorm + recencyWeight*recency
-		if score < minScore {
+		if score < s.minScore {
+			continue
+		}
+		if s.minVectorScore > 0 && item.vector < s.minVectorScore {
 			continue
 		}
 
+		excerpt := ""
+		if s.excerpts {
+			excerpt = BuildExcerpt(
+				item.candidate.Content,
+				item.candidate.StartOffset,
+				item.candidate.EndOffset,
+				query,
+				DefaultExcerptTokens,
+			)
+		}
 		results = append(results, RetrievedJournal{
 			JournalID:    item.candidate.JournalID,
 			Title:        item.candidate.Title,
 			Content:      item.candidate.Content,
+			Excerpt:      excerpt,
 			EntryDate:    item.candidate.EntryDate,
 			Score:        score,
 			VectorScore:  item.vector,

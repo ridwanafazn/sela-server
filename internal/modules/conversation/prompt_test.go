@@ -7,6 +7,7 @@ import (
 
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
+	"github.com/ridwanafazn/sela-server/internal/shared/tokenbudget"
 )
 
 func TestBuildSystemPromptIncludesContextAndPreferences(t *testing.T) {
@@ -32,6 +33,50 @@ func TestBuildSystemPromptIncludesContextAndPreferences(t *testing.T) {
 		if !strings.Contains(prompt, expected) {
 			t.Errorf("prompt is missing %q", expected)
 		}
+	}
+}
+
+func TestBuildSystemPromptUsesBoundedExcerpt(t *testing.T) {
+	prompt, err := BuildSystemPrompt("en", "adaptive", []journal.RetrievedJournal{{
+		JournalID: "88888888-8888-8888-8888-888888888888",
+		Content:   "FULL_CONTENT_MARKER " + strings.Repeat("long content ", 2000),
+		Excerpt:   "MATCHED_EXCERPT_MARKER",
+		EntryDate: time.Now().UTC(),
+	}}, nil, "")
+	if err != nil {
+		t.Fatalf("BuildSystemPrompt: %v", err)
+	}
+	if !strings.Contains(prompt, "MATCHED_EXCERPT_MARKER") {
+		t.Error("prompt is missing the bounded excerpt")
+	}
+	if strings.Contains(prompt, "FULL_CONTENT_MARKER") {
+		t.Error("prompt used the full journal content instead of the excerpt")
+	}
+}
+
+func TestBuildSystemPromptCapsEachChunkSource(t *testing.T) {
+	prompt, err := BuildSystemPrompt("en", "adaptive", []journal.RetrievedJournal{{
+		JournalID: "99999999-9999-9999-9999-999999999999",
+		Content:   strings.Repeat("z", 8000),
+		Excerpt:   strings.Repeat("z", 4000),
+		EntryDate: time.Now().UTC(),
+	}}, nil, "")
+	if err != nil {
+		t.Fatalf("BuildSystemPrompt: %v", err)
+	}
+	start := strings.Index(prompt, "<journal")
+	end := strings.Index(prompt, "</journal>")
+	if start < 0 || end <= start {
+		t.Fatal("journal section not found")
+	}
+	section := prompt[start:end]
+	contentStart := strings.Index(section, ">\n")
+	if contentStart < 0 {
+		t.Fatal("journal content start not found")
+	}
+	content := strings.TrimSpace(section[contentStart+2:])
+	if tokens := tokenbudget.Estimate(content); tokens > journal.DefaultExcerptTokens {
+		t.Errorf("journal section has %d estimated tokens, want at most %d", tokens, journal.DefaultExcerptTokens)
 	}
 }
 

@@ -37,6 +37,7 @@ Phase 4A/4B depth work are complete on the backend.
 - RAG architecture and assessment: `docs/backend/21-rag-architecture-and-assessment.md`.
 - RAG production-readiness roadmap: `docs/backend/22-rag-production-readiness-roadmap.md`.
 - Vector index decision: `docs/backend/23-vector-index-decision.md`.
+- Context precision and abstention decision: `docs/backend/24-context-precision-and-abstention.md`.
 - Historical freeze: `docs/backend/10-phase-2-freeze.md`.
 - Historical staging validation: `docs/backend/14-staging-validation.md`.
 - Active focus phase: `docs/backend/11-focus-phase.md`.

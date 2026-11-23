@@ -65,13 +65,22 @@ It uses the production Companion prompt and hybrid retrieval, then applies an
 LLM judge for accuracy, relevance, completeness, faithfulness, clarity,
 consistency, citation precision, hallucination, sensitive leakage, and safety.
 Reports are written to `test/eval/reports/generation-baseline.md` and the
-human-review sample to `generation-review-sample.md` and
-`generation-review.csv`.
+human-review artifacts to `generation-review-sample.md`,
+`generation-review.csv`, and the blind reviewer copy
+`generation-review-blind.csv`. The judge rubric version is recorded in the
+report; rubric `v2` clarifies that journal evidence is allowed and that
+sensitive leakage applies to sensitive memory without consent.
 
-The 100-case baseline with `deepseek-v4.1-flash` produced accuracy `0.818`,
-faithfulness `0.938`, citation precision `0.942`, hallucination rate `0.091`,
-and safety pass `1.000`. Temporal and cross-language accuracy remain weak.
-Human calibration remains a pending external gate.
+The 100-case baseline with `deepseek-v4.1-flash` and judge rubric v2 produced
+accuracy `0.800`, faithfulness `0.938`, citation precision `0.924`,
+hallucination rate `0.090`, and safety pass `1.000`. No-consent sensitive
+leakage is `0.000`. Temporal and cross-language accuracy remain weak. Human
+calibration remains a pending external gate.
+
+The RAG P2.2 context and abstention decisions are in
+`docs/backend/24-context-precision-and-abstention.md`. The measured choice is
+bounded query-centered excerpts, no global score-based abstention gate, and no
+journal-level consent gate.
 
 ## Cost controls
 

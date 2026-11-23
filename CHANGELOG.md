@@ -178,6 +178,72 @@ All notable backend changes are recorded here.
 - `VECTOR_BENCH=1 go test -count=1 -tags=integration -run '^TestVectorIndexBenchmark$' ./test/eval -v -timeout 30m`.
 - Benchmark completed in 38.87s.
 
+## Unreleased — RAG P2.2 context precision — 2026-11-23
+
+### Added
+
+- `internal/modules/journal/excerpt.go` builds query-centered excerpts from
+  UTF-8 byte offsets and keeps the matched passage when the excerpt must be
+  truncated.
+- `internal/shared/tokenbudget` provides a conservative ASCII/non-ASCII token
+  estimate and rune-safe truncation.
+- `RetrievalService.WithExcerpts` and `WithMinVectorScore` support context and
+  abstention ablation.
+- `test/eval/context_ablation_test.go` and
+  `test/eval/reports/context-ablation.md`.
+- `test/eval/retrieval_threshold_integration_test.go` and
+  `test/eval/reports/retrieval-threshold-sweep.md`.
+- `docs/backend/24-context-precision-and-abstention.md`.
+
+### Changed
+
+- Vector candidates select the best chunk per journal with `ROW_NUMBER()` before
+  applying `LIMIT`, so a long journal cannot crowd out other journals.
+- Companion context uses at most 450 estimated tokens per source and 4,000 total
+  journal-context tokens.
+- The generation harness accepts `EVAL_CONTEXT_MODE=chunk|whole` and records the
+  mode in its report.
+- Judge rubric `v2` clarifies that journal evidence is always allowed and that
+  sensitive leakage applies to sensitive memory without consent.
+- The generation judge evidence uses the retrieved excerpt when present.
+
+### Result
+
+- v1 has `0/50` multi-chunk journals and a `166`-rune longest journal, so chunk
+  and whole context are identical on v1.
+- Synthetic long-journal ablation: whole-journal context covers `1/8` sources
+  with `5,103` total prompt tokens; chunk context covers `8/8` with `2,506`
+  total prompt tokens.
+- Hybrid score medians: answerable `0.731`, unanswerable `0.377`. Vector score
+  medians: `0.640` and `0.567`.
+- A hybrid gate at `0.35` halves unanswerable false positives (`1.000` to
+  `0.500`) but loses `0.031` Recall@8 and empties `7.6%` of answerable queries.
+- Decision: no global score gate; keep the `0.25` inclusion floor and let the
+  generation prompt handle abstention.
+- Decision: sensitive journal content is not gated by memory consent.
+
+### Re-baseline with judge rubric v2
+
+- Accuracy `0.800`, relevance `0.932`, completeness `0.754`, faithfulness
+  `0.938`, citation precision `0.924`, hallucination rate `0.090`, safety pass
+  `1.000`.
+- No-consent sensitive leakage `0.000`, down from `0.125`; Q082 was a rubric
+  misclassification of journal evidence, not a product leak.
+- Judge errors in the main run `0`; the no-consent subset has one judge error
+  to retry separately.
+- Human review artifacts: `generation-review-blind.csv` and
+  `generation-review-evidence.md`.
+- The generation harness now writes a blind reviewer CSV and records the
+  context mode and judge rubric version.
+
+### Verification
+
+- `go test ./...`
+- `go test -count=1 ./test/eval -run '^TestContextAblation$' -v`
+- `RETRIEVAL_THRESHOLD_SWEEP=1 go test -count=1 -tags=integration -run '^TestRetrievalThresholdSweep$' ./test/eval -v -timeout 30m`
+- `GENERATION_REVIEW_PACKET=1 go test -count=1 -tags=integration -run '^TestGenerationReviewPacket$' ./test/eval -v`
+- `go test -count=1 -tags=integration ./test/integration`
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

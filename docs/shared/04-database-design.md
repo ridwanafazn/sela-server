@@ -252,7 +252,8 @@ Rules:
 - A change to source content, embedding model, or chunking configuration requires regeneration.
 - Retrieval MUST require `journal_version = journals.version` and the current `chunking_version`. A stale vector must never be paired with newer source text.
 - The vector dimension is fixed at 768 for the MVP embedding model. Changing it requires a migration and re-embedding.
-- HNSW or IVFFlat is chosen after measuring the dataset. The index must match the selected distance metric.
+- `start_offset` and `end_offset` are UTF-8 byte offsets into `journals.content`. Context assembly slices in Go and validates UTF-8; it does not use PostgreSQL character-based `substring`.
+- No global HNSW or IVFFlat index is added at the current scale. The P2.1 benchmark found no latency win after the per-user filter. Revisit when a user exceeds 50,000 chunks, total chunks exceed 1,000,000, or p95 exceeds the target. See `docs/backend/23-vector-index-decision.md`.
 - Migration `22` adds the version columns; existing rows are version `0` and become ineligible until re-embedded.
 
 ### conversations

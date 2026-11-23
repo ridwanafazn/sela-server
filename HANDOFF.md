@@ -1,14 +1,14 @@
 # Session Handoff
 
-Last updated: 2026-11-21 (Phase 4B privacy center and advanced search)
+Last updated: 2026-11-23 (RAG P2.2 context precision)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: Phase 4B privacy center and advanced search implementation (see
+- Latest commit: RAG hardening, evaluation, and vector benchmark (see
   `git log -1`).
-- Working tree: clean after commit.
+- Working tree: P2.2 context-precision changes; commit after verification.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -31,16 +31,26 @@ Last updated: 2026-11-21 (Phase 4B privacy center and advanced search)
 - RAG P1.2 retrieval baseline: complete (2026-11-22). Hybrid Recall@8 `0.687`,
   MRR@10 `0.613`, nDCG@8 `0.606` with Ollama `nomic-embed-text`.
   Report: `test/eval/reports/retrieval-baseline.md`.
-- RAG P1.3 generation baseline: engineering complete (2026-11-22). Accuracy
-  `0.818`, faithfulness `0.938`, citation precision `0.942`, hallucination
-  rate `0.091`, safety pass `1.000`. Report:
+- RAG P1.3 generation baseline: engineering complete; judge rubric v2 re-run on
+  2026-11-23. Accuracy `0.800`, faithfulness `0.938`, citation precision
+  `0.924`, hallucination rate `0.090`, safety pass `1.000`, no-consent
+  sensitive leakage `0.000`. Report:
   `test/eval/reports/generation-baseline.md`.
+- Human review packet: `generation-review-blind.csv` and
+  `generation-review-evidence.md`.
 - Human judge calibration remains pending; 15-case sample is in
-  `test/eval/reports/generation-review-sample.md`.
+  `test/eval/reports/generation-review-sample.md`, with blind labels in
+  `generation-review-blind.csv` and evidence in
+  `generation-review-evidence.md`.
 - RAG P2.1 vector index benchmark: complete (2026-11-22). No global HNSW/IVFFlat
   index selected; see `docs/backend/23-vector-index-decision.md` and
   `test/eval/reports/vector-index-benchmark.md`.
-- Next backend implementation task: P2.2 context precision.
+- RAG P2.2 context precision: complete (2026-11-23). Query-centered chunk
+  excerpts, dedupe-before-limit, calibrated token budget, no global abstention
+  gate, and sensitive-journal consent decision. See
+  `docs/backend/24-context-precision-and-abstention.md`.
+- Next backend implementation task: P2.3 memory, query understanding, and
+  fusion.
 
 ## Phase progression
 
@@ -58,6 +68,7 @@ Last updated: 2026-11-21 (Phase 4B privacy center and advanced search)
 | RAG P1.2 - Retrieval baseline | Complete | FTS/vector/hybrid metrics, per-category report, memory and consent diagnostics. |
 | RAG P1.3 - Generation baseline | Engineering complete | 100-case judge rubric, failure taxonomy, human-review sample; calibration pending. |
 | RAG P2.1 - Vector index benchmark | Complete | HNSW/IVFFlat measured; no global index selected by latency/recall evidence. |
+| RAG P2.2 - Context precision | Complete | Chunk excerpts, dedupe before limit, token budget, ablation, gate decision, consent decision. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -517,10 +528,12 @@ Required local staging values:
 
 ## Next steps
 
-1. Begin P2.2 context precision from
+1. Begin P2.3 memory, query understanding, and fusion from
    `docs/backend/22-rag-production-readiness-roadmap.md`, and complete human
-   calibration of the P1.3 15-case sample in parallel. No prompt or retrieval
-   optimization should be evaluated as an improvement without the P1 baselines.
+   calibration of the P1.3 15-case sample in parallel. Add a long-journal
+   generation dataset before claiming an answer-quality gain from P2.2. No
+   prompt or retrieval optimization should be evaluated as an improvement
+   without the P1 baselines.
 2. Start local staging:
    `.\scripts\staging-local.ps1 up`
 3. Run the smoke test:

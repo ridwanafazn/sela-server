@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
 	"github.com/ridwanafazn/sela-server/internal/modules/job"
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
+	"github.com/ridwanafazn/sela-server/internal/shared/tokenbudget"
 )
 
 func processAllJobs(t *testing.T, worker *job.Worker) {
@@ -377,6 +379,155 @@ func TestVectorCandidatesAreScoreOrdered(t *testing.T) {
 	for index := 1; index < len(candidates); index++ {
 		if candidates[index].Score > candidates[index-1].Score {
 			t.Fatalf("candidates are not score-ordered at index %d: %+v", index, candidates)
+		}
+	}
+}
+
+func TestVectorCandidatesDedupesBeforeLimit(t *testing.T) {
+	router, db := newAPI(t, testConfig())
+	ctx := context.Background()
+	user := newTestUser(t, router)
+
+	longEntry := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    strings.Repeat("long reflection about work and rest ", 600),
+		"entry_date": "2026-11-11",
+	})
+	shortEntry := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    "A short entry about a calm walk.",
+		"entry_date": "2026-11-12",
+	})
+
+	repo := journal.NewRepository(db.Gorm)
+	embeddingService := journal.NewEmbeddingService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		"fake",
+		768,
+		nil,
+		testLogger(),
+	)
+	for _, entry := range []journalPayload{longEntry, shortEntry} {
+		if err := embeddingService.ProcessJournal(ctx, entry.ID); err != nil {
+			t.Fatalf("process embedding: %v", err)
+		}
+	}
+
+	var vector string
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT embedding::text FROM journal_embeddings WHERE journal_id = $1 ORDER BY chunk_index LIMIT 1`,
+		longEntry.ID,
+	).Scan(&vector); err != nil {
+		t.Fatalf("load vector: %v", err)
+	}
+
+	candidates, err := repo.VectorCandidates(
+		ctx,
+		user.User.ID,
+		vector,
+		"fake-embedding-768",
+		journal.DefaultChunkOptions().Version(),
+		2,
+	)
+	if err != nil {
+		t.Fatalf("vector candidates: %v", err)
+	}
+	if len(candidates) != 2 {
+		t.Fatalf("candidates = %d, want 2 distinct journals", len(candidates))
+	}
+	seen := map[string]bool{}
+	for _, candidate := range candidates {
+		seen[candidate.JournalID] = true
+	}
+	if !seen[longEntry.ID] || !seen[shortEntry.ID] {
+		t.Errorf("candidates = %+v, want both journals", candidates)
+	}
+}
+
+func TestRetrievalUsesMatchedChunkExcerpt(t *testing.T) {
+	router, db := newAPI(t, testConfig())
+	ctx := context.Background()
+	user := newTestUser(t, router)
+
+	content := strings.Repeat("EARLY_ONLY reflection ", 500) +
+		strings.Repeat("LATE_ONLY recovery ", 500) +
+		"PASSAGE_MARKER jalan pagi membuat pikiran lebih tenang"
+	chunks := journal.ChunkContent(content, journal.DefaultChunkOptions())
+	if len(chunks) < 2 {
+		t.Fatalf("chunks = %d, want at least 2", len(chunks))
+	}
+	query := chunks[len(chunks)-1].Text
+
+	entry := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"content":    content,
+		"entry_date": "2026-11-10",
+	})
+
+	repo := journal.NewRepository(db.Gorm)
+	embeddingService := journal.NewEmbeddingService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		"fake",
+		768,
+		nil,
+		testLogger(),
+	)
+	if err := embeddingService.ProcessJournal(ctx, entry.ID); err != nil {
+		t.Fatalf("process embedding: %v", err)
+	}
+
+	retrieval := journal.NewRetrievalService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		768,
+		journal.DefaultChunkOptions().Version(),
+		testLogger(),
+	)
+	results, err := retrieval.Retrieve(ctx, user.User.ID, query, 8)
+	if err != nil {
+		t.Fatalf("retrieve: %v", err)
+	}
+
+	var found *journal.RetrievedJournal
+	for index := range results {
+		if results[index].JournalID == entry.ID {
+			found = &results[index]
+			break
+		}
+	}
+	if found == nil {
+		t.Fatal("journal was not retrieved")
+	}
+	if !strings.Contains(found.Excerpt, "LATE_ONLY") {
+		t.Errorf("excerpt does not contain the matched late passage: %q", found.Excerpt)
+	}
+	if strings.Contains(found.Excerpt, "EARLY_ONLY") {
+		t.Errorf("excerpt used the early passage instead of the matched chunk: %q", found.Excerpt)
+	}
+	if tokenbudget.Estimate(found.Excerpt) > journal.DefaultExcerptTokens {
+		t.Errorf("excerpt tokens = %d, want <= %d", tokenbudget.Estimate(found.Excerpt), journal.DefaultExcerptTokens)
+	}
+	if found.Excerpt == content {
+		t.Error("excerpt is the full content, want a bounded chunk excerpt")
+	}
+
+	wholeService := journal.NewRetrievalService(
+		repo,
+		ai.NewFakeEmbedding(768),
+		"fake-embedding-768",
+		768,
+		journal.DefaultChunkOptions().Version(),
+		testLogger(),
+	).WithExcerpts(false)
+	wholeResults, err := wholeService.Retrieve(ctx, user.User.ID, query, 8)
+	if err != nil {
+		t.Fatalf("retrieve without excerpts: %v", err)
+	}
+	for _, item := range wholeResults {
+		if item.JournalID == entry.ID && item.Excerpt != "" {
+			t.Errorf("excerpts disabled but excerpt is %q", item.Excerpt)
 		}
 	}
 }

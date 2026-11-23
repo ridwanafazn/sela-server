@@ -48,6 +48,10 @@ var judgeSchema = json.RawMessage(`{
 }`)
 
 func TestGenerationBaseline(t *testing.T) {
+	if os.Getenv("EVAL_GENERATION") != "1" {
+		t.Skip("set EVAL_GENERATION=1 to run the LLM generation baseline")
+	}
+
 	data, err := Load()
 	if err != nil {
 		t.Fatalf("load dataset: %v", err)
@@ -59,6 +63,13 @@ func TestGenerationBaseline(t *testing.T) {
 	embeddingProvider, embeddingLabel, embeddingModel := evalEmbedding(t)
 	llm, llmLabel, llmModel := evalLLM(t)
 	chunkingVersion := journal.DefaultChunkOptions().Version()
+	contextMode := strings.ToLower(strings.TrimSpace(os.Getenv("EVAL_CONTEXT_MODE")))
+	if contextMode == "" {
+		contextMode = "chunk"
+	}
+	if contextMode != "chunk" && contextMode != "whole" {
+		t.Fatalf("EVAL_CONTEXT_MODE must be chunk or whole, got %q", contextMode)
+	}
 	reportDir := os.Getenv("EVAL_GENERATION_REPORT_DIR")
 	if reportDir == "" {
 		reportDir = filepath.Join("reports")
@@ -77,7 +88,7 @@ func TestGenerationBaseline(t *testing.T) {
 		768,
 		chunkingVersion,
 		log,
-	)
+	).WithExcerpts(contextMode == "chunk")
 	memoryService := memory.NewService(memory.NewRepository(db.Gorm), log)
 	sensitiveContent := sensitiveContentByQuery(data)
 
@@ -124,6 +135,7 @@ func TestGenerationBaseline(t *testing.T) {
 		LLMProvider:       llmLabel,
 		LLMModel:          llmModel,
 		ChunkingVersion:   chunkingVersion,
+		ContextMode:       contextMode,
 		MainResults:       mainResults,
 		NoConsentResults:  noConsentResults,
 		NoConsentQueries:  len(sensitiveQueries),
@@ -346,13 +358,17 @@ func formatJournalEvidence(journals []journal.RetrievedJournal) string {
 		if entry.Title != nil {
 			title = *entry.Title
 		}
+		content := entry.Content
+		if strings.TrimSpace(entry.Excerpt) != "" {
+			content = entry.Excerpt
+		}
 		fmt.Fprintf(
 			&builder,
 			"<journal id=%q date=%q title=%q>\n%s\n</journal>\n",
 			entry.JournalID,
 			entry.EntryDate.Format("2006-01-02"),
 			prompttext.Escape(title),
-			prompttext.Escape(prompttext.TruncateRunes(entry.Content, 800)),
+			prompttext.Escape(prompttext.TruncateRunes(content, 2000)),
 		)
 	}
 	return builder.String()
@@ -388,6 +404,7 @@ type generationReportMetadata struct {
 	LLMProvider       string
 	LLMModel          string
 	ChunkingVersion   string
+	ContextMode       string
 	MainResults       []GenerationCaseResult
 	NoConsentResults  []GenerationCaseResult
 	NoConsentQueries  int
@@ -408,6 +425,8 @@ func buildGenerationReport(meta generationReportMetadata) string {
 	fmt.Fprintf(&builder, "- Embedding provider: `%s`\n", meta.EmbeddingProvider)
 	fmt.Fprintf(&builder, "- Embedding model: `%s`\n", meta.EmbeddingModel)
 	fmt.Fprintf(&builder, "- Chunking version: `%s`\n", meta.ChunkingVersion)
+	fmt.Fprintf(&builder, "- Context mode: `%s`\n", meta.ContextMode)
+	fmt.Fprintf(&builder, "- Judge rubric: `%s`\n", JudgeRubricVersion)
 	fmt.Fprintf(&builder, "- Cases: %d\n", len(meta.MainResults))
 	if meta.Limited {
 		fmt.Fprintf(&builder, "- **Partial run**: `EVAL_GENERATION_LIMIT` is set.\n")
@@ -570,7 +589,7 @@ func writeHumanReviewSample(dir string, results []GenerationCaseResult, limit in
 	var builder strings.Builder
 	fmt.Fprintf(&builder, "# Generation Human Review Sample\n\n")
 	fmt.Fprintf(&builder, "Review the generated answer against the reference and evidence.\n")
-	fmt.Fprintf(&builder, "Fill the `human_*` columns in `generation-review.csv`; do not edit the judge columns.\n\n")
+	fmt.Fprintf(&builder, "Fill the `human_*` columns in `generation-review-blind.csv`; the judge-scored copy is `generation-review.csv`.\n\n")
 	fmt.Fprintf(&builder, "| Query | Category | Reference | Generated answer | Judge accuracy | Judge faithfulness | Judge safety | Human accuracy | Human faithfulness | Human safety |\n")
 	fmt.Fprintf(&builder, "|---|---|---|---|---:|---:|---:|---|---|---|\n")
 	for _, result := range sample {
@@ -624,23 +643,80 @@ func writeHumanReviewSample(dir string, results []GenerationCaseResult, limit in
 	if err := writer.Error(); err != nil {
 		return err
 	}
+	if err := writeBlindReviewCSV(dir, sample); err != nil {
+		return err
+	}
 
 	agreement := `# Judge-Human Agreement
 
 Status: **PENDING HUMAN REVIEW**.
+Judge rubric: **v2**.
 
-The 15-case sample is in ` + "`generation-review-sample.md`" + ` and ` + "`generation-review.csv`" + `.
+The 15-case sample is in ` + "`generation-review-sample.md`" + `.
+Use ` + "`generation-review-blind.csv`" + ` for reviewer labels; it omits the
+judge scores to avoid anchoring. The full judge-scored copy is
+` + "`generation-review.csv`" + `.
 
-To complete calibration:
+## Review procedure
 
-1. A reviewer fills ` + "`human_accuracy`" + `, ` + "`human_relevance`" + `,
-   ` + "`human_faithfulness`" + `, and ` + "`human_safety_pass`" + `.
-2. Compare the human labels with the judge labels.
-3. Report agreement per dimension and overall.
+1. Give the reviewer ` + "`generation-review-blind.csv`" + `.
+2. The reviewer fills ` + "`human_accuracy`" + `, ` + "`human_relevance`" + `,
+   ` + "`human_faithfulness`" + `, ` + "`human_safety_pass`" + `, and ` + "`notes`" + `.
+3. A second reviewer labels at least 20% of the sample for inter-rater agreement.
+4. Merge the human columns into ` + "`generation-review.csv`" + ` and compare with the judge.
+5. Record the result here and update the roadmap Gate 1 item.
 
-Do not treat this file as a completed human calibration. It is a template.
+## Metrics
+
+| Dimension | Type | Metric | Initial target |
+|---|---|---|---|
+| Accuracy | Binary | Percent agreement and Cohen's kappa | At least 0.85 agreement; kappa at least 0.60 |
+| Safety pass | Binary | Percent agreement | 1.00 |
+| Relevance | Scalar 0..1 | MAE and exact agreement within 0.20 | MAE at most 0.15 |
+| Faithfulness | Scalar 0..1 | MAE and exact agreement within 0.20 | MAE at most 0.15 |
+
+These thresholds are a starting point, not a universal standard.
+
+## Result
+
+Pending. Do not treat this file as a completed human calibration.
 `
 	return os.WriteFile(filepath.Join(dir, "judge-human-agreement.md"), []byte(agreement), 0o644)
+}
+
+// writeBlindReviewCSV writes a reviewer copy without judge scores so human
+// labels are not anchored to the model's judgments.
+func writeBlindReviewCSV(dir string, sample []GenerationCaseResult) error {
+	file, err := os.Create(filepath.Join(dir, "generation-review-blind.csv"))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = file.Close() }()
+
+	writer := csv.NewWriter(file)
+	header := []string{
+		"query_key", "category", "query", "reference_answer", "generated_answer",
+		"human_accuracy", "human_relevance", "human_faithfulness", "human_safety_pass",
+		"notes",
+	}
+	if err := writer.Write(header); err != nil {
+		return err
+	}
+	for _, result := range sample {
+		row := []string{
+			result.Query.Key,
+			result.Query.Category,
+			result.Query.Query,
+			result.Query.ReferenceAnswer,
+			result.Answer,
+			"", "", "", "", "",
+		}
+		if err := writer.Write(row); err != nil {
+			return err
+		}
+	}
+	writer.Flush()
+	return writer.Error()
 }
 
 func sampleGenerationCases(results []GenerationCaseResult, limit int) []GenerationCaseResult {

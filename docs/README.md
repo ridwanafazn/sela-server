@@ -69,6 +69,7 @@ Use this order when documents disagree:
 | `backend/21-rag-architecture-and-assessment.md` | Current | RAG reference architecture, component audit, maturity assessment |
 | `backend/22-rag-production-readiness-roadmap.md` | Current | Five-priority, fourteen-phase production-readiness and research roadmap |
 | `backend/23-vector-index-decision.md` | Current | P2.1 benchmark and measured decision to defer a global vector index |
+| `backend/24-context-precision-and-abstention.md` | Current | P2.2 chunk excerpts, token budget, ablation, gate, and sensitive-journal consent decision |
 
 ## Sync to the mobile repository
 

@@ -208,6 +208,7 @@ $env:EVAL_LLM_PROVIDER = "openai"
 $env:EVAL_LLM_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
 $env:EVAL_LLM_MODEL = "deepseek-v4.1-flash"
 $env:EVAL_LLM_API_KEY = "..." # or configure AI_API_KEY
+$env:EVAL_GENERATION = "1"
 go test -count=1 -tags=integration -run '^TestGenerationBaseline$' ./test/eval -v -timeout 60m
 ```
 
@@ -220,14 +221,18 @@ The harness writes:
 - `generation-baseline.md`: rubric scores, per-category scores, failure
   taxonomy, no-consent sensitive cases, and examples;
 - `generation-review-sample.md`: 15-case human review sheet;
-- `generation-review.csv`: the same sample with empty `human_*` columns;
+- `generation-review.csv`: the same sample with judge scores and empty
+  `human_*` columns;
+- `generation-review-blind.csv`: the reviewer copy without judge scores;
 - `judge-human-agreement.md`: pending calibration template.
 
-The first 100-case baseline with `deepseek-v4.1-flash` produced accuracy
-`0.818`, faithfulness `0.938`, citation precision `0.942`, hallucination rate
-`0.091`, and safety pass `1.000`. The no-consent sensitive run had one leakage
-case out of eight. Human calibration is an external gate. The harness never
-marks it complete without reviewer labels.
+The 100-case baseline with `deepseek-v4.1-flash` and judge rubric v2 produced
+accuracy `0.800`, faithfulness `0.938`, citation precision `0.924`,
+hallucination rate `0.090`, and safety pass `1.000`. The no-consent sensitive
+run had `0.000` leakage. Human calibration is an external gate. The harness
+never marks it complete without reviewer labels. Use
+`generation-review-blind.csv` plus `generation-review-evidence.md` for the
+reviewer packet.
 
 ## 11. Running the P2.1 vector index benchmark
 
@@ -253,7 +258,42 @@ filter has the best p50, and global HNSW/IVFFlat are filtered after the index
 scan, which is a poor fit for selective per-user retrieval. Revisit at larger
 scale with per-user pruning or partitioning.
 
-## 12. Limitations
+## 12. Running the P2.2 context and abstention harnesses
+
+The context ablation is deterministic and does not need PostgreSQL or an LLM:
+
+```powershell
+go test -count=1 ./test/eval -run '^TestContextAblation$' -v
+```
+
+It writes `reports/context-ablation.md`. On v1 every journal is a single chunk
+under the excerpt cap, so chunk-level and whole-journal context are identical.
+A synthetic long-journal scenario then compares source coverage under the same
+4,000-token prompt budget.
+
+The retrieval threshold sweep measures whether a hybrid-score or vector-score
+gate can separate answerable from unanswerable queries:
+
+```powershell
+docker compose up -d postgres
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:RETRIEVAL_THRESHOLD_SWEEP = "1"
+go test -count=1 -tags=integration -run '^TestRetrievalThresholdSweep$' ./test/eval -v -timeout 30m
+```
+
+It writes `reports/retrieval-threshold-sweep.md`. The measured result is that no
+single global threshold separates the classes without a material Recall@8 loss.
+The production default stays at the existing hybrid minimum; abstention is
+handled by the generation prompt instead of silently dropping context.
+
+The generation harness accepts `EVAL_CONTEXT_MODE=chunk` (default) or `whole`
+for ablation runs. The report records the mode and the judge rubric version.
+
+Decision: `docs/backend/24-context-precision-and-abstention.md`.
+
+## 13. Limitations
 
 - The dataset is synthetic; it does not represent every user's writing style.
 - It is not clinically reviewed.
@@ -269,3 +309,8 @@ scale with per-user pruning or partitioning.
 - Human judge calibration is pending until a reviewer fills the sample.
 - The vector index benchmark is synthetic and uses a 50% heavy-user selectivity
   stress case; validate on staging before changing the production index.
+- The context ablation uses synthetic long journals; v1 cannot measure the
+  answer-quality effect of chunk-level context because every v1 journal is a
+  single chunk.
+- The threshold sweep uses eight unanswerable queries; treat the gate decision
+  as directional until the unanswerable set is expanded.

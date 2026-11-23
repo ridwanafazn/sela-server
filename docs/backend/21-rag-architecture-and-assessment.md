@@ -1,8 +1,8 @@
 # RAG Architecture and Assessment
 
-Date: 2026-11-22
-Status: Assessment complete. P0 and P1.3 engineering are complete; P2.1 is
-complete; human judge calibration is pending; P2.2 is next.
+Date: 2026-11-23
+Status: Assessment complete. P0, P1.3 engineering, P2.1, and P2.2 are complete.
+Human judge calibration is pending. P2.3 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -277,10 +277,10 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Sparse index | Present | Generated `tsvector` + GIN |
 | Retrieval | Present | Full-text and vector candidates |
 | Ranking / fusion | Partial | Weighted score; no reranker |
-| Context assembly | Partial | Bounded, but whole-journal truncation |
+| Context assembly | Present | Query-centered chunk excerpts, 450 tokens per source, 4,000 total; whole-journal mode kept for ablation |
 | Prompt and LLM | Present | Versioned prompts; provider abstraction |
 | Grounding | Partial | Insight evidence validated; Companion citations absent |
-| Evaluation | Partial | Deterministic safety and injection gates only |
+| Evaluation | Measured baseline | Dataset v1, retrieval and generation reports; human judge calibration pending |
 
 ### 6.2 Production RAG components
 
@@ -288,7 +288,7 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 |---|---|---|
 | Query understanding | Missing | Token extraction only; no intent or rewrite |
 | Reranker | Missing | Optional until baseline proves a gain |
-| Tokenizer-based budget | Missing | Approximate character/rune estimates |
+| Tokenizer-based budget | Calibrated estimate | ASCII/non-ASCII token estimate; provider tokenizer not adopted |
 | Citations | Partial | Insights have evidence; Companion does not expose sources |
 | Prompt-injection defense | Present | Shared escaping across Companion, insight, extraction, and analysis |
 | Access control and consent | Present | Fail-closed on preference lookup error after P0.1 |
@@ -326,9 +326,9 @@ Scale:
 
 | Dimension | Weight | Level | Rationale |
 |---|---:|---:|---|
-| Ingestion and indexing | 15% | L2 | Implemented and tested; no vector index or performance baseline |
-| Retrieval quality | 15% | L2 | Hybrid retrieval and filters; no retrieval metrics; memory is lexical; dedupe limit issue |
-| Context and token management | 10% | L1 | Approximate token counts; whole-journal truncation; offsets unused |
+| Ingestion and indexing | 15% | L2 | Implemented and tested; P2.1 benchmarked HNSW and IVFFlat and deferred a global index |
+| Retrieval quality | 15% | L2 | Hybrid Recall@8 0.687, MRR@10 0.613; per-journal dedupe fixed; memory lexical; temporal and cross-language weak |
+| Context and token management | 10% | L2 | Bounded query-centered excerpts and calibrated token estimate; v1 has no multi-chunk journals |
 | Grounding and citations | 15% | L2 | Insight evidence validated; Companion sources absent; prompt escaping inconsistent |
 | Evaluation | 15% | L1 | Six safety cases and two injection cases only |
 | Observability and operations | 10% | L2 | Usage metrics and durable jobs; no retrieval metrics or traces |
@@ -371,12 +371,12 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 
 - No global vector index; P2.1 benchmark showed no p50 win. Revisit with
   per-user pruning or partitioning at larger scale.
-- Chunk-level retrieval but document-level context.
 - Memory retrieval is lexical, pre-limited to 200 candidates, and ranked in Go.
-- Vector candidates are limited before per-journal deduplication.
 - No query understanding or query rewriting.
 - No reranker.
-- Approximate token budgeting.
+- The token budget is a calibrated estimate, not a provider tokenizer.
+- No single abstention threshold separates answerable from unanswerable queries;
+  the generation prompt remains the abstention mechanism.
 - No Companion citations.
 - No conversation summarization or message embedding.
 - Unified search is full-text only.
@@ -387,11 +387,13 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 - Retrieval baseline exists in `test/eval/reports/retrieval-baseline.md`
   (P1.2): hybrid Recall@8 `0.687`, MRR@10 `0.613`, nDCG@8 `0.606`.
 - Generation baseline exists in `test/eval/reports/generation-baseline.md`
-  (P1.3): accuracy `0.818`, faithfulness `0.938`, citation precision `0.942`,
-  hallucination rate `0.091`, safety pass `1.000`.
+  (P1.3, judge rubric v2 re-run): accuracy `0.800`, faithfulness `0.938`,
+  citation precision `0.924`, hallucination rate `0.090`, safety pass `1.000`,
+  no-consent sensitive leakage `0.000`.
 - Human judge calibration is still pending; the 15-case sample is generated.
 - No ablation of FTS-only vs vector-only vs hybrid.
-- No ablation of whole-journal vs chunk-level context.
+- Whole-journal vs chunk-level context is ablated on synthetic long journals;
+  v1 cannot distinguish the modes because every journal is a single chunk.
 - No memory on/off evaluation.
 - No LLM-as-judge calibration against human review.
 - No retrieval observability or production quality dashboard.
@@ -410,22 +412,32 @@ Repository evidence:
 - `internal/modules/insight/*`
 - `internal/modules/journalanalysis/*`
 - `internal/modules/search/*`
+- `internal/modules/journal/excerpt.go`
+- `internal/shared/tokenbudget/*`
 - `internal/evaluation/*`
 - `test/integration/ai_pipeline_test.go`
 - `test/integration/memory_test.go`
 - `test/integration/privacy_test.go`
 - `test/integration/insight_test.go`
+- `test/eval/context_ablation_test.go`
+- `test/eval/retrieval_threshold_integration_test.go`
+- `test/eval/vector_index_integration_test.go`
+- `test/eval/reports/retrieval-baseline.md`
+- `test/eval/reports/generation-baseline.md`
+- `test/eval/reports/context-ablation.md`
+- `test/eval/reports/retrieval-threshold-sweep.md`
+- `test/eval/reports/vector-index-benchmark.md`
 
-Verification performed during the assessment:
+Verification performed during the assessment and follow-up phases:
 
 ```bash
 go test ./...
 go vet ./...
+go test -count=1 -tags=integration ./test/integration
 ```
 
-Both passed. The integration suite requires PostgreSQL with pgvector and was not
-rerun for this assessment; the repository's existing integration coverage
-remains the authoritative functional verification.
+All passed with PostgreSQL 17 + pgvector. The evaluation harnesses also run
+against Ollama `nomic-embed-text` and the configured OpenAI-compatible LLM.
 
 ## 10. Related Documents
 

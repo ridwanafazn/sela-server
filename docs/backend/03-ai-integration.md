@@ -555,8 +555,11 @@ Use explicit approximate budgets.
 
 Rules:
 
-- Count tokens with the selected provider tokenizer.
+- Count tokens with `internal/shared/tokenbudget` until a provider tokenizer is
+  adopted. The estimate is intentionally conservative for non-ASCII text.
+- Apply a per-source cap of 450 estimated tokens.
 - Truncate retrieved context by rank, not by arbitrary character slicing.
+- Preserve the matched query term when an excerpt must be truncated.
 - Keep the current user message and safety instructions intact.
 - Never exceed the configured cap.
 - Log token counts, not prompt content.
@@ -684,12 +687,15 @@ Suggested process:
 
 1. Apply user and eligibility filters first.
 2. Retrieve up to 30 full-text candidates.
-3. Retrieve up to 30 vector candidates.
-4. Deduplicate by source ID and chunk index.
+3. Retrieve up to 30 vector candidates. Select the best-scoring chunk per
+   journal with `ROW_NUMBER() OVER (PARTITION BY journal_id ...)` before
+   applying `LIMIT`, so one long journal cannot crowd out other journals.
+4. Deduplicate by source ID.
 5. Score candidates.
-6. Drop candidates below the relevance threshold.
+6. Drop candidates below the configured relevance threshold.
 7. Select the top 8 within the token budget.
-8. Preserve source identifiers for evidence.
+8. Build a bounded, query-centered excerpt for each selected journal.
+9. Preserve source identifiers for evidence.
 
 Initial score:
 
@@ -716,6 +722,29 @@ Rules:
 - Semantic similarity is not proof of factual relevance.
 - Never retrieve across users.
 - Never retrieve records the current operation is not authorized to use.
+
+### Context selection
+
+Implemented in P2.2:
+
+- Chunk offsets are UTF-8 byte offsets. The application slices the content in
+  Go and validates UTF-8; it does not use PostgreSQL character-based
+  `substring`.
+- Each selected journal contributes at most `450` estimated tokens.
+- The excerpt is centered on the earliest query term in the matched chunk. If
+  the offsets are missing or invalid, the whole content is used and bounded.
+- The total journal context budget is `4,000` estimated tokens per prompt.
+- Token budgeting uses `internal/shared/tokenbudget`: four ASCII characters per
+  token and two non-ASCII characters per token. This is deliberately
+  conservative for Indonesian and mixed-language text and is replaced by a
+  provider tokenizer only if measurements justify it.
+- Whole-journal context remains available to evaluation harnesses through
+  `RetrievalService.WithExcerpts(false)`. It is not the production default.
+- No global vector-score gate is applied. The P2.2 sweep showed that answerable
+  and unanswerable top-vector distributions overlap; a gate that halves
+  unanswerable false positives also loses more than three points of Recall@8.
+  Abstention is handled by the generation prompt and the unanswerable
+  evaluation category. See `docs/backend/24-context-precision-and-abstention.md`.
 
 ## 19. Prompt Templates and Versioning
 

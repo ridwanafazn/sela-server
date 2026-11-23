@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"sort"
 	"time"
 
 	"gorm.io/gorm"
@@ -341,6 +340,7 @@ func (r *Repository) TextCandidates(ctx context.Context, userID, query string, l
 	var candidates []Candidate
 	err := r.db.WithContext(ctx).Raw(
 		`SELECT j.id AS journal_id, j.title, j.content, j.entry_date,
+		        -1 AS chunk_index, 0 AS start_offset, 0 AS end_offset,
 		        ts_rank_cd(j.search_vector, websearch_to_tsquery('simple', ?)) AS score
 		 FROM journals j
 		 WHERE j.user_id = ? AND j.status = 'active' AND j.deleted_at IS NULL
@@ -356,47 +356,39 @@ func (r *Repository) TextCandidates(ctx context.Context, userID, query string, l
 }
 
 // VectorCandidates returns semantic candidates for the active embedding
-// model, keeping the best-scoring chunk per journal. Embeddings must match the
-// current journal version and chunking version.
+// model, keeping the best-scoring chunk per journal before applying the limit.
+// Embeddings must match the current journal version and chunking version.
 func (r *Repository) VectorCandidates(ctx context.Context, userID, vector, model, chunkingVersion string, limit int) ([]Candidate, error) {
-	var rows []Candidate
+	var candidates []Candidate
 	err := r.db.WithContext(ctx).Raw(
-		`WITH q AS (SELECT ?::vector AS v)
-		 SELECT j.id AS journal_id, j.title, j.content, j.entry_date,
-		        1 - (je.embedding <=> q.v) AS score
-		 FROM journal_embeddings je
-		 JOIN journals j ON j.id = je.journal_id
-		 CROSS JOIN q
-		 WHERE je.user_id = ? AND j.user_id = ?
-		   AND je.embedding_model = ?
-		   AND je.journal_version = j.version
-		   AND je.chunking_version = ?
-		   AND j.status = 'active' AND j.deleted_at IS NULL
-		 ORDER BY je.embedding <=> q.v, j.id
+		`WITH q AS (SELECT ?::vector AS v),
+		 ranked AS (
+		   SELECT j.id AS journal_id, j.title, j.content, j.entry_date,
+		          je.chunk_index, je.start_offset, je.end_offset,
+		          1 - (je.embedding <=> q.v) AS score,
+		          ROW_NUMBER() OVER (
+		            PARTITION BY j.id
+		            ORDER BY je.embedding <=> q.v, je.chunk_index
+		          ) AS rn
+		   FROM journal_embeddings je
+		   JOIN journals j ON j.id = je.journal_id
+		   CROSS JOIN q
+		   WHERE je.user_id = ? AND j.user_id = ?
+		     AND je.embedding_model = ?
+		     AND je.journal_version = j.version
+		     AND je.chunking_version = ?
+		     AND j.status = 'active' AND j.deleted_at IS NULL
+		 )
+		 SELECT journal_id, title, content, entry_date,
+		        chunk_index, start_offset, end_offset, score
+		 FROM ranked
+		 WHERE rn = 1
+		 ORDER BY score DESC, journal_id
 		 LIMIT ?`,
 		vector, userID, userID, model, chunkingVersion, limit,
-	).Scan(&rows).Error
+	).Scan(&candidates).Error
 	if err != nil {
 		return nil, fmt.Errorf("vector candidates: %w", err)
 	}
-
-	best := make(map[string]Candidate, len(rows))
-	for _, row := range rows {
-		existing, ok := best[row.JournalID]
-		if !ok || row.Score > existing.Score {
-			best[row.JournalID] = row
-		}
-	}
-
-	candidates := make([]Candidate, 0, len(best))
-	for _, candidate := range best {
-		candidates = append(candidates, candidate)
-	}
-	sort.Slice(candidates, func(i, j int) bool {
-		if candidates[i].Score != candidates[j].Score {
-			return candidates[i].Score > candidates[j].Score
-		}
-		return candidates[i].JournalID > candidates[j].JournalID
-	})
 	return candidates, nil
 }

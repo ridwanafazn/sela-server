@@ -9,6 +9,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
 	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
+	"github.com/ridwanafazn/sela-server/internal/shared/tokenbudget"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -67,13 +68,13 @@ func buildMemoryContext(memories []memory.RetrievedMemory) string {
 }
 
 func buildRetrievedContext(retrieved []journal.RetrievedJournal) string {
-	const maxChars = 4000 * 4
+	const maxContextTokens = 4000
 	if len(retrieved) == 0 {
 		return "No relevant journal entries were found."
 	}
 
 	var builder strings.Builder
-	remaining := maxChars
+	remaining := maxContextTokens
 
 	for _, entry := range retrieved {
 		title := ""
@@ -88,16 +89,30 @@ func buildRetrievedContext(retrieved []journal.RetrievedJournal) string {
 			prompttext.Escape(title),
 		)
 		footer := "\n</journal>\n"
-		available := remaining - len(header) - len(footer)
-		if available <= 0 {
+		overhead := tokenbudget.Estimate(header) + tokenbudget.Estimate(footer)
+		if remaining <= overhead {
 			break
 		}
 
-		content := prompttext.Escape(truncateToRunes(entry.Content, available))
+		excerpt := entry.Excerpt
+		if strings.TrimSpace(excerpt) == "" {
+			excerpt = entry.Content
+		}
+		content := prompttext.Escape(excerpt)
+		available := remaining - overhead
+		perSource := available
+		if strings.TrimSpace(entry.Excerpt) != "" && perSource > journal.DefaultExcerptTokens {
+			perSource = journal.DefaultExcerptTokens
+		}
+		content = tokenbudget.TruncateToTokens(content, perSource)
+		if strings.TrimSpace(content) == "" {
+			continue
+		}
+
 		builder.WriteString(header)
 		builder.WriteString(content)
 		builder.WriteString(footer)
-		remaining -= len(header) + len(content) + len(footer)
+		remaining -= overhead + tokenbudget.Estimate(content)
 	}
 
 	if builder.Len() == 0 {
@@ -121,7 +136,7 @@ func BuildMessages(recent []Message, budgetTokens int) []ai.Message {
 
 	for index := len(recent) - 1; index >= 0; index-- {
 		message := recent[index]
-		tokens := approximateTokens(message.Content)
+		tokens := tokenbudget.Estimate(message.Content)
 		if used+tokens > budgetTokens && len(selected) > 0 {
 			break
 		}
@@ -142,14 +157,6 @@ func BuildMessages(recent []Message, budgetTokens int) []ai.Message {
 		messages = append(messages, ai.Message{Role: role, Content: message.Content})
 	}
 	return messages
-}
-
-func approximateTokens(text string) int {
-	tokens := len([]rune(text)) / 4
-	if tokens < 1 && text != "" {
-		return 1
-	}
-	return tokens
 }
 
 func truncateToRunes(text string, maxRunes int) string {
