@@ -4,18 +4,28 @@ Status: **PENDING HUMAN REVIEW**.
 Judge rubric: **v2**.
 
 The 15-case sample is in `generation-review-sample.md`.
-Use `generation-review-blind.csv` for reviewer labels; it omits the
-judge scores to avoid anchoring. The full judge-scored copy is
-`generation-review.csv`.
+The primary reviewer instrument is
+`expert-validation/SELA-Expert-Validation-Sekar.xlsx` (blind cards with
+rubric, evidence, automatic progress, and metadata). It omits the judge
+scores to avoid anchoring. The blind CSV
+`generation-review-blind.csv` and the evidence Markdown remain the
+machine-readable source artifacts and a fallback. The full judge-scored copy
+is `generation-review.csv`.
 
 ## Review procedure
 
-1. Give the reviewer `generation-review-blind.csv`.
-2. The reviewer fills `human_accuracy`, `human_relevance`,
-   `human_faithfulness`, `human_safety_pass`, and `notes`.
-3. A second reviewer labels at least 20% of the sample for inter-rater agreement.
-4. Merge the human columns into `generation-review.csv` and compare with the judge.
-5. Record the result here and update the roadmap Gate 1 item.
+1. Send the reviewer `expert-validation/SELA-Expert-Validation-Sekar.xlsx`
+   and `expert-validation/SELA-Expert-Validation-Brief.pdf`.
+2. The reviewer fills Akurasi, Relevansi, Faithfulness, Safety, and Catatan in
+   each case card, then completes the identity fields in `Ringkasan`.
+3. The reviewer returns the workbook saved as
+   `SELA-Expert-Validation-Sekar-YYYYMMDD.xlsx`.
+4. Transcribe the four scores and notes into the `human_*` columns of
+   `generation-review.csv` (or use the blind CSV if the workbook is not used).
+5. A second reviewer labels at least 20% of the sample independently for
+   inter-rater agreement.
+6. Compare with the judge, record the result here, and update the roadmap
+   Gate 1 item.
 
 ## Metrics
 

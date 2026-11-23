@@ -227,15 +227,22 @@ The harness writes:
 - `generation-review.csv`: the same sample with judge scores and empty
   `human_*` columns;
 - `generation-review-blind.csv`: the reviewer copy without judge scores;
+- `expert-validation/SELA-Expert-Validation-Sekar.xlsx`: the primary reviewer
+  workbook (15 case cards, rubric, automatic summary, metadata; no judge
+  scores);
+- `expert-validation/SELA-Expert-Validation-Brief.pdf`: one-page reviewer
+  brief;
 - `judge-human-agreement.md`: pending calibration template.
 
 The 100-case P2.3 re-run with `deepseek-v4.1-flash` and judge rubric v2 produced
 accuracy `0.900`, faithfulness `0.931`, citation precision `0.912`,
 hallucination rate `0.060`, and safety pass `1.000`. The no-consent sensitive
 run had `0.000` leakage. Human calibration is an external gate. The harness
-never marks it complete without reviewer labels. Use
-`generation-review-blind.csv` plus `generation-review-evidence.md` for the
-reviewer packet.
+never marks it complete without reviewer labels. Send the reviewer the
+`expert-validation/` packet: the XLSX workbook is the primary instrument, and
+the brief explains the task. The blind CSV and evidence Markdown remain the
+machine-readable source artifacts and a fallback if the workbook cannot be
+used.
 
 ## 11. Running the P2.1 vector index benchmark
 

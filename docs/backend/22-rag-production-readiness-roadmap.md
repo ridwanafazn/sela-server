@@ -473,7 +473,8 @@ Report: `test/eval/reports/retrieval-baseline.md`.
 
 ### P1.3 - Generation Baseline and Judge Calibration
 
-Status: Engineering complete (2026-11-22). Human calibration pending.
+Status: Engineering complete (2026-11-22). Blind reviewer workbook packet
+prepared 2026-11-23. Human calibration pending.
 
 **Objective:** Measure answer quality, grounding, and citation behavior.
 
@@ -487,6 +488,9 @@ Status: Engineering complete (2026-11-22). Human calibration pending.
 - [x] Failure taxonomy: retrieval miss, context noise, hallucination, citation
   error, safety error, abstention error, judge error, generation error.
 - [x] 15-case human review sample and blind reviewer CSV.
+- [x] Blind XLSX reviewer workbook with case cards, rubric, evidence,
+  automatic 60-cell progress, and metadata (judge scores omitted).
+- [x] One-page reviewer brief, email draft, and checksum manifest.
 - [x] Judge-human agreement template.
 - [x] Reproducible report command.
 - [x] Optional `reasoning_effort` support in the OpenAI-compatible adapter to
@@ -583,6 +587,9 @@ Reports:
 - `test/eval/reports/generation-review.csv`
 - `test/eval/reports/generation-review-blind.csv`
 - `test/eval/reports/generation-review-evidence.md`
+- `test/eval/reports/expert-validation/SELA-Expert-Validation-Sekar.xlsx`
+- `test/eval/reports/expert-validation/SELA-Expert-Validation-Brief.pdf`
+- `test/eval/reports/expert-validation/README.md`
 - `test/eval/reports/judge-human-agreement.md`
 
 **Key files:**
@@ -1182,7 +1189,7 @@ Parallelization notes:
 - [x] Golden dataset v1 exists.
 - [x] Retrieval baseline exists.
 - [x] Generation baseline exists.
-- [x] Judge calibration method and human-review sample exist (human labels pending).
+- [x] Judge calibration method and reviewer workbook exist (human labels pending).
 - [x] Failure taxonomy exists.
 - [x] One command reproduces the reports.
 
@@ -1280,3 +1287,4 @@ without the P1 baselines.
 | 2026-11-23 | P3.1 metrics, trace correlation, SLOs, dashboard, alerts, tests, and runbooks completed; P3.2 next. |
 | 2026-11-23 | P3.2 circuit breaker, retry budget, worker concurrency, retrieval cache, load test, and cost alert completed; P3.3 next. |
 | 2026-11-23 | P3.3 parity compose, migration gate, healthcheck, backup/restore and rollback drills, security scans, and incident ownership completed; P4.1 next. |
+| 2026-11-23 | Blind expert-validation workbook, one-page brief, email draft, and checksum manifest prepared for human calibration; labels still pending. |

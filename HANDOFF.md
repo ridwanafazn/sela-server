@@ -1,13 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-11-23 (RAG P3.3 deployment readiness)
+Last updated: 2026-11-23 (expert validation packet)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: RAG P3.3 deployment readiness (see `git log -1`).
-- Working tree: clean after the P3.3 commit.
+- Latest commit: expert validation packet (see `git log -1`).
+- Working tree: clean after the expert validation packet commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -36,12 +36,14 @@ Last updated: 2026-11-23 (RAG P3.3 deployment readiness)
   `0.849`, faithfulness `0.931`, citation precision `0.912`, hallucination
   rate `0.060`, safety pass `1.000`, no-consent sensitive leakage `0.000`.
   Report: `test/eval/reports/generation-baseline.md`.
-- Human review packet: `generation-review-blind.csv` and
-  `generation-review-evidence.md`.
-- Human judge calibration remains pending; 15-case sample is in
-  `test/eval/reports/generation-review-sample.md`, with blind labels in
-  `generation-review-blind.csv` and evidence in
-  `generation-review-evidence.md`.
+- Human review packet: `test/eval/reports/expert-validation/` contains the
+  primary blind workbook `SELA-Expert-Validation-Sekar.xlsx`, the one-page
+  `SELA-Expert-Validation-Brief.pdf`, an email draft, and a README with
+  checksums. The workbook has 15 case cards, rubric, automatic 60-cell
+  progress, and metadata; judge scores are omitted.
+- Human judge calibration remains pending. Raw source artifacts remain
+  `generation-review-blind.csv` and `generation-review-evidence.md`; the
+  15-case summary is `generation-review-sample.md`.
 - RAG P2.1 vector index benchmark: complete (2026-11-22). No global HNSW/IVFFlat
   index selected; see `docs/backend/23-vector-index-decision.md` and
   `test/eval/reports/vector-index-benchmark.md`.
@@ -83,7 +85,7 @@ Last updated: 2026-11-23 (RAG P3.3 deployment readiness)
 | RAG P0 - Trust/correctness | Complete | Privacy fail-closed, version-aware embeddings, prompt-injection hardening. |
 | RAG P1.1 - Golden dataset | Complete | 50 journals, 15 memories, 100 queries, validator and privacy rules. |
 | RAG P1.2 - Retrieval baseline | Complete | FTS/vector/hybrid metrics, per-category report, memory and consent diagnostics. |
-| RAG P1.3 - Generation baseline | Engineering complete | 100-case judge rubric, failure taxonomy, human-review sample; calibration pending. |
+| RAG P1.3 - Generation baseline | Engineering complete | 100-case judge rubric, failure taxonomy, blind XLSX reviewer packet; calibration pending. |
 | RAG P2.1 - Vector index benchmark | Complete | HNSW/IVFFlat measured; no global index selected by latency/recall evidence. |
 | RAG P2.2 - Context precision | Complete | Chunk excerpts, dedupe before limit, token budget, ablation, gate decision, consent decision. |
 | RAG P2.3 - Memory and fusion | Complete | Memory embeddings, hybrid SQL ranking, temporal filters, query understanding, fusion/prefix/reranker ablations. |

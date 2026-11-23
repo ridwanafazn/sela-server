@@ -411,6 +411,25 @@ parse error (Q079); the main run has none.
 - Legal/privacy/security review.
 - CGO-enabled race-detector run on CI.
 
+## Unreleased — Expert validation packet — 2026-11-23
+
+### Added
+
+- Blind XLSX reviewer workbook for the 15-case generation calibration:
+  case cards, rubric, journal/memory evidence, automatic 60-cell progress,
+  summary, and metadata. Judge scores are omitted.
+- One-page reviewer brief (`SELA-Expert-Validation-Brief.pdf`), email draft,
+  and README with SHA256 checksums.
+- `scripts/build_expert_validation.py` for reproducible workbook generation.
+
+### Verified
+
+- Workbook opens in Excel without repair and has five sheets.
+- All 60 score cells and the automatic status/aggregate formulas work.
+- Data validation accepts the documented 0/1 and 0–1 scales.
+- No judge score or `judge_*` column appears in the reviewer workbook.
+- Reviewer identity fields, notes, and the submission checklist are present.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added
