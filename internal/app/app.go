@@ -31,6 +31,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
 	"github.com/ridwanafazn/sela-server/internal/platform/httpx"
 	"github.com/ridwanafazn/sela-server/internal/platform/mailer"
+	"github.com/ridwanafazn/sela-server/internal/platform/observability"
 	"github.com/ridwanafazn/sela-server/internal/platform/ratelimit"
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/migrations"
@@ -59,6 +60,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 	if unreviewed := safetyService.UnreviewedLocales(); len(unreviewed) > 0 {
 		log.Warn("safety resources require local review", slog.Any("locales", unreviewed))
 	}
+	metricsRegistry := observability.NewRegistry()
 	usageService := aiusage.NewService(
 		db.Gorm,
 		aiusage.Prices{
@@ -71,7 +73,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			GlobalMonthlyUSD: cfg.AI.GlobalMonthlyBudgetUSD,
 		},
 		log,
-	)
+	).WithMetrics(metricsRegistry)
 
 	authRepo := auth.NewRepository(db.Gorm)
 	tokens := auth.NewTokenManager(cfg.JWT.AccessSecret, cfg.JWT.Issuer, cfg.JWT.Audience, cfg.JWT.AccessTTL)
@@ -166,11 +168,12 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		cfg.AI.EmbeddingDimension,
 		journal.DefaultChunkOptions().Version(),
 		log,
-	)
+	).WithMetrics(metricsRegistry)
 	memoryRepo := memory.NewRepository(db.Gorm)
 	memoryService := memory.NewService(memoryRepo, log).
 		WithQueue(queue).
-		WithEmbeddings(embeddings, cfg.AI.EmbeddingModelName(), cfg.AI.EmbeddingDimension)
+		WithEmbeddings(embeddings, cfg.AI.EmbeddingModelName(), cfg.AI.EmbeddingDimension).
+		WithMetrics(metricsRegistry)
 	memoryHandler := memory.NewHandler(memoryService)
 
 	insightRepo := insight.NewRepository(db.Gorm)
@@ -202,7 +205,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		conversation.Limits{CompanionPerMinute: cfg.RateLimit.CompanionPerMinute},
 		cfg.AI.Model,
 		log,
-	).WithPrivacy(privacyService)
+	).WithPrivacy(privacyService).WithMetrics(metricsRegistry)
 	conversationHandler := conversation.NewHandler(conversationService)
 
 	return httpx.NewRouter(httpx.RouterOptions{
@@ -211,6 +214,8 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		Readiness:        readiness,
 		ReadinessTimeout: cfg.Health.Timeout,
 		MaxBodyBytes:     cfg.HTTP.MaxBodyBytes,
+		Metrics:          metricsRegistry,
+		MetricsToken:     cfg.Observability.MetricsToken,
 		Register: func(api *gin.RouterGroup) {
 			authGroup := api.Group("/auth")
 			authGroup.POST("/register", authHandler.Register)

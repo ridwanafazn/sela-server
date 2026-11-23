@@ -39,6 +39,7 @@ Phase 4A/4B depth work are complete on the backend.
 - Vector index decision: `docs/backend/23-vector-index-decision.md`.
 - Context precision and abstention decision: `docs/backend/24-context-precision-and-abstention.md`.
 - Memory, query understanding, and fusion decision: `docs/backend/25-memory-query-fusion.md`.
+- Observability and SLOs: `docs/backend/26-observability-and-slo.md`.
 - Historical freeze: `docs/backend/10-phase-2-freeze.md`.
 - Historical staging validation: `docs/backend/14-staging-validation.md`.
 - Active focus phase: `docs/backend/11-focus-phase.md`.

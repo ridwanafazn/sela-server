@@ -1,0 +1,89 @@
+groups:
+  - name: sela-api
+    rules:
+      - alert: SelaAPIDown
+        expr: up{job="sela-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: SELA API is not scrapeable
+          description: The API has been unavailable for more than two minutes.
+
+      - alert: SelaHighHTTPErrorRate
+        expr: |
+          sum(rate(http_requests_total{status_class="5xx"}[5m]))
+          /
+          sum(rate(http_requests_total[5m]))
+          > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: HTTP 5xx rate exceeds 5%
+          description: More than 5% of requests have failed with 5xx for five minutes.
+
+      - alert: SelaHighHTTPP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_request_duration_seconds_bucket{route_class="api"}[5m])) by (le)
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: HTTP p95 latency exceeds 1s
+          description: The API p95 latency has exceeded one second for ten minutes.
+
+      - alert: SelaHighRetrievalP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(retrieval_duration_seconds_bucket{kind="journal"}[5m])) by (le)
+          ) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Journal retrieval p95 exceeds 500ms
+          description: Retrieval latency is above the agreed target.
+
+      - alert: SelaHighEmptyRetrieval
+        expr: |
+          sum(rate(retrieval_requests_total{kind="journal",outcome="empty"}[10m]))
+          /
+          sum(rate(retrieval_requests_total{kind="journal"}[10m]))
+          > 0.20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Journal retrieval returns empty context too often
+          description: More than 20% of journal retrievals returned no context.
+
+      - alert: SelaHighProviderErrorRate
+        expr: |
+          sum(rate(ai_usage_events_total{success="false"}[5m]))
+          /
+          sum(rate(ai_usage_events_total[5m]))
+          > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: AI provider error rate exceeds 5%
+          description: Provider failures are consuming the error budget.
+
+      - alert: SelaHighGenerationP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(provider_duration_seconds_bucket{operation="companion"}[5m])) by (le)
+          ) > 15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Companion generation p95 exceeds 15s
+          description: Generation latency is above the agreed target.

@@ -116,7 +116,7 @@ All notable backend changes are recorded here.
 ### Verification
 
 - `go test ./test/eval`.
-- `go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m`.
+- `EVAL_RETRIEVAL=1 go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m`.
 - Full integration suite passed after the P0/P1 changes.
 
 ## Unreleased — RAG P1.3 generation baseline — 2026-11-22
@@ -240,7 +240,7 @@ All notable backend changes are recorded here.
 ### Verification
 
 - `go test ./...`
-- `go test -count=1 ./test/eval -run '^TestContextAblation$' -v`
+- `CONTEXT_ABLATION_REPORT=1 go test -count=1 ./test/eval -run '^TestContextAblation$' -v`
 - `RETRIEVAL_THRESHOLD_SWEEP=1 go test -count=1 -tags=integration -run '^TestRetrievalThresholdSweep$' ./test/eval -v -timeout 30m`
 - `GENERATION_REVIEW_PACKET=1 go test -count=1 -tags=integration -run '^TestGenerationReviewPacket$' ./test/eval -v`
 - `go test -count=1 -tags=integration ./test/integration`
@@ -300,9 +300,53 @@ parse error (Q079); the main run has none.
 
 - `go test ./...`
 - `go test -count=1 -tags=integration ./test/integration`
-- `EVAL_EMBEDDING_PROVIDER=ollama ... go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v`
+- `EVAL_RETRIEVAL=1 EVAL_EMBEDDING_PROVIDER=ollama ... go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v`
 - `FUSION_ABLATION=1`, `PREFIX_ABLATION=1`, `RERANKER_EXPERIMENT=1`,
   `LONG_JOURNAL_EVAL=1`, and `AMBIGUOUS_ABLATION=1` eval commands.
+
+## Unreleased — RAG P3.1 observability and SLOs — 2026-11-23
+
+### Added
+
+- Dependency-free metrics registry with Prometheus text exposition.
+- `GET /metrics`, `GET /api/v1/metrics`, and
+  `GET /api/v1/metrics/alerts`.
+- Optional `METRICS_TOKEN` bearer protection.
+- HTTP metrics by route, route class, status, and latency.
+- Journal and memory retrieval metrics: latency, candidates, returned sources,
+  empty/error outcomes, stage errors, and temporal queries.
+- Companion generation metrics: latency, errors, source count, context
+  coverage, and citation-coverage proxy.
+- AI usage metrics: events, input/output tokens, estimated cost, provider
+  latency, and provider errors.
+- `trace_id` correlation in HTTP, retrieval, generation, and AI usage logs.
+- Grafana dashboard `ops/grafana/sela-observability.json`.
+- Prometheus rules `ops/prometheus/alerts.yml` and scrape config.
+- SLOs and runbooks in `docs/backend/26-observability-and-slo.md`.
+- Simulated-failure tests for all default alert rules.
+
+### Changed
+
+- `httpx.RouterOptions` accepts a metrics registry and optional metrics token.
+- `aiusage.Service`, journal retrieval, memory retrieval, and Companion accept
+  an optional observability registry.
+- Retrieval baseline reports require `EVAL_RETRIEVAL=1`; fake-provider smoke
+  runs write `retrieval-baseline-fake.md` and cannot overwrite the canonical
+  report.
+- Context ablation report writing requires `CONTEXT_ABLATION_REPORT=1`.
+
+### Result
+
+- Canonical retrieval baseline restored with Ollama `nomic-embed-text`:
+  Recall@8 `0.832`, MRR@10 `0.733`, nDCG@8 `0.738`.
+
+### Verification
+
+- `go test ./...`
+- `go test -count=1 -tags=integration ./test/integration`
+- `go test ./internal/platform/observability -run 'TestAlertRulesFireOnSimulatedFailures|TestAlertRulesDoNotFireBelowMinimumSamples' -v`
+- `go test ./internal/platform/httpx -run 'TestMetricsEndpointAndHTTPMetrics|TestMetricsToken|TestAlertsEndpoint' -v`
+- `go test -count=1 -tags=integration -run '^TestMetricsEndpointAndRetrievalMetrics$' ./test/integration -v`
 
 ## Unreleased — B1 backend addendum — 2026-11-21
 

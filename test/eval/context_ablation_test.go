@@ -66,15 +66,17 @@ func TestContextAblation(t *testing.T) {
 		t.Errorf("chunk prompt is unexpectedly large: %d tokens", tokenbudget.Estimate(chunkPrompt))
 	}
 
-	report := buildAblationReport(data, multiChunk, maxRunes, excerptIdentity, wholeCoverage, chunkCoverage, wholePrompt, chunkPrompt)
-	reportPath := filepath.Join("reports", "context-ablation.md")
-	if err := os.MkdirAll(filepath.Dir(reportPath), 0o755); err != nil {
-		t.Fatalf("create report directory: %v", err)
+	if os.Getenv("CONTEXT_ABLATION_REPORT") == "1" {
+		report := buildAblationReport(data, multiChunk, maxRunes, excerptIdentity, wholeCoverage, chunkCoverage, wholePrompt, chunkPrompt)
+		reportPath := filepath.Join("reports", "context-ablation.md")
+		if err := os.MkdirAll(filepath.Dir(reportPath), 0o755); err != nil {
+			t.Fatalf("create report directory: %v", err)
+		}
+		if err := os.WriteFile(reportPath, []byte(report), 0o644); err != nil {
+			t.Fatalf("write report: %v", err)
+		}
+		t.Logf("report: %s", reportPath)
 	}
-	if err := os.WriteFile(reportPath, []byte(report), 0o644); err != nil {
-		t.Fatalf("write report: %v", err)
-	}
-	t.Logf("report: %s", reportPath)
 	t.Logf("v1 journals=%d multi_chunk=%d max_runes=%d excerpt_identity=%t",
 		len(data.Journals), multiChunk, maxRunes, excerptIdentity)
 	t.Logf("synthetic coverage: whole=%d/%d chunk=%d/%d whole_tokens=%d chunk_tokens=%d",

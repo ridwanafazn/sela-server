@@ -182,6 +182,7 @@ sela-worker -backfill-memory
 $env:EVAL_EMBEDDING_PROVIDER = "ollama"
 $env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
 $env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:EVAL_RETRIEVAL = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v
 $env:FUSION_ABLATION = "1"
 go test -count=1 -tags=integration -run '^TestFusionAblation$' ./test/eval -v

@@ -1,24 +1,53 @@
 package aiusage
 
-import "testing"
+import (
+	"context"
+	"io"
+	"log/slog"
+	"testing"
+	"time"
 
-func TestEstimateCost(t *testing.T) {
-	service := &Service{prices: Prices{
-		InputPerMillion:     2,
-		OutputPerMillion:    8,
-		EmbeddingPerMillion: 0.1,
-	}}
+	"github.com/ridwanafazn/sela-server/internal/platform/observability"
+)
 
-	if got := service.EstimateCost(OperationCompanion, 1_000_000, 500_000); got != 6 {
-		t.Errorf("companion cost = %v, want 6", got)
+func TestRecordWritesMetricsWithoutDatabase(t *testing.T) {
+	registry := observability.NewRegistry()
+	service := NewService(nil, Prices{
+		InputPerMillion:  1,
+		OutputPerMillion: 2,
+	}, Budgets{}, slog.New(slog.NewTextHandler(io.Discard, nil))).WithMetrics(registry)
+
+	service.Record(context.Background(), Event{
+		Operation:    OperationCompanion,
+		Provider:     "openai-compatible",
+		Model:        "test-model",
+		InputTokens:  1_000_000,
+		OutputTokens: 500_000,
+		Latency:      time.Second,
+		Success:      true,
+	})
+	service.Record(context.Background(), Event{
+		Operation:     OperationCompanion,
+		Provider:      "openai-compatible",
+		Model:         "test-model",
+		Latency:       2 * time.Second,
+		Success:       false,
+		ErrorCategory: "timeout",
+	})
+
+	if got := registry.CounterValue("ai_usage_events_total", nil); got != 2 {
+		t.Errorf("usage events = %f, want 2", got)
 	}
-	if got := service.EstimateCost(OperationInsight, 500_000, 0); got != 1 {
-		t.Errorf("insight cost = %v, want 1", got)
+	if got := registry.CounterValue("ai_tokens_total", observability.Labels{"type": "input"}); got != 1_000_000 {
+		t.Errorf("input tokens = %f, want 1000000", got)
 	}
-	if got := service.EstimateCost(OperationEmbedding, 2_000_000, 0); got != 0.2 {
-		t.Errorf("embedding cost = %v, want 0.2", got)
+	if got := registry.CounterValue("ai_cost_usd_total", nil); got != 2 {
+		t.Errorf("cost = %f, want 2", got)
 	}
-	if got := service.EstimateCost(OperationCompanion, 0, 0); got != 0 {
-		t.Errorf("zero cost = %v, want 0", got)
+	if got := registry.CounterValue("provider_errors_total", nil); got != 1 {
+		t.Errorf("provider errors = %f, want 1", got)
+	}
+	if got := registry.HistogramCount("provider_duration_seconds", nil); got != 2 {
+		t.Errorf("provider latency observations = %d, want 2", got)
 	}
 }

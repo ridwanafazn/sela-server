@@ -1,8 +1,8 @@
 # RAG Architecture and Assessment
 
 Date: 2026-11-23
-Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, and P2.3 are
-complete. Human judge calibration is pending. P3.1 is next.
+Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, P2.3, and P3.1
+are complete. Human judge calibration is pending. P3.2 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -296,7 +296,7 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Citations | Partial | Insights have evidence; Companion does not expose sources |
 | Prompt-injection defense | Present | Shared escaping across Companion, insight, extraction, and analysis |
 | Access control and consent | Present | Fail-closed on preference lookup error after P0.1 |
-| Observability | Partial | Usage tokens/latency/cost; no retrieval metrics |
+| Observability | Present | HTTP/retrieval/generation/provider metrics, trace IDs, SLOs, dashboard and alert artifacts; hosted dashboard is P3.3 |
 | Cost and rate limits | Present | User/global budgets and request limits |
 | Caching | Missing | Deliberately deferred |
 | Feedback loop | Partial | Memory and insight feedback; no retrieval tuning |
@@ -336,7 +336,7 @@ Scale:
 | Context and token management | 10% | L2 | Bounded query-centered excerpts and calibrated token estimate; long-journal coverage measured; v1 has no multi-chunk journals |
 | Grounding and citations | 15% | L2 | Insight evidence validated; Companion sources absent; shared prompt escaping implemented |
 | Evaluation | 15% | L2 | Golden dataset, retrieval/generation baselines, and ablations; human judge calibration and regression gates pending |
-| Observability and operations | 10% | L2 | Usage metrics and durable jobs; no retrieval metrics or traces |
+| Observability and operations | 10% | L3 | HTTP, retrieval, generation, provider, and cost metrics; trace correlation, SLOs, dashboard, and tested alerts |
 | Privacy and security | 15% | L2 | Fail-closed preference handling, consent, and cross-user isolation tested |
 | Data lifecycle and feedback | 5% | L3 | Version-aware embeddings, content-hash stale guards, and cascade deletion |
 
@@ -447,7 +447,12 @@ Repository evidence:
 - `test/eval/reports/reranker-experiment.md`
 - `test/eval/reports/long-journal-eval.md`
 - `test/eval/reports/ambiguous-ablation.md`
+- `internal/platform/observability/*`
+- `internal/platform/httpx/metrics.go`
+- `ops/grafana/sela-observability.json`
+- `ops/prometheus/alerts.yml`
 - `docs/backend/25-memory-query-fusion.md`
+- `docs/backend/26-observability-and-slo.md`
 
 Verification performed during the assessment and follow-up phases:
 

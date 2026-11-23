@@ -47,6 +47,9 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.JWT.Issuer != "sela-api" || cfg.JWT.Audience != "sela-mobile" {
 		t.Errorf("JWT issuer/audience = (%q, %q)", cfg.JWT.Issuer, cfg.JWT.Audience)
 	}
+	if cfg.Observability.MetricsToken != "" {
+		t.Errorf("MetricsToken default = %q, want empty", cfg.Observability.MetricsToken)
+	}
 	if cfg.RateLimit.Secret != cfg.JWT.AccessSecret {
 		t.Error("RATE_LIMIT_SECRET did not fall back to JWT_ACCESS_SECRET")
 	}
@@ -79,6 +82,18 @@ func TestLoadDefaults(t *testing.T) {
 	}
 	if cfg.Log.Level != "info" || cfg.Log.Format != "json" {
 		t.Errorf("log defaults = (%q, %q), want (info, json)", cfg.Log.Level, cfg.Log.Format)
+	}
+}
+
+func TestLoadMetricsToken(t *testing.T) {
+	values := validValues()
+	values["METRICS_TOKEN"] = "  secret-token  "
+	cfg, err := load(lookupFrom(values))
+	if err != nil {
+		t.Fatalf("load returned error: %v", err)
+	}
+	if cfg.Observability.MetricsToken != "secret-token" {
+		t.Errorf("MetricsToken = %q, want trimmed token", cfg.Observability.MetricsToken)
 	}
 }
 

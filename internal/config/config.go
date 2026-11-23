@@ -28,17 +28,18 @@ const RequiredStagingModel = "deepseek/deepseek-v4.1-flash-1017"
 
 // Config is the complete runtime configuration.
 type Config struct {
-	App       App
-	HTTP      HTTP
-	Database  Database
-	Health    Health
-	JWT       JWT
-	RateLimit RateLimit
-	AI        AI
-	Safety    Safety
-	Email     Email
-	PrePublic PrePublic
-	Log       Log
+	App           App
+	HTTP          HTTP
+	Database      Database
+	Health        Health
+	JWT           JWT
+	RateLimit     RateLimit
+	AI            AI
+	Safety        Safety
+	Email         Email
+	PrePublic     PrePublic
+	Observability Observability
+	Log           Log
 }
 
 // App holds process-level settings.
@@ -168,6 +169,12 @@ func (a AI) EmbeddingModelName() string {
 	default:
 		return a.EmbeddingModel
 	}
+}
+
+// Observability holds metrics endpoint settings. Metrics never contain
+// journal or prompt content.
+type Observability struct {
+	MetricsToken string
 }
 
 // Log holds structured logging settings.
@@ -393,6 +400,9 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 		TermsVersion:             stringValue(lookup, "TERMS_VERSION", "2026-11-21"),
 		PrivacyVersion:           stringValue(lookup, "PRIVACY_VERSION", "2026-11-21"),
 	}
+	observabilityCfg := Observability{
+		MetricsToken: strings.TrimSpace(stringValue(lookup, "METRICS_TOKEN", "")),
+	}
 	if prePublicCfg.TermsVersion == "" {
 		problems = append(problems, "TERMS_VERSION must not be empty")
 	}
@@ -475,15 +485,16 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 			Name: appName,
 			Port: appPort,
 		},
-		HTTP:      httpCfg,
-		Database:  dbCfg,
-		Health:    healthCfg,
-		JWT:       jwtCfg,
-		RateLimit: rateLimitCfg,
-		AI:        aiCfg,
-		Safety:    safetyCfg,
-		Email:     emailCfg,
-		PrePublic: prePublicCfg,
+		HTTP:          httpCfg,
+		Database:      dbCfg,
+		Health:        healthCfg,
+		JWT:           jwtCfg,
+		RateLimit:     rateLimitCfg,
+		AI:            aiCfg,
+		Safety:        safetyCfg,
+		Email:         emailCfg,
+		PrePublic:     prePublicCfg,
+		Observability: observabilityCfg,
 		Log: Log{
 			Level:  logLevel,
 			Format: logFormat,

@@ -46,8 +46,10 @@ func AccessLog(log *slog.Logger) gin.HandlerFunc {
 			level = slog.LevelWarn
 		}
 
+		traceID := requestid.From(c.Request.Context())
 		log.LogAttrs(c.Request.Context(), level, "http request",
-			slog.String("request_id", requestid.From(c.Request.Context())),
+			slog.String("request_id", traceID),
+			slog.String("trace_id", traceID),
 			slog.String("method", c.Request.Method),
 			slog.String("route", route),
 			slog.Int("status", status),

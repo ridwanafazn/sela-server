@@ -18,11 +18,13 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
+	"github.com/ridwanafazn/sela-server/internal/platform/observability"
 	"github.com/ridwanafazn/sela-server/internal/platform/ratelimit"
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/internal/shared/apierrors"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
 	"github.com/ridwanafazn/sela-server/internal/shared/queryunderstanding"
+	"github.com/ridwanafazn/sela-server/internal/shared/requestid"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -57,6 +59,7 @@ type Service struct {
 	limiter   *ratelimit.Limiter
 	limits    Limits
 	model     string
+	metrics   *observability.Registry
 	log       *slog.Logger
 	now       func() time.Time
 }
@@ -115,6 +118,12 @@ func NewService(
 // WithPrivacy configures personal-context enforcement.
 func (s *Service) WithPrivacy(reader PrivacyReader) *Service {
 	s.privacy = reader
+	return s
+}
+
+// WithMetrics enables Companion generation metrics.
+func (s *Service) WithMetrics(registry *observability.Registry) *Service {
+	s.metrics = registry
 	return s
 }
 
@@ -491,10 +500,12 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		}
 	}
 	s.log.DebugContext(ctx, "companion retrieval intent",
+		slog.String("trace_id", requestid.From(ctx)),
 		slog.String("conversation_id", conversationID),
 		slog.String("intent", string(intent)),
 		slog.Bool("resolved_query", retrievalQuery != content),
 	)
+	s.recordContextMetrics(len(retrieved), len(memoriesUsed))
 
 	systemPrompt, err := BuildSystemPrompt(language, style, retrieved, memoriesUsed, safetyNote)
 	if err != nil {
@@ -516,8 +527,10 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		SessionID:   conversationID,
 	})
 	latency := time.Since(started)
+	s.recordGenerationLatency(latency)
 	referenceID := conversationID
 	if err != nil {
+		s.recordGenerationError(ai.ErrorCategory(err))
 		if s.usage != nil {
 			s.usage.Record(ctx, aiusage.Event{
 				UserID:        userID,
@@ -532,6 +545,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		}
 		_ = s.repo.DeleteIdempotency(ctx, record.ID)
 		s.log.WarnContext(ctx, "companion generation failed",
+			slog.String("trace_id", requestid.From(ctx)),
 			slog.String("conversation_id", conversationID),
 			slog.String("error", err.Error()),
 		)
@@ -703,6 +717,48 @@ func (s *Service) sendSafetyResponse(
 	)
 
 	return payload, nil
+}
+
+func (s *Service) recordContextMetrics(journals, memories int) {
+	if s.metrics == nil {
+		return
+	}
+	sources := journals + memories
+	covered := "false"
+	if sources > 0 {
+		covered = "true"
+	}
+	s.metrics.IncCounter("generation_context_coverage_total", observability.Labels{
+		"operation": "companion",
+		"covered":   covered,
+	}, 1)
+	// This is a proxy until P4.1 adds explicit Companion citations.
+	s.metrics.IncCounter("generation_citation_coverage_total", observability.Labels{
+		"operation": "companion",
+		"covered":   covered,
+	}, 1)
+	s.metrics.ObserveHistogram("generation_sources", observability.Labels{
+		"operation": "companion",
+	}, float64(sources), observability.CountBuckets)
+}
+
+func (s *Service) recordGenerationLatency(latency time.Duration) {
+	if s.metrics == nil {
+		return
+	}
+	s.metrics.ObserveHistogram("generation_duration_seconds", observability.Labels{
+		"operation": "companion",
+	}, latency.Seconds(), observability.GenerationDurationBuckets)
+}
+
+func (s *Service) recordGenerationError(category string) {
+	if s.metrics == nil {
+		return
+	}
+	s.metrics.IncCounter("generation_errors_total", observability.Labels{
+		"operation":      "companion",
+		"error_category": category,
+	}, 1)
 }
 
 func (s *Service) retrieveMemories(ctx context.Context, userID, content string, limit int) ([]memory.RetrievedMemory, error) {

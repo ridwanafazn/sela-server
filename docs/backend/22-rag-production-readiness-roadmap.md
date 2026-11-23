@@ -2,7 +2,7 @@
 
 Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
-Human judge calibration remains pending. P3.1 is next.
+P3.1 complete. Human judge calibration remains pending. P3.2 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -451,6 +451,7 @@ docker compose up -d postgres
 $env:EVAL_EMBEDDING_PROVIDER = "ollama"
 $env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
 $env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:EVAL_RETRIEVAL = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m
 ```
 
@@ -752,6 +753,7 @@ false-positive rate (`1.000` to `0.500`) with only `0.010` Recall@8 loss and a
 **Verification:**
 
 ```powershell
+$env:CONTEXT_ABLATION_REPORT = "1"
 go test -count=1 ./test/eval -run '^TestContextAblation$' -v
 $env:RETRIEVAL_THRESHOLD_SWEEP = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalThresholdSweep$' ./test/eval -v -timeout 30m
@@ -861,34 +863,59 @@ Decision document: `docs/backend/25-memory-query-fusion.md`.
 
 ### P3.1 - Observability and SLOs
 
+Status: Complete (2026-11-23). Dashboard and alert artifacts are ready; hosted
+staging deployment remains part of P3.3.
+
 **Objective:** Make system quality and failures visible.
 
-**Deliverables:**
+**Implemented:**
 
-- Metrics:
-  - retrieval latency,
-  - candidate counts,
-  - empty-retrieval rate,
-  - source usage,
-  - citation coverage,
-  - generation latency,
-  - error rate,
-  - cost per operation.
-- Request tracing from HTTP to retrieval to provider.
-- Dashboards and alerts.
-- SLOs for availability, p95 latency, and error budget.
+- [x] Dependency-free metrics registry with Prometheus text exposition.
+- [x] HTTP request count, status class, route class, and latency.
+- [x] Journal and memory retrieval latency, candidate counts, empty rate,
+  source count, stage errors, and temporal queries.
+- [x] Companion generation latency, errors, source count, context coverage, and
+  citation-coverage proxy.
+- [x] AI usage events, tokens, cost, provider latency, and provider errors.
+- [x] `GET /metrics`, `GET /api/v1/metrics`, and
+  `GET /api/v1/metrics/alerts`.
+- [x] Optional `METRICS_TOKEN` bearer protection.
+- [x] `trace_id` correlation from HTTP to retrieval, generation, and provider
+  usage logs.
+- [x] Grafana dashboard and Prometheus alert rules.
+- [x] In-process alert rules tested with simulated failures.
+- [x] SLOs and runbooks.
+
+**SLOs:**
+
+| SLO | Target |
+|---|---:|
+| API availability | 99.5% monthly |
+| API p95 (`route_class=api`) | ≤ 1s |
+| Journal retrieval p95 | ≤ 500ms |
+| Companion generation p95 | ≤ 15s |
+| Journal empty-retrieval rate | < 20% |
+| Provider error rate | < 5% |
 
 **Definition of Done:**
 
-- A staging dashboard shows the core metrics.
-- Alerts are tested with simulated failures.
-- Runbooks exist for retrieval failure and provider failure.
+- [x] Core metrics are exposed through `/metrics`.
+- [x] Alert rules are tested with simulated failures.
+- [x] Dashboard JSON and Prometheus rules are versioned.
+- [x] Runbooks exist for retrieval and provider failure.
+- [ ] Hosted staging dashboard is deployed. This is an operations step in P3.3.
 
 **Key files:**
 
+- `internal/platform/observability/`
+- `internal/platform/httpx/metrics.go`
 - `internal/platform/aiusage/aiusage.go`
-- `internal/platform/httpx/`
-- `docs/backend/16-beta-hardening.md`
+- `internal/modules/journal/retrieval.go`
+- `internal/modules/memory/service.go`
+- `internal/modules/conversation/service.go`
+- `ops/grafana/sela-observability.json`
+- `ops/prometheus/alerts.yml`
+- `docs/backend/26-observability-and-slo.md`
 
 **Depends on:** P1.2, may run in parallel with P2.
 
@@ -1106,14 +1133,14 @@ Parallelization notes:
 
 ### Gate 3 - Operable at scale
 
-- [ ] Observability dashboard and alerts exist.
-- [ ] SLOs are defined.
+- [x] Observability dashboard and alerts exist.
+- [x] SLOs are defined.
 - [ ] Load test passes.
 - [ ] Circuit breaker and retry budget exist.
-- [ ] Cost per operation is measured.
+- [x] Cost per operation is measured.
 - [ ] Backup and restore pass.
 - [ ] Rollback is exercised.
-- [ ] Incident runbook exists.
+- [x] Incident runbook exists.
 
 ### Gate 4 - Research and differentiation
 
@@ -1152,19 +1179,20 @@ availability, provider access, and privacy/security review.
 
 These are planning estimates, not commitments.
 
-## 14. Next Task: P3.1
+## 14. Next Task: P3.2
 
-P0, P1, P2.1, P2.2, and P2.3 are complete at the engineering level. Human judge
-calibration remains an external gate. P3.1 (observability and SLOs) is the next
-implementation task. Its first pull request SHOULD contain:
+P0, P1, P2.1, P2.2, P2.3, and P3.1 are complete at the engineering level. Human
+judge calibration remains an external gate. P3.2 (reliability, load, cost, and
+caching) is the next implementation task. Its first pull request SHOULD contain:
 
-- [ ] Retrieval latency, candidate counts, empty-retrieval rate, and source
-      usage metrics.
-- [ ] Request tracing from HTTP to retrieval to provider.
-- [ ] A staging dashboard for the core metrics.
-- [ ] SLOs for availability, p95 latency, and error budget.
-- [ ] Alerts tested with simulated failures.
-- [ ] Runbooks for retrieval and provider failure.
+- [ ] Circuit breaker for LLM and embedding providers.
+- [ ] Retry budget and fallback policy.
+- [ ] Load test at target QPS.
+- [ ] Connection-pool sizing for Neon.
+- [ ] Worker concurrency and `SKIP LOCKED` behavior under load.
+- [ ] Provider prompt cache, privacy-safe retrieval cache, and embedding cache.
+- [ ] Cost guard and budget alerts.
+- [ ] Failure-injection tests and measured cost per 1,000 requests.
 
 No prompt or retrieval quality change should be evaluated as an improvement
 without the P1 baselines.
@@ -1182,3 +1210,4 @@ without the P1 baselines.
 | 2026-11-22 | P2.1 vector index benchmark completed; no global vector index selected; P2.2 next. |
 | 2026-11-23 | P2.2 chunk context, dedupe-before-limit, token budget, ablation, gate sweep, and sensitive-journal decision completed; no global score gate selected; P2.3 next. |
 | 2026-11-23 | P2.3 memory hybrid, temporal filters, query understanding, fusion/prefix/reranker ablations, and long-journal evaluation completed; P3.1 next. |
+| 2026-11-23 | P3.1 metrics, trace correlation, SLOs, dashboard, alerts, tests, and runbooks completed; P3.2 next. |

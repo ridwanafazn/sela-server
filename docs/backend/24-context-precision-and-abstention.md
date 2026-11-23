@@ -159,6 +159,7 @@ exercised by the long-journal integration test and matters as journals grow.
 
 ```powershell
 go test ./...
+$env:CONTEXT_ABLATION_REPORT = "1"
 go test -count=1 ./test/eval -run '^TestContextAblation$' -v
 docker compose up -d postgres
 $env:EVAL_EMBEDDING_PROVIDER = "ollama"

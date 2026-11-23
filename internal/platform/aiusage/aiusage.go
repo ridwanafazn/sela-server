@@ -10,7 +10,9 @@ import (
 
 	"gorm.io/gorm"
 
+	"github.com/ridwanafazn/sela-server/internal/platform/observability"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
+	"github.com/ridwanafazn/sela-server/internal/shared/requestid"
 )
 
 // Operation names.
@@ -56,6 +58,7 @@ type Service struct {
 	db      *gorm.DB
 	prices  Prices
 	budgets Budgets
+	metrics *observability.Registry
 	log     *slog.Logger
 }
 
@@ -67,10 +70,16 @@ func NewService(db *gorm.DB, prices Prices, budgets Budgets, log *slog.Logger) *
 	return &Service{db: db, prices: prices, budgets: budgets, log: log}
 }
 
+// WithMetrics enables in-process AI usage metrics.
+func (s *Service) WithMetrics(registry *observability.Registry) *Service {
+	s.metrics = registry
+	return s
+}
+
 // Record persists one usage event. Failures are logged but never break the AI
 // operation.
 func (s *Service) Record(ctx context.Context, event Event) {
-	if s == nil || s.db == nil {
+	if s == nil {
 		return
 	}
 	if event.InputTokens < 0 {
@@ -90,6 +99,10 @@ func (s *Service) Record(ctx context.Context, event Event) {
 	}
 
 	cost := s.EstimateCost(event.Operation, event.InputTokens, event.OutputTokens)
+	s.recordMetrics(ctx, event, cost)
+	if s.db == nil {
+		return
+	}
 	recordCtx := context.WithoutCancel(ctx)
 	if err := s.db.WithContext(recordCtx).Exec(
 		`INSERT INTO ai_usage_events
@@ -168,6 +181,49 @@ func (s *Service) EstimateCost(operation string, inputTokens, outputTokens int) 
 	}
 	return float64(inputTokens)/1_000_000*s.prices.InputPerMillion +
 		float64(outputTokens)/1_000_000*s.prices.OutputPerMillion
+}
+
+func (s *Service) recordMetrics(ctx context.Context, event Event, cost float64) {
+	if s.metrics == nil {
+		return
+	}
+	success := "true"
+	if !event.Success {
+		success = "false"
+	}
+	s.metrics.IncCounter("ai_usage_events_total", observability.Labels{
+		"operation": event.Operation,
+		"success":   success,
+	}, 1)
+	s.metrics.IncCounter("ai_tokens_total", observability.Labels{
+		"operation": event.Operation,
+		"type":      "input",
+	}, float64(event.InputTokens))
+	s.metrics.IncCounter("ai_tokens_total", observability.Labels{
+		"operation": event.Operation,
+		"type":      "output",
+	}, float64(event.OutputTokens))
+	s.metrics.IncCounter("ai_cost_usd_total", observability.Labels{"operation": event.Operation}, cost)
+	s.metrics.ObserveHistogram(
+		"provider_duration_seconds",
+		observability.Labels{"operation": event.Operation, "provider": event.Provider},
+		event.Latency.Seconds(),
+		observability.GenerationDurationBuckets,
+	)
+	if !event.Success {
+		s.metrics.IncCounter("provider_errors_total", observability.Labels{
+			"operation":      event.Operation,
+			"provider":       event.Provider,
+			"error_category": event.ErrorCategory,
+		}, 1)
+	}
+	if s.log != nil {
+		s.log.DebugContext(ctx, "ai usage metrics recorded",
+			slog.String("trace_id", requestid.From(ctx)),
+			slog.String("operation", event.Operation),
+			slog.Bool("success", event.Success),
+		)
+	}
 }
 
 func nullString(value string) any {

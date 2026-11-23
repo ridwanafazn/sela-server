@@ -14,10 +14,12 @@ import (
 
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
 	"github.com/ridwanafazn/sela-server/internal/modules/job"
+	"github.com/ridwanafazn/sela-server/internal/platform/observability"
 	"github.com/ridwanafazn/sela-server/internal/shared/apierrors"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
 	"github.com/ridwanafazn/sela-server/internal/shared/pgvector"
 	"github.com/ridwanafazn/sela-server/internal/shared/queryexpand"
+	"github.com/ridwanafazn/sela-server/internal/shared/requestid"
 	"github.com/ridwanafazn/sela-server/internal/shared/textquery"
 )
 
@@ -37,6 +39,7 @@ type Service struct {
 	embeddings         ai.EmbeddingProvider
 	embeddingModel     string
 	embeddingDimension int
+	metrics            *observability.Registry
 	log                *slog.Logger
 	now                func() time.Time
 }
@@ -62,6 +65,12 @@ func (s *Service) WithEmbeddings(provider ai.EmbeddingProvider, model string, di
 	if dimension > 0 {
 		s.embeddingDimension = dimension
 	}
+	return s
+}
+
+// WithMetrics enables memory retrieval metrics.
+func (s *Service) WithMetrics(registry *observability.Registry) *Service {
+	s.metrics = registry
 	return s
 }
 
@@ -364,6 +373,7 @@ func (s *Service) HasSensitiveConsent(ctx context.Context, userID string) (bool,
 // memories rank above unconfirmed candidates and excluded statuses never
 // appear.
 func (s *Service) Retrieve(ctx context.Context, userID, query string, limit int) ([]RetrievedMemory, error) {
+	started := time.Now()
 	if limit <= 0 {
 		limit = defaultMemoryLimit
 	}
@@ -393,16 +403,23 @@ func (s *Service) Retrieve(ctx context.Context, userID, query string, limit int)
 				limit,
 			)
 			if hybridErr == nil {
+				s.observeRetrieval(started, len(retrieved))
 				s.log.DebugContext(ctx, "hybrid memory retrieval completed",
+					slog.String("trace_id", requestid.From(ctx)),
 					slog.Int("returned", len(retrieved)),
+					slog.Int64("duration_ms", time.Since(started).Milliseconds()),
 				)
 				return retrieved, nil
 			}
+			s.recordRetrievalError("hybrid")
 			s.log.WarnContext(ctx, "hybrid memory retrieval failed; using lexical fallback",
+				slog.String("trace_id", requestid.From(ctx)),
 				slog.String("error", hybridErr.Error()),
 			)
 		} else if err != nil {
+			s.recordRetrievalError("query_embedding")
 			s.log.WarnContext(ctx, "memory query embedding failed; using lexical fallback",
+				slog.String("trace_id", requestid.From(ctx)),
 				slog.String("error", err.Error()),
 			)
 		}
@@ -410,17 +427,45 @@ func (s *Service) Retrieve(ctx context.Context, userID, query string, limit int)
 
 	candidates, err := s.repo.RetrievalCandidates(ctx, userID, maxRetrievalScanned)
 	if err != nil {
+		s.recordRetrievalError("lexical")
 		return nil, err
 	}
 
 	retrieved := rankMemories(candidates, terms, limit)
+	s.observeRetrieval(started, len(retrieved))
 
 	s.log.DebugContext(ctx, "memory retrieval completed",
+		slog.String("trace_id", requestid.From(ctx)),
 		slog.Int("candidates", len(candidates)),
 		slog.Int("returned", len(retrieved)),
+		slog.Int64("duration_ms", time.Since(started).Milliseconds()),
 	)
 
 	return retrieved, nil
+}
+
+func (s *Service) recordRetrievalError(stage string) {
+	if s.metrics == nil {
+		return
+	}
+	s.metrics.IncCounter("retrieval_errors_total", observability.Labels{
+		"kind":  "memory",
+		"stage": stage,
+	}, 1)
+}
+
+func (s *Service) observeRetrieval(started time.Time, returned int) {
+	if s.metrics == nil {
+		return
+	}
+	outcome := "success"
+	if returned == 0 {
+		outcome = "empty"
+	}
+	labels := observability.Labels{"kind": "memory"}
+	s.metrics.ObserveHistogram("retrieval_duration_seconds", labels, time.Since(started).Seconds(), observability.RetrievalDurationBuckets)
+	s.metrics.IncCounter("retrieval_requests_total", observability.Labels{"kind": "memory", "outcome": outcome}, 1)
+	s.metrics.ObserveHistogram("retrieval_sources", labels, float64(returned), observability.CountBuckets)
 }
 
 func (s *Service) enqueueEmbedding(ctx context.Context, userID, memoryID, content string) {

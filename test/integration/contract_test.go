@@ -114,6 +114,12 @@ func TestRoutesMatchOpenAPI(t *testing.T) {
 	}
 
 	for _, route := range router.Routes() {
+		// Operational metrics are intentionally not part of the mobile API
+		// contract. They are protected by network policy and METRICS_TOKEN.
+		if route.Path == "/metrics" || strings.HasPrefix(route.Path, "/api/v1/metrics") {
+			continue
+		}
+
 		path := strings.TrimPrefix(route.Path, "/api/v1")
 		if path == route.Path {
 			t.Errorf("route %s is outside /api/v1", route.Path)

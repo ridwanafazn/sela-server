@@ -159,9 +159,11 @@ go test ./...
 go test ./test/eval
 go build ./...
 go test -tags=integration ./...
+$env:EVAL_RETRIEVAL = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m
 $env:EVAL_GENERATION = "1"
 go test -count=1 -tags=integration -run '^TestGenerationBaseline$' ./test/eval -v -timeout 60m
+$env:CONTEXT_ABLATION_REPORT = "1"
 go test -count=1 ./test/eval -run '^TestContextAblation$' -v
 $env:RETRIEVAL_THRESHOLD_SWEEP = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalThresholdSweep$' ./test/eval -v -timeout 30m
@@ -175,6 +177,9 @@ $env:LONG_JOURNAL_EVAL = "1"
 go test -count=1 -tags=integration -run '^TestLongJournalEvaluation$' ./test/eval -v
 $env:AMBIGUOUS_ABLATION = "1"
 go test -count=1 -tags=integration -run '^TestAmbiguousFollowUpAblation$' ./test/eval -v
+go test ./internal/platform/observability -run 'TestAlertRulesFireOnSimulatedFailures' -v
+go test ./internal/platform/httpx -run 'TestMetricsEndpointAndHTTPMetrics|TestMetricsToken|TestAlertsEndpoint' -v
+go test -count=1 -tags=integration -run '^TestMetricsEndpointAndRetrievalMetrics$' ./test/integration -v
 $env:VECTOR_BENCH = "1"
 go test -count=1 -tags=integration -run '^TestVectorIndexBenchmark$' ./test/eval -v -timeout 30m
 npx --yes @redocly/cli@2.78.0 lint docs/shared/openapi.yaml

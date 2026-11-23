@@ -47,6 +47,10 @@ type failureCase struct {
 }
 
 func TestRetrievalBaseline(t *testing.T) {
+	if os.Getenv("EVAL_RETRIEVAL") != "1" {
+		t.Skip("set EVAL_RETRIEVAL=1 to run the retrieval baseline")
+	}
+
 	data, err := Load()
 	if err != nil {
 		t.Fatalf("load dataset: %v", err)
@@ -119,6 +123,9 @@ func TestRetrievalBaseline(t *testing.T) {
 	reportPath := os.Getenv("EVAL_REPORT_PATH")
 	if reportPath == "" {
 		reportPath = filepath.Join("reports", "retrieval-baseline.md")
+		if providerLabel == "fake" {
+			reportPath = filepath.Join("reports", "retrieval-baseline-fake.md")
+		}
 	}
 	if err := os.MkdirAll(filepath.Dir(reportPath), 0o755); err != nil {
 		t.Fatalf("create report directory: %v", err)

@@ -9,7 +9,9 @@ import (
 	"time"
 
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
+	"github.com/ridwanafazn/sela-server/internal/platform/observability"
 	"github.com/ridwanafazn/sela-server/internal/shared/queryexpand"
+	"github.com/ridwanafazn/sela-server/internal/shared/requestid"
 	"github.com/ridwanafazn/sela-server/internal/shared/textquery"
 	"github.com/ridwanafazn/sela-server/internal/shared/timequery"
 )
@@ -67,6 +69,7 @@ type RetrievalService struct {
 	fusion          FusionMode
 	queryPrefix     string
 	excerpts        bool
+	metrics         *observability.Registry
 	log             *slog.Logger
 	now             func() time.Time
 }
@@ -144,8 +147,15 @@ func (s *RetrievalService) WithQueryPrefix(prefix string) *RetrievalService {
 	return s
 }
 
+// WithMetrics enables retrieval metrics.
+func (s *RetrievalService) WithMetrics(registry *observability.Registry) *RetrievalService {
+	s.metrics = registry
+	return s
+}
+
 // Retrieve returns the top ranked active journals for a query.
 func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, limit int) ([]RetrievedJournal, error) {
+	started := time.Now()
 	query = strings.TrimSpace(query)
 	if query == "" {
 		return []RetrievedJournal{}, nil
@@ -168,24 +178,32 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 
 	textCandidates, err := s.repo.TextCandidatesBetween(ctx, userID, buildTextQuery(expandedQuery), dateFrom, dateTo, 30)
 	if err != nil {
+		s.recordError("text")
+		s.observeRetrieval(started, 0, 0, 0, 0, false, "error")
 		return nil, err
 	}
 
 	vectorCandidates, vectorErr := s.vectorCandidates(ctx, userID, query, dateFrom, dateTo)
 	if vectorErr != nil {
+		s.recordError("vector")
 		s.log.WarnContext(ctx, "vector retrieval unavailable; using text candidates only",
+			slog.String("trace_id", requestid.From(ctx)),
 			slog.String("error", vectorErr.Error()),
 		)
 	}
 
+	dateCount := 0
 	merged := make(map[string]*scoredCandidate, len(textCandidates)+len(vectorCandidates))
 	if dateRange.Matched {
 		dateCandidates, dateErr := s.repo.DateCandidates(ctx, userID, dateRange.Start, dateRange.End, 30)
 		if dateErr != nil {
+			s.recordError("date")
 			s.log.WarnContext(ctx, "date retrieval unavailable; using text and vector candidates",
+				slog.String("trace_id", requestid.From(ctx)),
 				slog.String("error", dateErr.Error()),
 			)
 		}
+		dateCount = len(dateCandidates)
 		for _, candidate := range dateCandidates {
 			merged[candidate.JournalID] = &scoredCandidate{candidate: candidate, text: 1, textRank: 1}
 		}
@@ -298,15 +316,55 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		results = results[:limit]
 	}
 
+	outcome := "success"
+	if len(results) == 0 {
+		outcome = "empty"
+	}
+	s.observeRetrieval(started, len(textCandidates), len(vectorCandidates), dateCount, len(results), dateRange.Matched, outcome)
+
 	s.log.DebugContext(ctx, "journal retrieval completed",
+		slog.String("trace_id", requestid.From(ctx)),
 		slog.Int("text_candidates", len(textCandidates)),
 		slog.Int("vector_candidates", len(vectorCandidates)),
+		slog.Int("date_candidates", dateCount),
 		slog.Int("returned", len(results)),
 		slog.Bool("temporal", dateRange.Matched),
 		slog.String("date_range", dateRange.Label),
+		slog.Int64("duration_ms", time.Since(started).Milliseconds()),
 	)
 
 	return results, nil
+}
+
+func (s *RetrievalService) recordError(stage string) {
+	if s.metrics == nil {
+		return
+	}
+	s.metrics.IncCounter("retrieval_errors_total", observability.Labels{
+		"kind":  "journal",
+		"stage": stage,
+	}, 1)
+}
+
+func (s *RetrievalService) observeRetrieval(
+	started time.Time,
+	textCandidates, vectorCandidates, dateCandidates, returned int,
+	temporal bool,
+	outcome string,
+) {
+	if s.metrics == nil {
+		return
+	}
+	labels := observability.Labels{"kind": "journal"}
+	s.metrics.ObserveHistogram("retrieval_duration_seconds", labels, time.Since(started).Seconds(), observability.RetrievalDurationBuckets)
+	s.metrics.IncCounter("retrieval_requests_total", observability.Labels{"kind": "journal", "outcome": outcome}, 1)
+	s.metrics.ObserveHistogram("retrieval_candidates", observability.Labels{"kind": "journal", "channel": "text"}, float64(textCandidates), observability.CountBuckets)
+	s.metrics.ObserveHistogram("retrieval_candidates", observability.Labels{"kind": "journal", "channel": "vector"}, float64(vectorCandidates), observability.CountBuckets)
+	s.metrics.ObserveHistogram("retrieval_candidates", observability.Labels{"kind": "journal", "channel": "date"}, float64(dateCandidates), observability.CountBuckets)
+	s.metrics.ObserveHistogram("retrieval_sources", labels, float64(returned), observability.CountBuckets)
+	if temporal {
+		s.metrics.IncCounter("retrieval_temporal_total", labels, 1)
+	}
 }
 
 type scoredCandidate struct {

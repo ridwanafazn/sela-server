@@ -166,19 +166,22 @@ docker compose up -d postgres
 $env:EVAL_EMBEDDING_PROVIDER = "ollama"
 $env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
 $env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:EVAL_RETRIEVAL = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v -timeout 20m
 ```
 
 For a deterministic harness smoke test without an embedding provider:
 
 ```powershell
+$env:EVAL_RETRIEVAL = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v
 ```
 
 The default provider is `fake`, which validates the harness but is not a
-semantic quality baseline. The report is written to
-`test/eval/reports/retrieval-baseline.md` by default. Set `EVAL_REPORT_PATH` to
-write elsewhere.
+semantic quality baseline. A real provider writes
+`test/eval/reports/retrieval-baseline.md`; the fake provider writes
+`retrieval-baseline-fake.md` so a smoke run cannot overwrite the quality report.
+Set `EVAL_REPORT_PATH` to write elsewhere.
 
 The harness computes:
 
@@ -263,10 +266,11 @@ scale with per-user pruning or partitioning.
 The context ablation is deterministic and does not need PostgreSQL or an LLM:
 
 ```powershell
+$env:CONTEXT_ABLATION_REPORT = "1"
 go test -count=1 ./test/eval -run '^TestContextAblation$' -v
 ```
 
-It writes `reports/context-ablation.md`. On v1 every journal is a single chunk
+It writes `reports/context-ablation.md` when the report flag is set. On v1 every journal is a single chunk
 under the excerpt cap, so chunk-level and whole-journal context are identical.
 A synthetic long-journal scenario then compares source coverage under the same
 4,000-token prompt budget.
@@ -301,6 +305,7 @@ The retrieval baseline now embeds memories and measures hybrid memory ranking:
 $env:EVAL_EMBEDDING_PROVIDER = "ollama"
 $env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
 $env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:EVAL_RETRIEVAL = "1"
 go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v
 ```
 
