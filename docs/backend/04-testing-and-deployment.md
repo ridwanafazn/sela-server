@@ -186,6 +186,10 @@ $env:LOAD_TEST = "1"
 go test -count=1 -tags=integration -run '^TestCompanionLoad$' ./test/integration -v -timeout 5m
 $env:VECTOR_BENCH = "1"
 go test -count=1 -tags=integration -run '^TestVectorIndexBenchmark$' ./test/eval -v -timeout 30m
+docker compose -f compose.staging.yml config --quiet
+docker build -t sela-server:staging-local .
+.\scripts\security-scan.ps1
+.\scripts\deployment-readiness.ps1 -SkipBuild
 npx --yes @redocly/cli@2.78.0 lint docs/shared/openapi.yaml
 ```
 

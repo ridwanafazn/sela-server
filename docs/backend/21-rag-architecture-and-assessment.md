@@ -1,8 +1,9 @@
 # RAG Architecture and Assessment
 
 Date: 2026-11-23
-Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, P2.3, P3.1, and
-P3.2 are complete. Human judge calibration is pending. P3.3 is next.
+Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, P2.3, P3.1,
+P3.2, and P3.3 engineering checks are complete. Human judge calibration is
+pending. P4.1 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -409,7 +410,10 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 - Memory hybrid, temporal, fusion, prefix, reranker, and long-journal ablations
   exist in `test/eval/reports/`.
 - No LLM-as-judge calibration against human review.
-- No retrieval observability or production quality dashboard.
+- No hosted retrieval/production dashboard yet; Grafana/Prometheus artifacts
+  and metrics endpoints are ready for staging deployment.
+- Hosted staging dashboard, external legal/privacy/security review, and a
+  CGO-enabled race-detector run remain external gates.
 
 ## 9. Evidence and Verification
 
@@ -454,10 +458,16 @@ Repository evidence:
 - `internal/modules/journal/retrieval_cache.go`
 - `internal/platform/observability/*`
 - `internal/platform/httpx/metrics.go`
+- `compose.staging.yml`
+- `cmd/healthcheck/main.go`
+- `scripts/deployment-readiness.ps1`
+- `scripts/security-scan.ps1`
 - `ops/grafana/sela-observability.json`
 - `ops/prometheus/alerts.yml`
 - `docs/backend/25-memory-query-fusion.md`
 - `docs/backend/26-observability-and-slo.md`
+- `docs/backend/27-reliability-and-cost.md`
+- `docs/backend/28-deployment-readiness.md`
 
 Verification performed during the assessment and follow-up phases:
 

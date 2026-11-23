@@ -69,6 +69,7 @@ build:
 	$(GO) build -trimpath -o bin/sela-worker ./cmd/worker
 	$(GO) build -trimpath -o bin/sela-scheduler ./cmd/scheduler
 	$(GO) build -trimpath -o bin/sela-ops ./cmd/ops
+	$(GO) build -trimpath -o bin/sela-healthcheck ./cmd/healthcheck
 
 run:
 	$(GO) run ./cmd/api

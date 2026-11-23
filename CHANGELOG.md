@@ -383,6 +383,34 @@ parse error (Q079); the main run has none.
 - `go test ./...`
 - `go test -count=1 -tags=integration ./test/integration`
 
+## Unreleased — RAG P3.3 deployment readiness — 2026-11-23
+
+### Added
+
+- `compose.staging.yml` now has a one-shot migration service with
+  completion-gated API/worker/scheduler startup.
+- `cmd/healthcheck` and the distroless image healthcheck binary.
+- API container healthcheck, bounded logs, and `no-new-privileges`.
+- `scripts/deployment-readiness.ps1` and `scripts/security-scan.ps1`.
+- Expand-and-contract migration procedure, backup/restore drill, rollback
+  drill, secrets/network review, and incident ownership.
+- `docs/backend/28-deployment-readiness.md`.
+
+### Verified
+
+- Docker image builds successfully with all six binaries.
+- Compose config validates.
+- Backup/restore drill: schema `23`, 25 public tables, 0.07 MB dump.
+- Migration down/up: `23 → 22 → 23`, `dirty=false`.
+- `govulncheck`: 0 reachable vulnerabilities.
+- Tracked secret scan: only local/test placeholders.
+
+### Remaining external gates
+
+- Hosted staging dashboard deployment.
+- Legal/privacy/security review.
+- CGO-enabled race-detector run on CI.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

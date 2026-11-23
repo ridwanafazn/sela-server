@@ -11,7 +11,8 @@ and `docs/backend/20-phase-4b.md`.
 
 A non-GCP local staging path is documented in
 `docs/backend/15-staging-without-gcp.md` while the GCP billing blocker is
-resolved.
+resolved. `compose.staging.yml` now runs a one-shot `migrate` service before the
+API, worker, and scheduler, and exposes an API container healthcheck.
 
 Decisions:
 

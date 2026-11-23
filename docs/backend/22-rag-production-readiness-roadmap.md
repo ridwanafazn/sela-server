@@ -2,7 +2,8 @@
 
 Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
-P3.1 and P3.2 complete. Human judge calibration remains pending. P3.3 is next.
+P3.1, P3.2, and P3.3 engineering checks complete. Human judge calibration remains
+pending. P4.1 is next, with hosted staging/external review gates still open.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -991,33 +992,62 @@ Decision document: `docs/backend/27-reliability-and-cost.md`.
 
 ### P3.3 - Deployment and Operational Readiness
 
+Status: Engineering checks complete (2026-11-23). Hosted staging dashboard
+deployment and external legal/security review remain environment gates.
+
 **Objective:** Make the service deployable, recoverable, and supportable.
 
-**Deliverables:**
+**Implemented:**
 
-- Staging and production parity.
-- Expand-and-contract migration procedure.
-- Backup and restore drill.
-- Rollback procedure.
-- Secrets and network review.
-- Dependency and security scanning.
-- Incident runbook and on-call ownership.
-- Final architecture and operations documentation.
+- [x] Same distroless image for API, worker, scheduler, migration, ops, and
+  healthcheck.
+- [x] `compose.staging.yml` migrate service with completion-gated app startup.
+- [x] API container healthcheck.
+- [x] Expand-and-contract migration procedure.
+- [x] Backup/restore drill with a disposable PostgreSQL 17 + pgvector restore
+  target.
+- [x] Migration down/up rollback drill.
+- [x] Secrets/network review and tracked secret-pattern scan.
+- [x] `govulncheck` reachable-vulnerability scan.
+- [x] Incident ownership, severity, and first-response runbook.
+- [x] Deployment readiness and security scan scripts.
+
+**Drill results:**
+
+| Check | Result |
+|---|---|
+| Docker image build | Success |
+| Compose config | Valid |
+| Restore dump | 0.07 MB |
+| Restored schema | `23` |
+| Restored public tables | `25` |
+| Migration down/up | `23 → 22 → 23`, `dirty=false` |
+| govulncheck | 0 reachable vulnerabilities |
+| Tracked secrets | Only local/test placeholders |
 
 **Definition of Done:**
 
-- Backup restore succeeds in a clean environment.
-- Rollback is exercised.
-- The production readiness checklist is signed off.
-- No legal, privacy, or security blockers remain for the beta scope.
+- [x] Backup restore succeeds in a clean restore container.
+- [x] Rollback mechanics exercised.
+- [x] Production readiness checklist documented; hosted dashboard and external
+  review remain unchecked.
+- [ ] Hosted staging dashboard deployed.
+- [ ] Legal/privacy/security review signed off.
+- [ ] Race detector run on a CGO-enabled CI runner.
+
+Decision document: `docs/backend/28-deployment-readiness.md`.
 
 **Key files:**
 
-- `docs/backend/13-staging-runbook.md`
-- `docs/backend/15-staging-without-gcp.md`
-- `docs/backend/16-beta-hardening.md`
 - `compose.staging.yml`
 - `Dockerfile`
+- `cmd/healthcheck/main.go`
+- `scripts/deployment-readiness.ps1`
+- `scripts/security-scan.ps1`
+- `scripts/backup-verify.ps1`
+- `docs/backend/13-staging-runbook.md`
+- `docs/backend/15-staging-without-gcp.md`
+- `docs/backend/28-deployment-readiness.md`
 
 **Depends on:** P3.2.
 
@@ -1174,8 +1204,8 @@ Parallelization notes:
 - [x] Load test passes locally at 20 QPS.
 - [x] Circuit breaker and retry budget exist.
 - [x] Cost per operation is measured.
-- [ ] Backup and restore pass.
-- [ ] Rollback is exercised.
+- [x] Backup and restore pass in a clean restore target.
+- [x] Rollback mechanics exercised.
 - [x] Incident runbook exists.
 
 ### Gate 4 - Research and differentiation
@@ -1215,22 +1245,21 @@ availability, provider access, and privacy/security review.
 
 These are planning estimates, not commitments.
 
-## 14. Next Task: P3.3
+## 14. Next Task: P4.1
 
-P0, P1, P2.1, P2.2, P2.3, P3.1, and P3.2 are complete at the engineering level.
-Human judge calibration remains an external gate. P3.3 (deployment and
-operational readiness) is the next implementation task. Its first pull request
-SHOULD contain:
+P0, P1, P2.1, P2.2, P2.3, P3.1, P3.2, and P3.3 engineering checks are complete.
+Human judge calibration remains an external gate. The hosted staging dashboard,
+external legal/privacy/security review, and CGO-enabled race run remain
+environment gates. P4.1 (citations, feedback, and conversation memory) is the
+next product-depth task. Its first pull request SHOULD contain:
 
-- [ ] Staging and production parity.
-- [ ] Expand-and-contract migration procedure.
-- [ ] Backup and restore drill in a clean environment.
-- [ ] Rollback procedure exercised.
-- [ ] Secrets and network review.
-- [ ] Dependency and security scanning.
-- [ ] Incident runbook and on-call ownership.
-- [ ] Final architecture and operations documentation.
-- [ ] Hosted staging dashboard deployment.
+- [ ] Companion response sources: journal ID, date, title, snippet.
+- [ ] Helpful / not-helpful and source-correct feedback.
+- [ ] Feedback storage without prompt/journal content in logs.
+- [ ] Retrieval evaluation use of feedback.
+- [ ] Rolling conversation summary.
+- [ ] Message embeddings for long conversations.
+- [ ] Citation-coverage measurement.
 
 No prompt or retrieval quality change should be evaluated as an improvement
 without the P1 baselines.
@@ -1250,3 +1279,4 @@ without the P1 baselines.
 | 2026-11-23 | P2.3 memory hybrid, temporal filters, query understanding, fusion/prefix/reranker ablations, and long-journal evaluation completed; P3.1 next. |
 | 2026-11-23 | P3.1 metrics, trace correlation, SLOs, dashboard, alerts, tests, and runbooks completed; P3.2 next. |
 | 2026-11-23 | P3.2 circuit breaker, retry budget, worker concurrency, retrieval cache, load test, and cost alert completed; P3.3 next. |
+| 2026-11-23 | P3.3 parity compose, migration gate, healthcheck, backup/restore and rollback drills, security scans, and incident ownership completed; P4.1 next. |

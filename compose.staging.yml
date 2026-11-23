@@ -1,44 +1,60 @@
 name: sela-staging-local
 
+x-sela-app: &sela-app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: sela-server:staging-local
+  env_file:
+    - .env.staging.local
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
 services:
+  migrate:
+    <<: *sela-app
+    restart: "no"
+    entrypoint: ["/usr/local/bin/sela-migrate"]
+    command: ["up"]
+
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: sela-server:staging-local
-    env_file:
-      - .env.staging.local
+    <<: *sela-app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "18080:8080"
-    restart: unless-stopped
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     volumes:
       - ./var/mail:/var/mail
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/sela-healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   worker:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: sela-server:staging-local
-    env_file:
-      - .env.staging.local
+    <<: *sela-app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     entrypoint: ["/usr/local/bin/sela-worker"]
-    restart: unless-stopped
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    stop_grace_period: 30s
 
   scheduler:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: sela-server:staging-local
-    env_file:
-      - .env.staging.local
+    <<: *sela-app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     entrypoint: ["/usr/local/bin/sela-scheduler"]
-    restart: unless-stopped
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
 
   ollama:
     profiles: ["ollama"]

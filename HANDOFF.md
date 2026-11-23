@@ -1,14 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-11-23 (RAG P3.2 reliability, load, cost, and caching)
+Last updated: 2026-11-23 (RAG P3.3 deployment readiness)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: RAG P3.2 reliability, load, cost, and caching (see
-  `git log -1`).
-- Working tree: clean after the P3.2 commit.
+- Latest commit: RAG P3.3 deployment readiness (see `git log -1`).
+- Working tree: clean after the P3.3 commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -62,7 +61,13 @@ Last updated: 2026-11-23 (RAG P3.2 reliability, load, cost, and caching)
   Provider circuit breaker, shared retry budget, worker concurrency, optional
   privacy-safe retrieval cache, local 20 QPS load test, and cost alert. See
   `docs/backend/27-reliability-and-cost.md`.
-- Next backend implementation task: P3.3 deployment and operational readiness.
+- RAG P3.3 deployment and operational readiness: engineering checks complete
+  (2026-11-23). Parity compose with migration gate, API healthcheck,
+  backup/restore and migration rollback drills, security scans, and incident
+  ownership. Hosted dashboard and external review remain gates. See
+  `docs/backend/28-deployment-readiness.md`.
+- Next backend implementation task: P4.1 citations, feedback, and conversation
+  memory.
 
 ## Phase progression
 
@@ -84,6 +89,7 @@ Last updated: 2026-11-23 (RAG P3.2 reliability, load, cost, and caching)
 | RAG P2.3 - Memory and fusion | Complete | Memory embeddings, hybrid SQL ranking, temporal filters, query understanding, fusion/prefix/reranker ablations. |
 | RAG P3.1 - Observability and SLOs | Complete | Metrics, trace correlation, SLOs, dashboard/alerts, simulated failure tests, runbooks. |
 | RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
+| RAG P3.3 - Deployment readiness | Engineering complete | Parity compose, migration gate, healthcheck, backup/restore, rollback, scans, incident ownership; hosted dashboard external. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -543,12 +549,13 @@ Required local staging values:
 
 ## Next steps
 
-1. Begin P3.3 deployment and operational readiness from
+1. Begin P4.1 citations, feedback, and conversation memory from
    `docs/backend/22-rag-production-readiness-roadmap.md`, and complete human
-   calibration of the P1.3 15-case sample in parallel. Add a long-journal
-   generation dataset before claiming an answer-quality gain from P2.2/P2.3. No
-   prompt or retrieval optimization should be evaluated as an improvement
-   without the P1 baselines.
+   calibration of the P1.3 15-case sample in parallel. Deploy the hosted
+   staging dashboard and complete external legal/privacy/security review before
+   public beta. Add a long-journal generation dataset before claiming an
+   answer-quality gain from P2.2/P2.3. No prompt or retrieval optimization
+   should be evaluated as an improvement without the P1 baselines.
 2. Start local staging:
    `.\scripts\staging-local.ps1 up`
 3. Run the smoke test:
