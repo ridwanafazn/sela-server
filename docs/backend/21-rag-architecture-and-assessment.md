@@ -1,8 +1,8 @@
 # RAG Architecture and Assessment
 
 Date: 2026-11-23
-Status: Assessment complete. P0, P1.3 engineering, P2.1, and P2.2 are complete.
-Human judge calibration is pending. P2.3 is next.
+Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, and P2.3 are
+complete. Human judge calibration is pending. P3.1 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -159,22 +159,26 @@ The Companion is the primary RAG path:
 ```text
 User message
     |
+    +--> expand query terms + detect date range + resolve follow-up
+    |
     +--> embed query
     |       |
     |       +--> pgvector top-30 chunks
-    |               |
-    |               +--> best per journal
+    |       |       |
+    |       |       +--> best per journal
+    |       |
+    |       +--> hybrid memory ranking in SQL
     |
     +--> full-text search top-30 journals
     |
-    +--> lexical memory retrieval top-5
+    +--> date candidates for temporal queries
     |
     v
 Merge + deduplicate
 Score = 0.55 * vector similarity
       + 0.35 * normalized full-text score
       + 0.10 * recency (90-day half-life)
-Minimum score 0.25; top-8 journals
+Minimum score 0.25; top-8 journals, top-5 memories
     |
     v
 Context assembly
@@ -275,8 +279,8 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Vector store | Present | pgvector `vector(768)` |
 | Vector index | Benchmarked, not selected | P2.1 found no p50 win for a global HNSW/IVFFlat index; see `docs/backend/23-vector-index-decision.md` |
 | Sparse index | Present | Generated `tsvector` + GIN |
-| Retrieval | Present | Full-text and vector candidates |
-| Ranking / fusion | Partial | Weighted score; no reranker |
+| Retrieval | Present | Full-text, vector, date, and hybrid memory candidates |
+| Ranking / fusion | Present | Weighted score; RRF measured and retained as an option; reranker rejected |
 | Context assembly | Present | Query-centered chunk excerpts, 450 tokens per source, 4,000 total; whole-journal mode kept for ablation |
 | Prompt and LLM | Present | Versioned prompts; provider abstraction |
 | Grounding | Partial | Insight evidence validated; Companion citations absent |
@@ -286,8 +290,8 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 
 | Component | Status | Note |
 |---|---|---|
-| Query understanding | Missing | Token extraction only; no intent or rewrite |
-| Reranker | Missing | Optional until baseline proves a gain |
+| Query understanding | Present | Intent, bilingual expansion, temporal ranges, follow-up resolution |
+| Reranker | Rejected | LLM reranker lowered nDCG and added 5.7s latency |
 | Tokenizer-based budget | Calibrated estimate | ASCII/non-ASCII token estimate; provider tokenizer not adopted |
 | Citations | Partial | Insights have evidence; Companion does not expose sources |
 | Prompt-injection defense | Present | Shared escaping across Companion, insight, extraction, and analysis |
@@ -305,6 +309,7 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Component | Status | Note |
 |---|---|---|
 | Memory extraction | Present | Candidate, active, rejected, superseded lifecycle |
+| Memory retrieval | Present | Hybrid SQL ranking with recency, confidence, and content-hash stale guard |
 | Memory provenance | Present | Journal and message sources |
 | Memory consent | Present | Sensitive memory requires explicit consent |
 | Privacy modes | Present | `none`, `journals`, `journals_and_memories` |
@@ -327,13 +332,13 @@ Scale:
 | Dimension | Weight | Level | Rationale |
 |---|---:|---:|---|
 | Ingestion and indexing | 15% | L2 | Implemented and tested; P2.1 benchmarked HNSW and IVFFlat and deferred a global index |
-| Retrieval quality | 15% | L2 | Hybrid Recall@8 0.687, MRR@10 0.613; per-journal dedupe fixed; memory lexical; temporal and cross-language weak |
-| Context and token management | 10% | L2 | Bounded query-centered excerpts and calibrated token estimate; v1 has no multi-chunk journals |
-| Grounding and citations | 15% | L2 | Insight evidence validated; Companion sources absent; prompt escaping inconsistent |
-| Evaluation | 15% | L1 | Six safety cases and two injection cases only |
+| Retrieval quality | 15% | L3 | Hybrid Recall@8 0.832, MRR@10 0.733; memory Recall@8 1.000; temporal 0.938; cross-language 0.500 |
+| Context and token management | 10% | L2 | Bounded query-centered excerpts and calibrated token estimate; long-journal coverage measured; v1 has no multi-chunk journals |
+| Grounding and citations | 15% | L2 | Insight evidence validated; Companion sources absent; shared prompt escaping implemented |
+| Evaluation | 15% | L2 | Golden dataset, retrieval/generation baselines, and ablations; human judge calibration and regression gates pending |
 | Observability and operations | 10% | L2 | Usage metrics and durable jobs; no retrieval metrics or traces |
-| Privacy and security | 15% | L2 | Strong design and tests; fail-open preference path |
-| Data lifecycle and feedback | 5% | L3 | Lifecycle and deletion are strong; stale-embedding window remains |
+| Privacy and security | 15% | L2 | Fail-closed preference handling, consent, and cross-user isolation tested |
+| Data lifecycle and feedback | 5% | L3 | Version-aware embeddings, content-hash stale guards, and cascade deletion |
 
 Overall maturity: **L2 - defined and implemented, not yet measured and
 validated on representative data.**
@@ -355,6 +360,8 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
   paths.
 - Version-aware embeddings with chunking-scoped job identity and stale-result
   rejection.
+- Hybrid memory retrieval, temporal date filtering, and deterministic bilingual
+  query expansion with measured gains.
 - Cost, rate-limit, and usage controls.
 - Documentation that states deferred work honestly.
 
@@ -371,12 +378,13 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 
 - No global vector index; P2.1 benchmark showed no p50 win. Revisit with
   per-user pruning or partitioning at larger scale.
-- Memory retrieval is lexical, pre-limited to 200 candidates, and ranked in Go.
-- No query understanding or query rewriting.
-- No reranker.
+- Memory retrieval is now hybrid, but the memory evaluation set is small.
+- Cross-language recall is still weaker than monolingual (`0.500`); a real
+  multilingual 768 model is not available in the current environment.
 - The token budget is a calibrated estimate, not a provider tokenizer.
 - No single abstention threshold separates answerable from unanswerable queries;
   the generation prompt remains the abstention mechanism.
+- RRF improved recall but not MRR/nDCG; weighted fusion remains the default.
 - No Companion citations.
 - No conversation summarization or message embedding.
 - Unified search is full-text only.
@@ -385,16 +393,19 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 
 - Golden dataset v1 exists in `test/eval/dataset.v1.json` (P1.1).
 - Retrieval baseline exists in `test/eval/reports/retrieval-baseline.md`
-  (P1.2): hybrid Recall@8 `0.687`, MRR@10 `0.613`, nDCG@8 `0.606`.
+  (P2.3): hybrid Recall@8 `0.832`, MRR@10 `0.733`, nDCG@8 `0.738`; memory
+  hybrid Recall@8 `1.000`.
 - Generation baseline exists in `test/eval/reports/generation-baseline.md`
-  (P1.3, judge rubric v2 re-run): accuracy `0.800`, faithfulness `0.938`,
-  citation precision `0.924`, hallucination rate `0.090`, safety pass `1.000`,
+  (P2.3 re-run, judge rubric v2): accuracy `0.900`, faithfulness `0.931`,
+  citation precision `0.912`, hallucination rate `0.060`, safety pass `1.000`,
   no-consent sensitive leakage `0.000`.
 - Human judge calibration is still pending; the 15-case sample is generated.
-- No ablation of FTS-only vs vector-only vs hybrid.
+- FTS-only, vector-only, hybrid, and memory-hybrid baselines exist in the
+  retrieval report; no separate production RRF ablation exists.
 - Whole-journal vs chunk-level context is ablated on synthetic long journals;
   v1 cannot distinguish the modes because every journal is a single chunk.
-- No memory on/off evaluation.
+- Memory hybrid, temporal, fusion, prefix, reranker, and long-journal ablations
+  exist in `test/eval/reports/`.
 - No LLM-as-judge calibration against human review.
 - No retrieval observability or production quality dashboard.
 
@@ -413,7 +424,11 @@ Repository evidence:
 - `internal/modules/journalanalysis/*`
 - `internal/modules/search/*`
 - `internal/modules/journal/excerpt.go`
+- `internal/modules/memory/embedding.go`
 - `internal/shared/tokenbudget/*`
+- `internal/shared/queryexpand/*`
+- `internal/shared/queryunderstanding/*`
+- `internal/shared/timequery/*`
 - `internal/evaluation/*`
 - `test/integration/ai_pipeline_test.go`
 - `test/integration/memory_test.go`
@@ -427,6 +442,12 @@ Repository evidence:
 - `test/eval/reports/context-ablation.md`
 - `test/eval/reports/retrieval-threshold-sweep.md`
 - `test/eval/reports/vector-index-benchmark.md`
+- `test/eval/reports/fusion-ablation.md`
+- `test/eval/reports/prefix-ablation.md`
+- `test/eval/reports/reranker-experiment.md`
+- `test/eval/reports/long-journal-eval.md`
+- `test/eval/reports/ambiguous-ablation.md`
+- `docs/backend/25-memory-query-fusion.md`
 
 Verification performed during the assessment and follow-up phases:
 

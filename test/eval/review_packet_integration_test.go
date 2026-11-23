@@ -53,7 +53,8 @@ func TestGenerationReviewPacket(t *testing.T) {
 		chunkingVersion,
 		log,
 	)
-	memoryService := memory.NewService(memory.NewRepository(db.Gorm), log)
+	memoryService := memory.NewService(memory.NewRepository(db.Gorm), log).
+		WithEmbeddings(embeddingProvider, activeModel, 768)
 	if _, err := memoryService.SetConsent(ctx, seeded.userID, true); err != nil {
 		t.Fatalf("grant consent: %v", err)
 	}
@@ -132,7 +133,8 @@ func TestGenerationReviewPacket(t *testing.T) {
 	}
 
 	packetPath := filepath.Join("reports", "generation-review-evidence.md")
-	if err := os.WriteFile(packetPath, []byte(packet.String()), 0o644); err != nil {
+	packetBody := strings.TrimRight(packet.String(), "\n") + "\n"
+	if err := os.WriteFile(packetPath, []byte(packetBody), 0o644); err != nil {
 		t.Fatalf("write evidence packet: %v", err)
 	}
 	t.Logf("blind csv: %s", blindPath)

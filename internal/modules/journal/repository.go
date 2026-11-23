@@ -337,19 +337,37 @@ func (r *Repository) ReplaceEmbeddings(
 
 // TextCandidates returns full-text search candidates for retrieval.
 func (r *Repository) TextCandidates(ctx context.Context, userID, query string, limit int) ([]Candidate, error) {
-	var candidates []Candidate
-	err := r.db.WithContext(ctx).Raw(
-		`SELECT j.id AS journal_id, j.title, j.content, j.entry_date,
+	return r.TextCandidatesBetween(ctx, userID, query, nil, nil, limit)
+}
+
+// TextCandidatesBetween returns full-text search candidates within an optional
+// half-open entry-date range.
+func (r *Repository) TextCandidatesBetween(
+	ctx context.Context,
+	userID, query string,
+	from, to *time.Time,
+	limit int,
+) ([]Candidate, error) {
+	statement := `SELECT j.id AS journal_id, j.title, j.content, j.entry_date,
 		        -1 AS chunk_index, 0 AS start_offset, 0 AS end_offset,
 		        ts_rank_cd(j.search_vector, websearch_to_tsquery('simple', ?)) AS score
 		 FROM journals j
 		 WHERE j.user_id = ? AND j.status = 'active' AND j.deleted_at IS NULL
-		   AND j.search_vector @@ websearch_to_tsquery('simple', ?)
-		 ORDER BY score DESC
-		 LIMIT ?`,
-		query, userID, query, limit,
-	).Scan(&candidates).Error
-	if err != nil {
+		   AND j.search_vector @@ websearch_to_tsquery('simple', ?)`
+	args := []any{query, userID, query}
+	if from != nil {
+		statement += ` AND j.entry_date >= ?`
+		args = append(args, *from)
+	}
+	if to != nil {
+		statement += ` AND j.entry_date < ?`
+		args = append(args, *to)
+	}
+	statement += ` ORDER BY score DESC LIMIT ?`
+	args = append(args, limit)
+
+	var candidates []Candidate
+	if err := r.db.WithContext(ctx).Raw(statement, args...).Scan(&candidates).Error; err != nil {
 		return nil, fmt.Errorf("text candidates: %w", err)
 	}
 	return candidates, nil
@@ -359,9 +377,18 @@ func (r *Repository) TextCandidates(ctx context.Context, userID, query string, l
 // model, keeping the best-scoring chunk per journal before applying the limit.
 // Embeddings must match the current journal version and chunking version.
 func (r *Repository) VectorCandidates(ctx context.Context, userID, vector, model, chunkingVersion string, limit int) ([]Candidate, error) {
-	var candidates []Candidate
-	err := r.db.WithContext(ctx).Raw(
-		`WITH q AS (SELECT ?::vector AS v),
+	return r.VectorCandidatesBetween(ctx, userID, vector, model, chunkingVersion, nil, nil, limit)
+}
+
+// VectorCandidatesBetween returns semantic candidates within an optional
+// half-open entry-date range.
+func (r *Repository) VectorCandidatesBetween(
+	ctx context.Context,
+	userID, vector, model, chunkingVersion string,
+	from, to *time.Time,
+	limit int,
+) ([]Candidate, error) {
+	statement := `WITH q AS (SELECT ?::vector AS v),
 		 ranked AS (
 		   SELECT j.id AS journal_id, j.title, j.content, j.entry_date,
 		          je.chunk_index, je.start_offset, je.end_offset,
@@ -377,18 +404,48 @@ func (r *Repository) VectorCandidates(ctx context.Context, userID, vector, model
 		     AND je.embedding_model = ?
 		     AND je.journal_version = j.version
 		     AND je.chunking_version = ?
-		     AND j.status = 'active' AND j.deleted_at IS NULL
-		 )
+		     AND j.status = 'active' AND j.deleted_at IS NULL`
+	args := []any{vector, userID, userID, model, chunkingVersion}
+	if from != nil {
+		statement += ` AND j.entry_date >= ?`
+		args = append(args, *from)
+	}
+	if to != nil {
+		statement += ` AND j.entry_date < ?`
+		args = append(args, *to)
+	}
+	statement += ` )
 		 SELECT journal_id, title, content, entry_date,
 		        chunk_index, start_offset, end_offset, score
 		 FROM ranked
 		 WHERE rn = 1
 		 ORDER BY score DESC, journal_id
-		 LIMIT ?`,
-		vector, userID, userID, model, chunkingVersion, limit,
-	).Scan(&candidates).Error
-	if err != nil {
+		 LIMIT ?`
+	args = append(args, limit)
+
+	var candidates []Candidate
+	if err := r.db.WithContext(ctx).Raw(statement, args...).Scan(&candidates).Error; err != nil {
 		return nil, fmt.Errorf("vector candidates: %w", err)
+	}
+	return candidates, nil
+}
+
+// DateCandidates returns active journals inside a half-open date range. It is
+// used for temporal queries, where the entry date is the primary signal.
+func (r *Repository) DateCandidates(ctx context.Context, userID string, from, to time.Time, limit int) ([]Candidate, error) {
+	var candidates []Candidate
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT j.id AS journal_id, j.title, j.content, j.entry_date,
+		        -1 AS chunk_index, 0 AS start_offset, 0 AS end_offset,
+		        1.0 AS score
+		 FROM journals j
+		 WHERE j.user_id = ? AND j.status = 'active' AND j.deleted_at IS NULL
+		   AND j.entry_date >= ? AND j.entry_date < ?
+		 ORDER BY j.entry_date DESC, j.id
+		 LIMIT ?`,
+		userID, from, to, limit,
+	).Scan(&candidates).Error; err != nil {
+		return nil, fmt.Errorf("date candidates: %w", err)
 	}
 	return candidates, nil
 }

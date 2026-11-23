@@ -18,6 +18,7 @@ const (
 // Job types.
 const (
 	TypeJournalEmbedding        = "journal.embedding"
+	TypeMemoryEmbedding         = "memory.embedding"
 	TypeJournalMemoryExtraction = "journal.memory_extraction"
 	TypeMessageMemoryExtraction = "message.memory_extraction"
 	TypeInsightGenerate         = "insight.generate"

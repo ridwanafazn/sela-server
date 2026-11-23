@@ -168,7 +168,9 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		log,
 	)
 	memoryRepo := memory.NewRepository(db.Gorm)
-	memoryService := memory.NewService(memoryRepo, log)
+	memoryService := memory.NewService(memoryRepo, log).
+		WithQueue(queue).
+		WithEmbeddings(embeddings, cfg.AI.EmbeddingModelName(), cfg.AI.EmbeddingDimension)
 	memoryHandler := memory.NewHandler(memoryService)
 
 	insightRepo := insight.NewRepository(db.Gorm)

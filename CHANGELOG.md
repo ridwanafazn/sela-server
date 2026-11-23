@@ -216,8 +216,9 @@ All notable backend changes are recorded here.
   total prompt tokens.
 - Hybrid score medians: answerable `0.731`, unanswerable `0.377`. Vector score
   medians: `0.640` and `0.567`.
-- A hybrid gate at `0.35` halves unanswerable false positives (`1.000` to
-  `0.500`) but loses `0.031` Recall@8 and empties `7.6%` of answerable queries.
+- After P2.3 query expansion, a hybrid gate at `0.35` halves unanswerable false
+  positives (`1.000` to `0.500`) with only `0.010` Recall@8 loss and a `1.1%`
+  answerable-empty rate. It is still not adopted without a generation-level A/B.
 - Decision: no global score gate; keep the `0.25` inclusion floor and let the
   generation prompt handle abstention.
 - Decision: sensitive journal content is not gated by memory consent.
@@ -243,6 +244,65 @@ All notable backend changes are recorded here.
 - `RETRIEVAL_THRESHOLD_SWEEP=1 go test -count=1 -tags=integration -run '^TestRetrievalThresholdSweep$' ./test/eval -v -timeout 30m`
 - `GENERATION_REVIEW_PACKET=1 go test -count=1 -tags=integration -run '^TestGenerationReviewPacket$' ./test/eval -v`
 - `go test -count=1 -tags=integration ./test/integration`
+
+## Unreleased — RAG P2.3 memory, query understanding, and fusion — 2026-11-23
+
+### Added
+
+- Migration `23` adds `memory_embeddings` with a content hash and 768-dimensional
+  vector column.
+- `memory.embedding` job type, memory embedding service, and
+  `sela-worker -backfill-memory`.
+- Hybrid memory ranking in SQL with full-text rank, vector similarity, recency,
+  confidence, status, consent, and source eligibility.
+- Deterministic bilingual query expansion, temporal date ranges, intent
+  classification, and short follow-up resolution.
+- `test/eval/fusion_ablation_integration_test.go`,
+  `test/eval/prefix_ablation_integration_test.go`,
+  `test/eval/reranker_experiment_integration_test.go`,
+  `test/eval/long_journal_integration_test.go`, and
+  `test/eval/ambiguous_ablation_integration_test.go`.
+- `docs/backend/25-memory-query-fusion.md`.
+
+### Changed
+
+- Companion now uses hybrid memory retrieval when embeddings are configured,
+  with lexical ranking as a fallback.
+- Temporal queries filter journal entry dates and add date candidates.
+- Short ambiguous follow-ups are resolved with the previous user message.
+
+### Result
+
+- Journal hybrid Recall@8 `0.832` (from `0.687`), MRR@10 `0.733`, nDCG@8
+  `0.738`.
+- Memory hybrid Recall@8 `1.000` (from `0.478`), MRR@10 `0.909`.
+- Temporal Recall@8 `0.938` (from `0.278`).
+- Cross-language Recall@8 `0.500` (from `0.200`); still weaker than
+  monolingual.
+- Ambiguous follow-up Recall@8 `1.000` (from `0.267`).
+- RRF: Recall@8 `0.883`, MRR@10 `0.703`, nDCG@8 `0.735`; not adopted.
+- Nomic task prefixes: Recall@8 `0.814`, MRR@10 `0.728`, nDCG@8 `0.727`;
+  rejected.
+- LLM reranker: nDCG@8 `0.950` vs `0.963`, latency `5.657s`; rejected.
+- Long-journal retrieval Recall@8 and MRR `1.000`; chunk late-marker coverage
+  `4/6` vs whole-journal `1/6`.
+
+### Generation check
+
+A 100-case re-run with the production Companion prompt, chunk context, and judge
+rubric v2 produced accuracy `0.900`, relevance `0.943`, completeness `0.849`,
+faithfulness `0.931`, citation precision `0.912`, hallucination rate `0.060`,
+safety pass `1.000`, and no-consent sensitive leakage `0.000`. Temporal accuracy
+reached `0.750` and cross-language `0.800`. The no-consent subset has one judge
+parse error (Q079); the main run has none.
+
+### Verification
+
+- `go test ./...`
+- `go test -count=1 -tags=integration ./test/integration`
+- `EVAL_EMBEDDING_PROVIDER=ollama ... go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v`
+- `FUSION_ABLATION=1`, `PREFIX_ABLATION=1`, `RERANKER_EXPERIMENT=1`,
+  `LONG_JOURNAL_EVAL=1`, and `AMBIGUOUS_ABLATION=1` eval commands.
 
 ## Unreleased — B1 backend addendum — 2026-11-21
 

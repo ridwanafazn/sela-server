@@ -48,6 +48,18 @@ func (q *Queue) EnqueueJournalEmbeddingForModel(ctx context.Context, tx *gorm.DB
 	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, chunkingVersion, TypeJournalEmbedding, strings.Join(parts, ":"), runAt)
 }
 
+// EnqueueMemoryEmbedding adds an idempotent memory embedding job inside a
+// transaction. A content update reuses the same key; the worker reads the
+// current memory content.
+func (q *Queue) EnqueueMemoryEmbedding(ctx context.Context, tx *gorm.DB, userID, memoryID, contentHash, model string, runAt time.Time) error {
+	return q.enqueueJob(
+		ctx, tx, userID, TypeMemoryEmbedding,
+		map[string]string{"memory_id": memoryID},
+		[]string{TypeMemoryEmbedding, memoryID, contentHash, model},
+		runAt,
+	)
+}
+
 // EnqueueJournalMemoryExtraction adds an idempotent memory extraction job
 // inside a transaction.
 func (q *Queue) EnqueueJournalMemoryExtraction(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error {
@@ -114,6 +126,9 @@ func (q *Queue) enqueueJob(
 	encodedPayload, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("encode job payload: %w", err)
+	}
+	if tx == nil {
+		tx = q.db.WithContext(ctx)
 	}
 
 	id, err := ids.New()

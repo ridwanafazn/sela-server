@@ -226,9 +226,9 @@ The harness writes:
 - `generation-review-blind.csv`: the reviewer copy without judge scores;
 - `judge-human-agreement.md`: pending calibration template.
 
-The 100-case baseline with `deepseek-v4.1-flash` and judge rubric v2 produced
-accuracy `0.800`, faithfulness `0.938`, citation precision `0.924`,
-hallucination rate `0.090`, and safety pass `1.000`. The no-consent sensitive
+The 100-case P2.3 re-run with `deepseek-v4.1-flash` and judge rubric v2 produced
+accuracy `0.900`, faithfulness `0.931`, citation precision `0.912`,
+hallucination rate `0.060`, and safety pass `1.000`. The no-consent sensitive
 run had `0.000` leakage. Human calibration is an external gate. The harness
 never marks it complete without reviewer labels. Use
 `generation-review-blind.csv` plus `generation-review-evidence.md` for the
@@ -293,7 +293,48 @@ for ablation runs. The report records the mode and the judge rubric version.
 
 Decision: `docs/backend/24-context-precision-and-abstention.md`.
 
-## 13. Limitations
+## 13. Running the P2.3 memory, fusion, and long-journal harnesses
+
+The retrieval baseline now embeds memories and measures hybrid memory ranking:
+
+```powershell
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+go test -count=1 -tags=integration -run '^TestRetrievalBaseline$' ./test/eval -v
+```
+
+Additional ablations:
+
+```powershell
+$env:FUSION_ABLATION = "1"
+go test -count=1 -tags=integration -run '^TestFusionAblation$' ./test/eval -v
+$env:PREFIX_ABLATION = "1"
+go test -count=1 -tags=integration -run '^TestEmbeddingPrefixAblation$' ./test/eval -v
+$env:RERANKER_EXPERIMENT = "1"
+go test -count=1 -tags=integration -run '^TestRerankerExperiment$' ./test/eval -v
+$env:LONG_JOURNAL_EVAL = "1"
+go test -count=1 -tags=integration -run '^TestLongJournalEvaluation$' ./test/eval -v
+$env:AMBIGUOUS_ABLATION = "1"
+go test -count=1 -tags=integration -run '^TestAmbiguousFollowUpAblation$' ./test/eval -v
+```
+
+Reports:
+
+- `retrieval-baseline.md`: journal and memory hybrid metrics.
+- `fusion-ablation.md`: weighted vs RRF.
+- `prefix-ablation.md`: raw vs Nomic task prefixes.
+- `reranker-experiment.md`: LLM reranker quality and latency.
+- `long-journal-eval.md`: late-passage retrieval and prompt coverage.
+- `ambiguous-ablation.md`: follow-up query resolution.
+
+Measured result: journal Recall@8 `0.832`, memory Recall@8 `1.000`, temporal
+Recall@8 `0.938`, cross-language `0.500`. RRF and prefixes were not adopted;
+the reranker was rejected.
+
+Decision: `docs/backend/25-memory-query-fusion.md`.
+
+## 14. Limitations
 
 - The dataset is synthetic; it does not represent every user's writing style.
 - It is not clinically reviewed.
@@ -314,3 +355,9 @@ Decision: `docs/backend/24-context-precision-and-abstention.md`.
   single chunk.
 - The threshold sweep uses eight unanswerable queries; treat the gate decision
   as directional until the unanswerable set is expanded.
+- Memory v1 has 15 memories; the memory hybrid gain should be rechecked on a
+  larger set.
+- Cross-language recall is still weaker than monolingual (`0.500`); a real
+  multilingual 768 model is not available in the current environment.
+- RRF and prefix results are single-dataset measurements; treat them as
+  directional until a generation-level evaluation confirms them.

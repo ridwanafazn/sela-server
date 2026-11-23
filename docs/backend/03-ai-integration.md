@@ -723,6 +723,32 @@ Rules:
 - Never retrieve across users.
 - Never retrieve records the current operation is not authorized to use.
 
+### Memory retrieval and fusion
+
+Implemented in P2.3:
+
+- `memory_embeddings` stores one 768-dimensional vector per memory and model.
+  A content hash prevents stale vectors from being paired with newer memory
+  content. Run `sela-worker -backfill-memory` once after migration `23`.
+- The `memory.embedding` job runs on memory creation and content correction.
+  `sela-worker -backfill-memory` enqueues existing memories.
+- Memory ranking happens in SQL and combines full-text rank, vector similarity,
+  90-day recency, confidence, and active/candidate status. Lexical ranking is a
+  fallback only.
+- Common Indonesian and English journal themes are expanded with deterministic
+  bilingual synonyms for lexical retrieval. The original query is embedded to
+  preserve exact-match similarity. No LLM rewrite is used.
+- Temporal phrases are parsed into half-open date ranges. Journal retrieval
+  filters by `entry_date` and adds date candidates, so "October 2026" does not
+  depend on the word "October" appearing in content.
+- Intent classification adjusts retrieval limits for temporal, memory, and
+  emotional-support queries. Short pronoun-heavy follow-ups are resolved with
+  the previous user message.
+- Weighted fusion remains the production default. RRF improved Recall@8 but
+  lowered MRR, so it is evaluation-only. Nomic task prefixes did not improve
+  Recall@8 or nDCG and are rejected. The LLM reranker was rejected because it
+  did not improve quality and added about 5.7 seconds of latency.
+
 ### Context selection
 
 Implemented in P2.2:

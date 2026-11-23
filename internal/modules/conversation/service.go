@@ -22,6 +22,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/internal/shared/apierrors"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
+	"github.com/ridwanafazn/sela-server/internal/shared/queryunderstanding"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -453,9 +454,22 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		}
 	}
 
+	previous := previousUserMessage(recent, content)
+	retrievalQuery := queryunderstanding.Resolve(content, previous)
+	intent := queryunderstanding.Classify(content, time.Now().UTC())
+	journalLimit, memoryLimit := 8, 5
+	switch intent {
+	case queryunderstanding.IntentTemporal:
+		journalLimit, memoryLimit = 10, 3
+	case queryunderstanding.IntentMemory:
+		journalLimit, memoryLimit = 6, 8
+	case queryunderstanding.IntentEmotion:
+		journalLimit, memoryLimit = 8, 6
+	}
+
 	var retrieved []journal.RetrievedJournal
 	if allowJournals {
-		retrieved, err = s.retrieval.Retrieve(ctx, userID, content, 8)
+		retrieved, err = s.retrieval.Retrieve(ctx, userID, retrievalQuery, journalLimit)
 		if err != nil {
 			s.log.WarnContext(ctx, "companion context retrieval failed",
 				slog.String("conversation_id", conversationID),
@@ -467,7 +481,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 
 	var memoriesUsed []memory.RetrievedMemory
 	if allowMemories {
-		memoriesUsed, err = s.retrieveMemories(ctx, userID, content)
+		memoriesUsed, err = s.retrieveMemories(ctx, userID, retrievalQuery, memoryLimit)
 		if err != nil {
 			s.log.WarnContext(ctx, "companion memory retrieval failed",
 				slog.String("conversation_id", conversationID),
@@ -476,6 +490,11 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 			memoriesUsed = nil
 		}
 	}
+	s.log.DebugContext(ctx, "companion retrieval intent",
+		slog.String("conversation_id", conversationID),
+		slog.String("intent", string(intent)),
+		slog.Bool("resolved_query", retrievalQuery != content),
+	)
 
 	systemPrompt, err := BuildSystemPrompt(language, style, retrieved, memoriesUsed, safetyNote)
 	if err != nil {
@@ -686,11 +705,27 @@ func (s *Service) sendSafetyResponse(
 	return payload, nil
 }
 
-func (s *Service) retrieveMemories(ctx context.Context, userID, content string) ([]memory.RetrievedMemory, error) {
+func (s *Service) retrieveMemories(ctx context.Context, userID, content string, limit int) ([]memory.RetrievedMemory, error) {
 	if s.memories == nil {
 		return nil, nil
 	}
-	return s.memories.Retrieve(ctx, userID, content, 5)
+	return s.memories.Retrieve(ctx, userID, content, limit)
+}
+
+func previousUserMessage(recent []Message, current string) string {
+	current = strings.TrimSpace(current)
+	for index := len(recent) - 1; index >= 0; index-- {
+		message := recent[index]
+		if message.Role != RoleUser {
+			continue
+		}
+		content := strings.TrimSpace(message.Content)
+		if content == "" || content == current {
+			continue
+		}
+		return content
+	}
+	return ""
 }
 
 func (s *Service) enforceRateLimit(ctx context.Context, userID string) error {

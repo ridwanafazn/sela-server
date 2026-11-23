@@ -2,8 +2,9 @@
 
 Status: Neon staging is migrated to schema `21` and passed local API/worker
 smoke tests, including real-provider journal analysis, privacy enforcement, and
-unified search. Repository code now expects schema `22`; apply migration `22`
-with `sela-migrate up` against the direct Neon URL before the next staging run.
+unified search. Repository code now expects schema `23`; apply migrations `22`
+and `23` with `sela-migrate up` against the direct Neon URL before the next
+staging run.
 Google Cloud deployment has not been executed because billing is disabled. See
 `docs/backend/14-staging-validation.md`, `docs/backend/19-journal-analysis.md`,
 and `docs/backend/20-phase-4b.md`.

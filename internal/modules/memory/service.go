@@ -12,8 +12,12 @@ import (
 
 	"gorm.io/gorm"
 
+	"github.com/ridwanafazn/sela-server/internal/modules/ai"
+	"github.com/ridwanafazn/sela-server/internal/modules/job"
 	"github.com/ridwanafazn/sela-server/internal/shared/apierrors"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
+	"github.com/ridwanafazn/sela-server/internal/shared/pgvector"
+	"github.com/ridwanafazn/sela-server/internal/shared/queryexpand"
 	"github.com/ridwanafazn/sela-server/internal/shared/textquery"
 )
 
@@ -28,9 +32,13 @@ const (
 
 // Service implements memory review and Companion retrieval.
 type Service struct {
-	repo *Repository
-	log  *slog.Logger
-	now  func() time.Time
+	repo               *Repository
+	queue              *job.Queue
+	embeddings         ai.EmbeddingProvider
+	embeddingModel     string
+	embeddingDimension int
+	log                *slog.Logger
+	now                func() time.Time
 }
 
 // NewService creates the memory service.
@@ -39,6 +47,22 @@ func NewService(repo *Repository, log *slog.Logger) *Service {
 		log = slog.Default()
 	}
 	return &Service{repo: repo, log: log, now: time.Now}
+}
+
+// WithQueue enables memory embedding jobs after content changes.
+func (s *Service) WithQueue(queue *job.Queue) *Service {
+	s.queue = queue
+	return s
+}
+
+// WithEmbeddings enables hybrid memory retrieval and embedding-job enqueueing.
+func (s *Service) WithEmbeddings(provider ai.EmbeddingProvider, model string, dimension int) *Service {
+	s.embeddings = provider
+	s.embeddingModel = model
+	if dimension > 0 {
+		s.embeddingDimension = dimension
+	}
+	return s
 }
 
 // List returns a page of memories.
@@ -179,6 +203,9 @@ func (s *Service) Update(ctx context.Context, userID, memoryID string, input Upd
 	if err != nil {
 		return nil, err
 	}
+	if content != nil {
+		s.enqueueEmbedding(ctx, userID, memoryID, *content)
+	}
 
 	return s.Get(ctx, userID, memoryID)
 }
@@ -268,6 +295,9 @@ func (s *Service) Feedback(ctx context.Context, userID, memoryID string, input F
 	if err != nil {
 		return nil, err
 	}
+	if input.Action == "correct" && corrected != nil {
+		s.enqueueEmbedding(ctx, userID, resultID, *corrected)
+	}
 
 	return s.Get(ctx, userID, resultID)
 }
@@ -341,9 +371,41 @@ func (s *Service) Retrieve(ctx context.Context, userID, query string, limit int)
 		limit = maxMemoryLimit
 	}
 
-	terms := textquery.Terms(query, textquery.MaxTerms)
-	if len(terms) == 0 {
+	expandedQuery := queryexpand.Expand(query)
+	terms := textquery.Terms(expandedQuery, textquery.MaxTerms)
+	if len(terms) == 0 && s.embeddings == nil {
 		return nil, nil
+	}
+
+	if s.embeddings != nil && s.embeddingModel != "" {
+		response, err := s.embeddings.Embed(ctx, ai.EmbeddingRequest{
+			Model: s.embeddingModel,
+			Texts: []string{query},
+		})
+		if err == nil && len(response.Embeddings) == 1 &&
+			(s.embeddingDimension <= 0 || len(response.Embeddings[0]) == s.embeddingDimension) {
+			retrieved, hybridErr := s.repo.HybridRetrievalCandidates(
+				ctx,
+				userID,
+				textquery.Query(expandedQuery),
+				pgvector.Format(response.Embeddings[0]),
+				s.embeddingModel,
+				limit,
+			)
+			if hybridErr == nil {
+				s.log.DebugContext(ctx, "hybrid memory retrieval completed",
+					slog.Int("returned", len(retrieved)),
+				)
+				return retrieved, nil
+			}
+			s.log.WarnContext(ctx, "hybrid memory retrieval failed; using lexical fallback",
+				slog.String("error", hybridErr.Error()),
+			)
+		} else if err != nil {
+			s.log.WarnContext(ctx, "memory query embedding failed; using lexical fallback",
+				slog.String("error", err.Error()),
+			)
+		}
 	}
 
 	candidates, err := s.repo.RetrievalCandidates(ctx, userID, maxRetrievalScanned)
@@ -359,6 +421,18 @@ func (s *Service) Retrieve(ctx context.Context, userID, query string, limit int)
 	)
 
 	return retrieved, nil
+}
+
+func (s *Service) enqueueEmbedding(ctx context.Context, userID, memoryID, content string) {
+	if s.queue == nil || s.embeddingModel == "" {
+		return
+	}
+	if err := s.queue.EnqueueMemoryEmbedding(ctx, nil, userID, memoryID, ContentHash(content), s.embeddingModel, s.now().UTC()); err != nil {
+		s.log.WarnContext(ctx, "failed to enqueue memory embedding",
+			slog.String("memory_id", memoryID),
+			slog.String("error", err.Error()),
+		)
+	}
 }
 
 func rankMemories(candidates []RetrievedMemory, terms []string, limit int) []RetrievedMemory {

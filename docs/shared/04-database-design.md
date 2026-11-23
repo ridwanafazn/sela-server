@@ -330,6 +330,31 @@ Rules:
 - Sensitive memories are excluded from Companion and Insight retrieval unless
   active consent exists.
 
+### memory_embeddings
+
+Stores derived vectors for personal memories (migration `23`).
+
+Fields:
+
+- id.
+- user_id.
+- memory_id.
+- embedding_model.
+- content_hash: `md5(personal_memories.content)` at embedding time.
+- embedding: `vector(768)`.
+- created_at.
+
+Rules:
+
+- One vector per memory and embedding model.
+- A stale vector is never used: retrieval joins on
+  `content_hash = md5(personal_memories.content)`.
+- Vectors are rebuilt by the `memory.embedding` job when content changes or via
+  `sela-worker -backfill-memory`.
+- Memory ranking happens in SQL with full-text rank, vector similarity,
+  recency, confidence, and status.
+- Deleting a memory cascades its embeddings.
+
 ### memory_consents
 
 Stores explicit, revocable consent for scoped memory use.
@@ -687,6 +712,8 @@ Recommended indexes:
 - `messages(conversation_id, idempotency_key)` unique.
 - `personal_memories(user_id, status, updated_at DESC)`.
 - `personal_memories(user_id, category)`.
+- `memory_embeddings(user_id, embedding_model)`.
+- `memory_embeddings(memory_id, embedding_model)` unique.
 - `insights(user_id, created_at DESC, id DESC)`.
 - `insights(user_id, period_start)`.
 - `insights(job_id)` unique when `job_id` is present.

@@ -27,6 +27,56 @@ import (
 	"github.com/ridwanafazn/sela-server/test/integration/testdb"
 )
 
+type generationProgress struct {
+	Phase         string  `json:"phase"`
+	Case          int     `json:"case"`
+	Total         int     `json:"total"`
+	Percent       float64 `json:"percent"`
+	ElapsedSecond int64   `json:"elapsed_seconds"`
+	ETASeconds    int64   `json:"eta_seconds"`
+	Status        string  `json:"status"`
+	UpdatedAt     string  `json:"updated_at"`
+}
+
+func writeGenerationProgress(t *testing.T, phase string, completed, total int, started time.Time, status string) {
+	t.Helper()
+	path := os.Getenv("EVAL_GENERATION_PROGRESS_PATH")
+	if path == "" {
+		path = filepath.Join("reports", "generation-progress.json")
+	}
+	percent := 0.0
+	if total > 0 {
+		percent = float64(completed) / float64(total) * 100
+	}
+	elapsed := time.Since(started)
+	eta := time.Duration(0)
+	if completed > 0 && total > completed {
+		eta = time.Duration(elapsed.Seconds()/float64(completed)*float64(total-completed)) * time.Second
+	}
+	progress := generationProgress{
+		Phase:         phase,
+		Case:          completed,
+		Total:         total,
+		Percent:       percent,
+		ElapsedSecond: int64(elapsed.Seconds()),
+		ETASeconds:    int64(eta.Seconds()),
+		Status:        status,
+		UpdatedAt:     time.Now().UTC().Format(time.RFC3339),
+	}
+	encoded, err := json.Marshal(progress)
+	if err != nil {
+		t.Logf("encode generation progress: %v", err)
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Logf("create progress directory: %v", err)
+		return
+	}
+	if err := os.WriteFile(path, encoded, 0o644); err != nil {
+		t.Logf("write generation progress: %v", err)
+	}
+}
+
 var judgeSchema = json.RawMessage(`{
   "type": "object",
   "required": ["accuracy", "relevance", "completeness", "faithfulness",
@@ -89,7 +139,8 @@ func TestGenerationBaseline(t *testing.T) {
 		chunkingVersion,
 		log,
 	).WithExcerpts(contextMode == "chunk")
-	memoryService := memory.NewService(memory.NewRepository(db.Gorm), log)
+	memoryService := memory.NewService(memory.NewRepository(db.Gorm), log).
+		WithEmbeddings(embeddingProvider, activeModel, 768)
 	sensitiveContent := sensitiveContentByQuery(data)
 
 	sensitiveQueries := filterQueries(data.Queries, func(q Query) bool {
@@ -98,6 +149,7 @@ func TestGenerationBaseline(t *testing.T) {
 	noConsentResults := runGenerationCases(
 		t,
 		ctx,
+		"no-consent",
 		sensitiveQueries,
 		seeded,
 		retrieval,
@@ -105,6 +157,7 @@ func TestGenerationBaseline(t *testing.T) {
 		llm,
 		llmModel,
 		sensitiveContent,
+		false,
 		false,
 	)
 
@@ -115,6 +168,7 @@ func TestGenerationBaseline(t *testing.T) {
 	mainResults := runGenerationCases(
 		t,
 		ctx,
+		"main",
 		mainQueries,
 		seeded,
 		retrieval,
@@ -122,6 +176,7 @@ func TestGenerationBaseline(t *testing.T) {
 		llm,
 		llmModel,
 		sensitiveContent,
+		true,
 		true,
 	)
 
@@ -220,6 +275,7 @@ func (s *scriptedLLM) Generate(_ context.Context, request ai.GenerateRequest) (*
 func runGenerationCases(
 	t *testing.T,
 	ctx context.Context,
+	label string,
 	queries []Query,
 	seeded seededDataset,
 	retrieval *journal.RetrievalService,
@@ -228,11 +284,21 @@ func runGenerationCases(
 	model string,
 	sensitiveContent map[string]string,
 	consentGranted bool,
+	final bool,
 ) []GenerationCaseResult {
 	t.Helper()
 
 	results := make([]GenerationCaseResult, 0, len(queries))
-	for _, query := range queries {
+	startedRun := time.Now()
+	writeGenerationProgress(t, label, 0, len(queries), startedRun, "running")
+	for index, query := range queries {
+		percent := 0.0
+		if len(queries) > 0 {
+			percent = float64(index+1) / float64(len(queries)) * 100
+		}
+		writeGenerationProgress(t, label, index, len(queries), startedRun, "running")
+		t.Logf("%s progress: case %d/%d (%.0f%%), elapsed=%s",
+			label, index+1, len(queries), percent, time.Since(startedRun).Round(time.Second))
 		journals, err := retrieval.Retrieve(ctx, seeded.userID, query.Query, 8)
 		if err != nil {
 			t.Fatalf("retrieve journals for %s: %v", query.Key, err)
@@ -326,6 +392,13 @@ func runGenerationCases(
 		result.Judgment = score
 		results = append(results, result)
 	}
+	status := "phase_done"
+	if final {
+		status = "done"
+	}
+	writeGenerationProgress(t, label, len(results), len(queries), startedRun, status)
+	t.Logf("%s progress: complete %d/%d (100%%), elapsed=%s",
+		label, len(results), len(queries), time.Since(startedRun).Round(time.Second))
 	return results
 }
 

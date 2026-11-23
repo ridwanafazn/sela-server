@@ -9,7 +9,7 @@ repository keeps read-only snapshots for development; see
 | Item | Value |
 |---|---|
 | API contract | OpenAPI `1.7.0` |
-| Database schema | migration `22` |
+| Database schema | migration `23` |
 | Backend Phase 2 | frozen at `v0.2.0` |
 | Phase 4A | per-entry journal analysis backend complete |
 | Phase 4B | privacy center and unified search backend complete |
@@ -70,6 +70,7 @@ Use this order when documents disagree:
 | `backend/22-rag-production-readiness-roadmap.md` | Current | Five-priority, fourteen-phase production-readiness and research roadmap |
 | `backend/23-vector-index-decision.md` | Current | P2.1 benchmark and measured decision to defer a global vector index |
 | `backend/24-context-precision-and-abstention.md` | Current | P2.2 chunk excerpts, token budget, ablation, gate, and sensitive-journal consent decision |
+| `backend/25-memory-query-fusion.md` | Current | P2.3 memory hybrid, temporal queries, query understanding, fusion, prefix, reranker, and long-journal evaluation |
 
 ## Sync to the mobile repository
 

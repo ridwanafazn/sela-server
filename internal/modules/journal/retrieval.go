@@ -9,7 +9,9 @@ import (
 	"time"
 
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
+	"github.com/ridwanafazn/sela-server/internal/shared/queryexpand"
 	"github.com/ridwanafazn/sela-server/internal/shared/textquery"
+	"github.com/ridwanafazn/sela-server/internal/shared/timequery"
 )
 
 const (
@@ -30,6 +32,14 @@ type Candidate struct {
 	EndOffset   int       `gorm:"column:end_offset"`
 	Score       float64   `gorm:"column:score"`
 }
+
+// FusionMode selects how full-text and vector channels are combined.
+type FusionMode string
+
+const (
+	FusionWeighted FusionMode = "weighted"
+	FusionRRF      FusionMode = "rrf"
+)
 
 // RetrievedJournal is a ranked journal with score breakdown and a bounded
 // query-centered excerpt for prompt assembly.
@@ -54,6 +64,8 @@ type RetrievalService struct {
 	chunkingVersion string
 	minScore        float64
 	minVectorScore  float64
+	fusion          FusionMode
+	queryPrefix     string
 	excerpts        bool
 	log             *slog.Logger
 	now             func() time.Time
@@ -84,6 +96,7 @@ func NewRetrievalService(
 		dimension:       dimension,
 		chunkingVersion: chunkingVersion,
 		minScore:        minScore,
+		fusion:          FusionWeighted,
 		excerpts:        true,
 		log:             log,
 		now:             time.Now,
@@ -117,6 +130,20 @@ func (s *RetrievalService) WithExcerpts(enabled bool) *RetrievalService {
 	return s
 }
 
+// WithFusion selects weighted score or reciprocal rank fusion.
+func (s *RetrievalService) WithFusion(mode FusionMode) *RetrievalService {
+	if mode == FusionWeighted || mode == FusionRRF {
+		s.fusion = mode
+	}
+	return s
+}
+
+// WithQueryPrefix adds a task prefix to the query embedding.
+func (s *RetrievalService) WithQueryPrefix(prefix string) *RetrievalService {
+	s.queryPrefix = prefix
+	return s
+}
+
 // Retrieve returns the top ranked active journals for a query.
 func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, limit int) ([]RetrievedJournal, error) {
 	query = strings.TrimSpace(query)
@@ -130,12 +157,21 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		limit = 20
 	}
 
-	textCandidates, err := s.repo.TextCandidates(ctx, userID, buildTextQuery(query), 30)
+	now := s.now().UTC()
+	expandedQuery := queryexpand.Expand(query)
+	dateRange := timequery.Parse(query, now, time.UTC)
+	var dateFrom, dateTo *time.Time
+	if dateRange.Matched {
+		dateFrom = &dateRange.Start
+		dateTo = &dateRange.End
+	}
+
+	textCandidates, err := s.repo.TextCandidatesBetween(ctx, userID, buildTextQuery(expandedQuery), dateFrom, dateTo, 30)
 	if err != nil {
 		return nil, err
 	}
 
-	vectorCandidates, vectorErr := s.vectorCandidates(ctx, userID, query)
+	vectorCandidates, vectorErr := s.vectorCandidates(ctx, userID, query, dateFrom, dateTo)
 	if vectorErr != nil {
 		s.log.WarnContext(ctx, "vector retrieval unavailable; using text candidates only",
 			slog.String("error", vectorErr.Error()),
@@ -143,19 +179,41 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 	}
 
 	merged := make(map[string]*scoredCandidate, len(textCandidates)+len(vectorCandidates))
-	for _, candidate := range textCandidates {
-		merged[candidate.JournalID] = &scoredCandidate{candidate: candidate, text: candidate.Score}
+	if dateRange.Matched {
+		dateCandidates, dateErr := s.repo.DateCandidates(ctx, userID, dateRange.Start, dateRange.End, 30)
+		if dateErr != nil {
+			s.log.WarnContext(ctx, "date retrieval unavailable; using text and vector candidates",
+				slog.String("error", dateErr.Error()),
+			)
+		}
+		for _, candidate := range dateCandidates {
+			merged[candidate.JournalID] = &scoredCandidate{candidate: candidate, text: 1, textRank: 1}
+		}
 	}
-	for _, candidate := range vectorCandidates {
+	for index, candidate := range textCandidates {
+		existing, ok := merged[candidate.JournalID]
+		if ok {
+			if candidate.Score > existing.text {
+				existing.text = candidate.Score
+			}
+			if existing.textRank == 0 {
+				existing.textRank = index + 1
+			}
+			continue
+		}
+		merged[candidate.JournalID] = &scoredCandidate{candidate: candidate, text: candidate.Score, textRank: index + 1}
+	}
+	for index, candidate := range vectorCandidates {
 		existing, ok := merged[candidate.JournalID]
 		if ok {
 			existing.vector = candidate.Score
+			existing.vectorRank = index + 1
 			existing.candidate.ChunkIndex = candidate.ChunkIndex
 			existing.candidate.StartOffset = candidate.StartOffset
 			existing.candidate.EndOffset = candidate.EndOffset
 			continue
 		}
-		merged[candidate.JournalID] = &scoredCandidate{candidate: candidate, vector: candidate.Score}
+		merged[candidate.JournalID] = &scoredCandidate{candidate: candidate, vector: candidate.Score, vectorRank: index + 1}
 	}
 
 	maxText := 0.0
@@ -165,7 +223,6 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		}
 	}
 
-	now := s.now().UTC()
 	results := make([]RetrievedJournal, 0, len(merged))
 	for _, item := range merged {
 		textNorm := 0.0
@@ -186,7 +243,18 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		recency := math.Pow(0.5, days/90)
 
 		score := vectorWeight*item.vector + textWeight*textNorm + recencyWeight*recency
-		if score < s.minScore {
+		if s.fusion == FusionRRF {
+			score = 0
+			if item.textRank > 0 {
+				score += 1 / (60 + float64(item.textRank))
+			}
+			if item.vectorRank > 0 {
+				score += 1 / (60 + float64(item.vectorRank))
+			}
+			if score == 0 {
+				continue
+			}
+		} else if score < s.minScore {
 			continue
 		}
 		if s.minVectorScore > 0 && item.vector < s.minVectorScore {
@@ -234,25 +302,29 @@ func (s *RetrievalService) Retrieve(ctx context.Context, userID, query string, l
 		slog.Int("text_candidates", len(textCandidates)),
 		slog.Int("vector_candidates", len(vectorCandidates)),
 		slog.Int("returned", len(results)),
+		slog.Bool("temporal", dateRange.Matched),
+		slog.String("date_range", dateRange.Label),
 	)
 
 	return results, nil
 }
 
 type scoredCandidate struct {
-	candidate Candidate
-	vector    float64
-	text      float64
+	candidate  Candidate
+	vector     float64
+	text       float64
+	vectorRank int
+	textRank   int
 }
 
-func (s *RetrievalService) vectorCandidates(ctx context.Context, userID, query string) ([]Candidate, error) {
+func (s *RetrievalService) vectorCandidates(ctx context.Context, userID, query string, from, to *time.Time) ([]Candidate, error) {
 	if s.embeddings == nil {
 		return nil, nil
 	}
 
 	response, err := s.embeddings.Embed(ctx, ai.EmbeddingRequest{
 		Model: s.model,
-		Texts: []string{query},
+		Texts: []string{s.queryPrefix + query},
 	})
 	if err != nil {
 		return nil, err
@@ -264,12 +336,14 @@ func (s *RetrievalService) vectorCandidates(ctx context.Context, userID, query s
 		return nil, ai.ErrDimensionMismatch
 	}
 
-	return s.repo.VectorCandidates(
+	return s.repo.VectorCandidatesBetween(
 		ctx,
 		userID,
 		vectorString(response.Embeddings[0]),
 		s.model,
 		s.chunkingVersion,
+		from,
+		to,
 		30,
 	)
 }

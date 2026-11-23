@@ -15,6 +15,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
+	"github.com/ridwanafazn/sela-server/internal/modules/job"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
 	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
@@ -105,14 +106,16 @@ type ExtractionRepository interface {
 
 // ExtractionService turns source records into candidate memories.
 type ExtractionService struct {
-	repo     ExtractionRepository
-	llm      ai.LLMProvider
-	model    string
-	provider string
-	usage    *aiusage.Service
-	privacy  PrivacyReader
-	log      *slog.Logger
-	now      func() time.Time
+	repo           ExtractionRepository
+	llm            ai.LLMProvider
+	model          string
+	provider       string
+	usage          *aiusage.Service
+	privacy        PrivacyReader
+	queue          *job.Queue
+	embeddingModel string
+	log            *slog.Logger
+	now            func() time.Time
 }
 
 // PrivacyReader reports whether automatic memory extraction is enabled.
@@ -124,6 +127,25 @@ type PrivacyReader interface {
 func (s *ExtractionService) WithPrivacy(reader PrivacyReader) *ExtractionService {
 	s.privacy = reader
 	return s
+}
+
+// WithEmbeddingJobs enqueues memory embedding jobs for newly created memories.
+func (s *ExtractionService) WithEmbeddingJobs(queue *job.Queue, model string) *ExtractionService {
+	s.queue = queue
+	s.embeddingModel = model
+	return s
+}
+
+func (s *ExtractionService) enqueueEmbedding(ctx context.Context, userID, memoryID, content string) {
+	if s.queue == nil || s.embeddingModel == "" {
+		return
+	}
+	if err := s.queue.EnqueueMemoryEmbedding(ctx, nil, userID, memoryID, ContentHash(content), s.embeddingModel, s.now().UTC()); err != nil {
+		s.log.WarnContext(ctx, "failed to enqueue memory embedding",
+			slog.String("memory_id", memoryID),
+			slog.String("error", err.Error()),
+		)
+	}
 }
 
 // NewExtractionService creates the memory extraction pipeline.
@@ -407,6 +429,7 @@ func (s *ExtractionService) process(ctx context.Context, source *extractionSourc
 		if err := s.repo.Create(ctx, memory, sourceRef, candidate.ConflictsWith); err != nil {
 			return err
 		}
+		s.enqueueEmbedding(ctx, memory.UserID, memory.ID, memory.Content)
 		created++
 	}
 

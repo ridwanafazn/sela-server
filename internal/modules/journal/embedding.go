@@ -27,6 +27,7 @@ type EmbeddingService struct {
 	dimension       int
 	options         ChunkOptions
 	chunkingVersion string
+	documentPrefix  string
 	usage           *aiusage.Service
 	log             *slog.Logger
 }
@@ -72,7 +73,24 @@ func (s *EmbeddingService) WithChunkOptions(options ChunkOptions) *EmbeddingServ
 	return s
 }
 
+// WithDocumentPrefix adds a task prefix to every journal chunk embedding.
+func (s *EmbeddingService) WithDocumentPrefix(prefix string) *EmbeddingService {
+	s.documentPrefix = prefix
+	return s
+}
+
 // ProcessJournal chunks, embeds, and atomically replaces a journal's vectors.
+func prefixTexts(texts []string, prefix string) []string {
+	if prefix == "" {
+		return texts
+	}
+	result := make([]string, len(texts))
+	for index, text := range texts {
+		result[index] = prefix + text
+	}
+	return result
+}
+
 func (s *EmbeddingService) ProcessJournal(ctx context.Context, journalID string) error {
 	entry, err := s.repo.GetByIDForProcessing(ctx, journalID)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -104,7 +122,7 @@ func (s *EmbeddingService) ProcessJournal(ctx context.Context, journalID string)
 	started := time.Now()
 	response, err := s.embeddings.Embed(ctx, ai.EmbeddingRequest{
 		Model: s.model,
-		Texts: chunkTexts(chunks),
+		Texts: prefixTexts(chunkTexts(chunks), s.documentPrefix),
 	})
 	latency := time.Since(started)
 	if err != nil {

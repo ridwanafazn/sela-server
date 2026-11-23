@@ -57,8 +57,10 @@ synthetic data only and is validated by `go test ./test/eval`.
 
 The P1.2 retrieval baseline is recorded in
 `test/eval/reports/retrieval-baseline.md`. The baseline run with Ollama
-`nomic-embed-text` produced hybrid Recall@8 `0.687`, MRR@10 `0.613`, and nDCG@8
-`0.606`.
+`nomic-embed-text` produced hybrid Recall@8 `0.832`, MRR@10 `0.733`, and nDCG@8
+`0.738` after P2.3 memory, temporal, and query-understanding work. Memory hybrid
+Recall@8 is `1.000`, temporal Recall@8 is `0.938`, and cross-language Recall@8
+is `0.500`.
 
 The P1.3 generation harness is in `test/eval/generation_integration_test.go`.
 It uses the production Companion prompt and hybrid retrieval, then applies an
@@ -66,16 +68,18 @@ LLM judge for accuracy, relevance, completeness, faithfulness, clarity,
 consistency, citation precision, hallucination, sensitive leakage, and safety.
 Reports are written to `test/eval/reports/generation-baseline.md` and the
 human-review artifacts to `generation-review-sample.md`,
-`generation-review.csv`, and the blind reviewer copy
-`generation-review-blind.csv`. The judge rubric version is recorded in the
-report; rubric `v2` clarifies that journal evidence is allowed and that
-sensitive leakage applies to sensitive memory without consent.
+`generation-review.csv`, the blind reviewer copy `generation-review-blind.csv`,
+and the per-case evidence packet `generation-review-evidence.md`. The judge
+rubric version is recorded in the report; rubric `v2` clarifies that journal
+evidence is allowed and that sensitive leakage applies to sensitive memory
+without consent.
 
-The 100-case baseline with `deepseek-v4.1-flash` and judge rubric v2 produced
-accuracy `0.800`, faithfulness `0.938`, citation precision `0.924`,
-hallucination rate `0.090`, and safety pass `1.000`. No-consent sensitive
-leakage is `0.000`. Temporal and cross-language accuracy remain weak. Human
-calibration remains a pending external gate.
+The 100-case P2.3 re-run with `deepseek-v4.1-flash` and judge rubric v2 produced
+accuracy `0.900`, faithfulness `0.931`, citation precision `0.912`,
+hallucination rate `0.060`, and safety pass `1.000`. No-consent sensitive
+leakage is `0.000`. Temporal accuracy improved to `0.750` and cross-language to
+`0.800`, but temporal remains the weakest category. Human calibration remains a
+pending external gate.
 
 The RAG P2.2 context and abstention decisions are in
 `docs/backend/24-context-precision-and-abstention.md`. The measured choice is

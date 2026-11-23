@@ -157,6 +157,9 @@ type RetrievedMemory struct {
 	Status      string
 	Confidence  float64
 	UpdatedAt   time.Time
+	Score       float64 `gorm:"column:score"`
+	VectorScore float64 `gorm:"column:vector_score"`
+	TextScore   float64 `gorm:"column:text_score"`
 }
 
 // Consent records explicit, revocable user permission for a scoped use of

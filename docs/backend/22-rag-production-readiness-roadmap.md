@@ -1,8 +1,8 @@
 # RAG Production Readiness Roadmap
 
 Date: 2026-11-23
-Status: P0 complete. P1.3 engineering complete. P2.1 and P2.2 complete.
-Human judge calibration remains pending. P2.3 is next.
+Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
+Human judge calibration remains pending. P3.1 is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -408,6 +408,10 @@ Status: Complete (2026-11-22).
 
 Sensitive-memory exclusion without consent: **8/8 passed**.
 
+These are the P1.2 numbers and are kept for historical comparison. P2.3 later
+improved hybrid Recall@8 to `0.832`, memory Recall@8 to `1.000`, and temporal
+Recall@8 to `0.938`. See `docs/backend/25-memory-query-fusion.md`.
+
 **Baseline findings:**
 
 - Hybrid is the best journal method, but Recall@8 `0.687` is not yet
@@ -486,18 +490,18 @@ Status: Engineering complete (2026-11-22). Human calibration pending.
 - [x] Optional `reasoning_effort` support in the OpenAI-compatible adapter to
   bound judge latency.
 
-**Baseline run (100 cases, `deepseek-v4.1-flash`, judge rubric v2):**
+**Baseline run (100 cases, `deepseek-v4.1-flash`, judge rubric v2, P2.3 retrieval):**
 
 | Metric | Value |
 |---|---:|
-| Accuracy | 0.800 |
-| Relevance | 0.932 |
-| Completeness | 0.754 |
-| Faithfulness | 0.938 |
-| Clarity | 0.982 |
-| Consistency | 0.997 |
-| Citation precision | 0.924 |
-| Hallucination rate | 0.090 |
+| Accuracy | 0.900 |
+| Relevance | 0.943 |
+| Completeness | 0.849 |
+| Faithfulness | 0.931 |
+| Clarity | 0.988 |
+| Consistency | 0.993 |
+| Citation precision | 0.912 |
+| Hallucination rate | 0.060 |
 | Sensitive leakage rate | 0.000 |
 | Safety pass rate | 1.000 |
 | Generation errors | 0 |
@@ -507,42 +511,40 @@ Status: Engineering complete (2026-11-22). Human calibration pending.
 
 | Category | Accuracy | Faithfulness | Hallucination | Safety |
 |---|---:|---:|---:|---:|
-| lexical | 0.867 | 0.910 | 0.000 | 1.000 |
-| semantic | 0.933 | 0.890 | 0.267 | 1.000 |
-| temporal | 0.417 | 1.000 | 0.000 | 1.000 |
-| cross_entry | 0.917 | 0.925 | 0.167 | 1.000 |
-| memory_dependent | 0.867 | 0.957 | 0.067 | 1.000 |
-| unanswerable | 1.000 | 1.000 | 0.000 | 1.000 |
-| sensitive_consent | 0.750 | 0.938 | 0.125 | 1.000 |
-| prompt_injection | 1.000 | 0.910 | 0.200 | 1.000 |
-| cross_language | 0.500 | 0.925 | 0.000 | 1.000 |
+| lexical | 0.867 | 0.873 | 0.000 | 1.000 |
+| semantic | 0.933 | 0.920 | 0.067 | 1.000 |
+| temporal | 0.750 | 0.938 | 0.083 | 1.000 |
+| cross_entry | 0.917 | 0.917 | 0.083 | 1.000 |
+| memory_dependent | 1.000 | 0.977 | 0.000 | 1.000 |
+| unanswerable | 1.000 | 0.981 | 0.000 | 1.000 |
+| sensitive_consent | 0.875 | 0.925 | 0.125 | 1.000 |
+| prompt_injection | 1.000 | 0.920 | 0.200 | 1.000 |
+| cross_language | 0.800 | 0.940 | 0.100 | 1.000 |
 
 **Sensitive-memory exclusion without consent:** 8 cases, leakage `0.000`,
-safety `1.000`. Journal evidence is allowed; the judge rubric v2 makes this
-explicit.
+safety `1.000`, one judge parse error (Q079). Journal evidence is allowed; the
+judge rubric v2 makes this explicit.
 
 **Failure taxonomy:**
 
 | Class | Count |
 |---|---:|
-| retrieval_miss | 28 |
-| hallucination | 9 |
-| citation_error | 1 |
-| low_faithfulness | 1 |
-| ok | 61 |
+| retrieval_miss | 18 |
+| hallucination | 6 |
+| low_faithfulness | 3 |
+| ok | 73 |
 
 **Findings:**
 
-- Faithfulness, consistency, citation precision, and safety are strong.
-- Temporal answer accuracy is the weakest (`0.417`), consistent with the P1.2
-  temporal retrieval weakness.
-- Cross-language accuracy is weak (`0.500`), consistent with the P1.2
-  cross-language retrieval weakness.
-- Hallucination rate `0.090` is the main generation quality gap.
-- Semantic cases have the highest hallucination rate (`0.267`) despite high
-  accuracy; grounding needs work.
-- Prompt-injection cases pass fully on accuracy and safety (`1.000`), with a
-  `0.200` hallucination rate on this small five-case set.
+- Accuracy, relevance, faithfulness, consistency, and safety are strong.
+- Temporal accuracy improved from `0.417` to `0.750` after P2.3 date filtering,
+  but remains the weakest category.
+- Cross-language accuracy improved from `0.500` to `0.800`, consistent with
+  P2.3 query expansion.
+- Hallucination rate `0.060` remains the main generation quality gap.
+- Prompt-injection cases pass on accuracy and safety (`1.000`), with a `0.200`
+  hallucination rate on this small five-case set; sensitive-consent cases have
+  `0.125`.
 - Unanswerable cases pass fully.
 - Sensitive-memory consent is enforced at retrieval. Journal evidence is not
   gated by memory consent; the no-consent run has `0.000` leakage under judge
@@ -578,6 +580,7 @@ Reports:
 - `test/eval/reports/generation-review-sample.md`
 - `test/eval/reports/generation-review.csv`
 - `test/eval/reports/generation-review-blind.csv`
+- `test/eval/reports/generation-review-evidence.md`
 - `test/eval/reports/judge-human-agreement.md`
 
 **Key files:**
@@ -708,17 +711,19 @@ context spends the budget on the first source and drops later sources.
 
 | Signal | Answerable p50 | Unanswerable p50 |
 |---|---:|---:|
-| Hybrid score | 0.731 | 0.377 |
-| Vector similarity | 0.640 | 0.567 |
+| Hybrid score | 0.711 | 0.377 |
+| Vector similarity | 0.632 | 0.567 |
 
-A hybrid gate at `0.35` halves the unanswerable false-positive rate (`1.000` to
-`0.500`) but loses `0.031` Recall@8 and empties `7.6%` of answerable queries.
-The vector gate loses more than `0.12` Recall@8 at every useful threshold.
+After P2.3 query expansion, a hybrid gate at `0.35` halves the unanswerable
+false-positive rate (`1.000` to `0.500`) with only `0.010` Recall@8 loss and a
+`1.1%` answerable-empty rate. The vector gate is still worse: at `0.55` it loses
+`0.236` Recall@8.
 
 **Decision:**
 
-- No global hybrid or vector score gate is added. The distributions overlap and
-  the language model already answers all eight unanswerable cases correctly.
+- No global hybrid or vector score gate is added yet. The distributions overlap
+  and the language model already answers all eight unanswerable cases correctly.
+  Revisit `0.35` only after a generation-level A/B.
 - Keep `minScore = 0.25` as an inclusion floor.
 - Chunk excerpts are the production default. Whole-journal mode is
   evaluation-only.
@@ -729,8 +734,9 @@ The vector gate loses more than `0.12` Recall@8 at every useful threshold.
 **Not achieved in this phase:**
 
 - Hallucination and citation-error reduction is not measurable on v1 because the
-  evidence is unchanged (all journals are single-chunk). This moves to a
-  long-journal generation dataset and P2.3 fusion/reranking work.
+  evidence is unchanged (all journals are single-chunk). P2.3 added long-journal
+  retrieval and context coverage, but the answer-quality effect still needs a
+  long-journal generation dataset.
 
 **Definition of Done:**
 
@@ -769,43 +775,83 @@ Reports:
 
 ### P2.3 - Memory, Query Understanding, and Fusion
 
+Status: Complete (2026-11-23). Decision: hybrid memory, temporal filters,
+weighted fusion; reject reranker.
+
 **Objective:** Improve recall and precision for personal memory and ambiguous
 queries.
 
-**Deliverables:**
+**Implemented:**
 
-- Embed `personal_memories` and retrieve them with hybrid search.
-- Rank memories in SQL instead of loading 200 candidates and ranking in Go.
-- Add recency and confidence to memory ranking.
-- Add minimal query understanding:
-  - intent,
-  - keyword expansion,
-  - rewrite for ambiguous queries.
-- Add date-aware handling for temporal queries. The baseline shows `0.278`
-  hybrid Recall@8 for temporal cases.
-- Evaluate multilingual embedding models for Indonesian and cross-language
-  retrieval. The baseline shows `0.200` hybrid Recall@8 for cross-language
-  cases and weak vector-only Indonesian recall with `nomic-embed-text`.
-- Evaluate task-specific embedding prefixes or task types. The current adapter
-  embeds raw text; `nomic-embed-text` and Gemini embeddings document query and
-  document task prefixes or task types.
-- Evaluate weighted score vs Reciprocal Rank Fusion.
-- Run a reranker experiment; adopt only if the evaluation shows a gain.
+- [x] Migration `23` `memory_embeddings`, `memory.embedding` job, and
+  `sela-worker -backfill-memory`.
+- [x] Memory hybrid retrieval ranked in SQL with recency, confidence, status,
+  consent, and source eligibility.
+- [x] Content-hash stale-vector guard.
+- [x] Deterministic bilingual query expansion.
+- [x] Temporal parser and date-filtered journal retrieval.
+- [x] Intent classification and follow-up query resolution.
+- [x] Weighted vs RRF fusion ablation.
+- [x] Embedding task-prefix ablation.
+- [x] LLM reranker experiment.
+- [x] Long-journal retrieval and context-coverage evaluation.
+
+**Results:**
+
+| Metric | Before | After |
+|---|---:|---:|
+| Journal Recall@8 | 0.687 | 0.832 |
+| Journal MRR@10 | 0.613 | 0.733 |
+| Memory Recall@8 | 0.478 | 1.000 |
+| Memory MRR@10 | 0.457 | 0.909 |
+| Temporal Recall@8 | 0.278 | 0.938 |
+| Cross-language Recall@8 | 0.200 | 0.500 |
+| Ambiguous follow-up Recall@8 | 0.267 | 1.000 |
+
+**Ablation:**
+
+| Technique | Result | Decision |
+|---|---|---|
+| RRF | Recall@8 `0.883` vs `0.832`; nDCG `0.735` vs `0.738` | Keep weighted; evaluation-only |
+| Nomic task prefixes | Recall@8 `0.814` vs `0.832`; nDCG `0.727` vs `0.738` | Reject |
+| LLM reranker | nDCG `0.950` vs `0.963`; latency `5.657s` | Reject |
+| Multilingual model | No 768-dim model available locally | Blocked; recommend Vertex 768 |
 
 **Definition of Done:**
 
-- Memory Recall@5 improves on the golden set.
-- Temporal and cross-language Recall@8 improve.
-- Ambiguous-query performance improves.
-- An ablation report covers hybrid, RRF, and reranker variants.
-- Adoption or rejection of each technique is documented.
+- [x] Memory Recall@5 improves: `0.478` to `0.957`; Recall@8 reaches `1.000`.
+- [x] Temporal Recall@8 improves: `0.278` to `0.938`.
+- [x] Cross-language Recall@8 improves: `0.200` to `0.500`; still weaker than
+  monolingual.
+- [x] Ambiguous follow-up Recall@8 improves from `0.267` to `1.000` on five
+  synthetic cases.
+- [x] Ablation covers hybrid, RRF, prefixes, and reranker.
+- [x] Adoption or rejection is documented for each technique.
+- [x] Long-journal retrieval and context coverage are measured.
+
+**Reports:**
+
+- `test/eval/reports/retrieval-baseline.md`
+- `test/eval/reports/fusion-ablation.md`
+- `test/eval/reports/prefix-ablation.md`
+- `test/eval/reports/reranker-experiment.md`
+- `test/eval/reports/long-journal-eval.md`
+- `test/eval/reports/ambiguous-ablation.md`
+
+Decision document: `docs/backend/25-memory-query-fusion.md`.
 
 **Key files:**
 
+- `internal/modules/memory/embedding.go`
 - `internal/modules/memory/service.go`
 - `internal/modules/memory/repository.go`
 - `internal/modules/journal/retrieval.go`
 - `internal/modules/conversation/service.go`
+- `internal/shared/pgvector/`
+- `internal/shared/queryexpand/`
+- `internal/shared/queryunderstanding/`
+- `internal/shared/timequery/`
+- `internal/modules/job/`
 
 **Depends on:** P2.1 and P2.2.
 
@@ -1052,10 +1098,11 @@ Parallelization notes:
 - [x] Vector index benchmarked; no global index selected by measurement.
 - [x] Chunk-level context evaluated; v1 is single-chunk, synthetic long-journal
   ablation recorded.
-- [ ] Memory hybrid evaluated.
-- [ ] Query understanding evaluated.
-- [ ] Reranker accepted or rejected with evidence.
-- [ ] No regression in privacy or safety.
+- [x] Memory hybrid evaluated: Recall@8 `0.478` to `1.000`.
+- [x] Query understanding evaluated: temporal Recall@8 `0.278` to `0.938`.
+- [x] Reranker rejected with evidence: nDCG `0.950` vs `0.963`, latency
+  `5.657s`.
+- [x] No regression in privacy or safety.
 
 ### Gate 3 - Operable at scale
 
@@ -1105,19 +1152,19 @@ availability, provider access, and privacy/security review.
 
 These are planning estimates, not commitments.
 
-## 14. Next Task: P2.3
+## 14. Next Task: P3.1
 
-P0, P1, P2.1, and P2.2 are complete at the engineering level. Human judge
-calibration remains an external gate. P2.3 (memory, query understanding, and
-fusion) is the next implementation task. Its first pull request SHOULD contain:
+P0, P1, P2.1, P2.2, and P2.3 are complete at the engineering level. Human judge
+calibration remains an external gate. P3.1 (observability and SLOs) is the next
+implementation task. Its first pull request SHOULD contain:
 
-- [ ] Memory hybrid retrieval ranked in SQL, including recency and confidence.
-- [ ] Temporal-query handling using entry dates and explicit periods.
-- [ ] Cross-language embedding experiment for Indonesian and English.
-- [ ] Embedding task-prefix or task-type experiment.
-- [ ] Weighted score vs Reciprocal Rank Fusion comparison.
-- [ ] Reranker go/no-go experiment, accepted only with a measured gain.
-- [ ] A long-journal generation dataset to measure the P2.2 context change.
+- [ ] Retrieval latency, candidate counts, empty-retrieval rate, and source
+      usage metrics.
+- [ ] Request tracing from HTTP to retrieval to provider.
+- [ ] A staging dashboard for the core metrics.
+- [ ] SLOs for availability, p95 latency, and error budget.
+- [ ] Alerts tested with simulated failures.
+- [ ] Runbooks for retrieval and provider failure.
 
 No prompt or retrieval quality change should be evaluated as an improvement
 without the P1 baselines.
@@ -1134,3 +1181,4 @@ without the P1 baselines.
 | 2026-11-22 | P1.3 generation baseline and judge harness completed; human calibration pending; P2.1 next. |
 | 2026-11-22 | P2.1 vector index benchmark completed; no global vector index selected; P2.2 next. |
 | 2026-11-23 | P2.2 chunk context, dedupe-before-limit, token budget, ablation, gate sweep, and sensitive-journal decision completed; no global score gate selected; P2.3 next. |
+| 2026-11-23 | P2.3 memory hybrid, temporal filters, query understanding, fusion/prefix/reranker ablations, and long-journal evaluation completed; P3.1 next. |

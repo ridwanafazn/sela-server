@@ -73,7 +73,8 @@ func TestRetrievalBaseline(t *testing.T) {
 		chunkingVersion,
 		log,
 	)
-	memoryService := memory.NewService(memory.NewRepository(db.Gorm), log)
+	memoryService := memory.NewService(memory.NewRepository(db.Gorm), log).
+		WithEmbeddings(provider, activeModel, 768)
 
 	ftsResults := runFTSBaseline(t, ctx, journalRepo, seeded, data)
 	vectorResults := runVectorBaseline(t, ctx, journalRepo, provider, activeModel, chunkingVersion, seeded, data)
@@ -243,6 +244,13 @@ func seedDataset(
 	}
 
 	now := time.Now().UTC()
+	memoryEmbeddingService := memory.NewEmbeddingService(
+		memory.NewRepository(db),
+		provider,
+		configuredModel,
+		768,
+		log,
+	)
 	memoryKeys := make(map[string]string, len(data.Memories))
 	for _, entry := range data.Memories {
 		id := uuid.NewString()
@@ -265,6 +273,9 @@ func seedDataset(
 			now,
 		).Error; err != nil {
 			t.Fatalf("seed memory %s: %v", entry.Key, err)
+		}
+		if err := memoryEmbeddingService.ProcessMemory(ctx, id); err != nil {
+			t.Fatalf("embed memory %s: %v", entry.Key, err)
 		}
 		for _, sourceKey := range entry.SourceJournalKeys {
 			sourceID, ok := journalKeys[sourceKey]
@@ -524,7 +535,7 @@ func buildReport(meta reportMetadata) string {
 	for _, method := range meta.Methods {
 		writeAggregateRow(&builder, method.Name, meta.Aggregates[method.Name])
 	}
-	writeAggregateRow(&builder, "Memory lexical (consent)", meta.MemoryAggregate)
+	writeAggregateRow(&builder, "Memory hybrid (consent)", meta.MemoryAggregate)
 	fmt.Fprintf(&builder, "\n")
 
 	for _, method := range meta.Methods {
@@ -575,7 +586,7 @@ func buildReport(meta reportMetadata) string {
 	fmt.Fprintf(&builder, "- **FTS only** uses the generated journal `search_vector` and `websearch_to_tsquery` with OR terms.\n")
 	fmt.Fprintf(&builder, "- **Vector only** embeds the query, retrieves top-30 chunk candidates, keeps the best chunk per journal, then takes top-10.\n")
 	fmt.Fprintf(&builder, "- **Hybrid** is the production Companion retrieval path: FTS plus vector, weighted score, recency, and top-10.\n")
-	fmt.Fprintf(&builder, "- **Memory lexical** is the current memory retrieval path. It is lexical, not vector-based.\n")
+	fmt.Fprintf(&builder, "- **Memory hybrid** ranks full-text, vector similarity, recency, confidence, and status in SQL with consent and source eligibility filters.\n")
 	fmt.Fprintf(&builder, "- **Unanswerable FP** is the fraction of unanswerable queries that returned any result.\n")
 	fmt.Fprintf(&builder, "- Empty rate is the fraction of answerable queries with zero results.\n")
 	fmt.Fprintf(&builder, "- The baseline embeds raw text. Some models (for example `nomic-embed-text` and Gemini embeddings) recommend task-specific prefixes or task types; the current adapter does not send them. This should be evaluated in P2.\n")

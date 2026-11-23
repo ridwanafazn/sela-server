@@ -40,6 +40,7 @@ func main() {
 func run() error {
 	once := flag.Bool("once", false, "process the currently available jobs and exit")
 	backfill := flag.Bool("backfill", false, "enqueue embedding and memory extraction jobs for all active journals, then exit")
+	backfillMemory := flag.Bool("backfill-memory", false, "enqueue embedding jobs for all active and candidate memories, then exit")
 	schedules := flag.Bool("schedules", false, "enqueue due weekly and monthly insight jobs, then exit")
 	flag.Parse()
 
@@ -63,6 +64,9 @@ func run() error {
 
 	if *backfill {
 		return runBackfill(ctx, cfg, db, log)
+	}
+	if *backfillMemory {
+		return runMemoryBackfill(ctx, cfg, db, log)
 	}
 
 	usageService := aiusage.NewService(
@@ -148,6 +152,14 @@ func run() error {
 	accountRepository := account.NewRepository(db.Gorm)
 
 	queue := job.NewQueue(db.Gorm)
+	memoryEmbeddingService := memory.NewEmbeddingService(
+		memory.NewRepository(db.Gorm),
+		embeddings,
+		embeddingModel,
+		cfg.AI.EmbeddingDimension,
+		log,
+	)
+	extractionService.WithEmbeddingJobs(queue, embeddingModel)
 	handlers := map[string]job.Handler{
 		job.TypeJournalEmbedding: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
 			var payload struct {
@@ -160,6 +172,18 @@ func run() error {
 				return fmt.Errorf("%w: embedding payload is missing journal_id", ai.ErrInvalidRequest)
 			}
 			return embeddingService.ProcessJournal(ctx, payload.JournalID)
+		}),
+		job.TypeMemoryEmbedding: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
+			var payload struct {
+				MemoryID string `json:"memory_id"`
+			}
+			if err := json.Unmarshal(claimed.Payload, &payload); err != nil {
+				return fmt.Errorf("%w: decode memory embedding payload: %v", ai.ErrInvalidRequest, err)
+			}
+			if payload.MemoryID == "" {
+				return fmt.Errorf("%w: memory embedding payload is missing memory_id", ai.ErrInvalidRequest)
+			}
+			return memoryEmbeddingService.ProcessMemory(ctx, payload.MemoryID)
 		}),
 		job.TypeJournalMemoryExtraction: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
 			var payload struct {
@@ -255,6 +279,38 @@ func run() error {
 	}
 
 	return worker.Run(ctx)
+}
+
+func runMemoryBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *slog.Logger) error {
+	repository := memory.NewRepository(db.Gorm)
+	queue := job.NewQueue(db.Gorm)
+	embeddingModel := cfg.AI.EmbeddingModelName()
+	now := time.Now().UTC()
+
+	var afterID string
+	var memories int
+	for {
+		targets, err := repository.EmbeddingBackfillTargets(ctx, afterID, backfillPageSize)
+		if err != nil {
+			return err
+		}
+		if len(targets) == 0 {
+			break
+		}
+		for _, target := range targets {
+			if err := queue.EnqueueMemoryEmbedding(ctx, nil, target.UserID, target.ID, memory.ContentHash(target.Content), embeddingModel, now); err != nil {
+				return err
+			}
+			memories++
+		}
+		afterID = targets[len(targets)-1].ID
+	}
+
+	log.Info("memory backfill jobs enqueued",
+		slog.Int("memories", memories),
+		slog.String("embedding_model", embeddingModel),
+	)
+	return nil
 }
 
 func runBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *slog.Logger) error {

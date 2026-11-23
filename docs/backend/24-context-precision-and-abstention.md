@@ -76,26 +76,26 @@ Score separation on v1:
 
 | Signal | Answerable p50 | Unanswerable p50 |
 |---|---:|---:|
-| Hybrid score | 0.731 | 0.377 |
-| Vector similarity | 0.640 | 0.567 |
+| Hybrid score | 0.711 | 0.377 |
+| Vector similarity | 0.632 | 0.567 |
 
 Hybrid gate:
 
 | Min score | Recall@8 | Answerable empty rate | Unanswerable FP |
 |---:|---:|---:|---:|
-| 0.25 | 0.687 | 0.000 | 1.000 |
-| 0.35 | 0.656 | 0.076 | 0.500 |
-| 0.40 | 0.594 | 0.163 | 0.500 |
-| 0.45 | 0.546 | 0.207 | 0.375 |
+| 0.25 | 0.832 | 0.000 | 1.000 |
+| 0.35 | 0.822 | 0.011 | 0.500 |
+| 0.40 | 0.782 | 0.043 | 0.500 |
+| 0.45 | 0.739 | 0.076 | 0.375 |
 
 Vector gate:
 
 | Min score | Recall@8 | Answerable empty rate | Unanswerable FP |
 |---:|---:|---:|---:|
-| 0.50 | 0.641 | 0.043 | 0.750 |
-| 0.55 | 0.563 | 0.141 | 0.500 |
-| 0.60 | 0.509 | 0.228 | 0.500 |
-| 0.65 | 0.353 | 0.391 | 0.500 |
+| 0.50 | 0.692 | 0.109 | 0.750 |
+| 0.55 | 0.596 | 0.152 | 0.500 |
+| 0.60 | 0.514 | 0.239 | 0.500 |
+| 0.65 | 0.353 | 0.424 | 0.500 |
 
 ### Decision
 
@@ -103,13 +103,14 @@ Vector gate:
 
 Reasons:
 
-1. The answerable and unanswerable distributions overlap. There is no threshold
-   that separates them.
-2. A hybrid threshold of `0.35` halves unanswerable false positives from `1.000`
-   to `0.500` but loses `0.031` Recall@8 and empties `7.6%` of answerable
-   queries.
-3. The vector gate is worse: its medians differ by only `0.073`, and every
-   useful threshold loses more than `0.12` Recall@8.
+1. The answerable and unanswerable distributions still overlap. There is no
+   threshold that cleanly separates them.
+2. After P2.3 query expansion, a hybrid threshold of `0.35` halves unanswerable
+   false positives from `1.000` to `0.500` with only `0.010` Recall@8 loss and a
+   `1.1%` answerable-empty rate. The trade-off is much better than in P2.2, but
+   there is no generation-level A/B showing that dropping this context improves
+   answers.
+3. The vector gate is worse: at `0.55` it loses `0.236` Recall@8.
 4. The P1.3 generation baseline already answered all eight unanswerable cases
    correctly (`accuracy 1.000`). The language model is the effective abstention
    mechanism.
@@ -118,7 +119,8 @@ Reasons:
    when it is insufficient.
 
 The existing `minScore = 0.25` inclusion floor stays. `WithMinVectorScore` and
-`WithMinScore` remain evaluation knobs, not production gates.
+`WithMinScore` remain evaluation knobs. Revisit a `0.35` gate only after a
+generation-level A/B confirms a gain.
 
 ## 5. Sensitive journal consent decision
 

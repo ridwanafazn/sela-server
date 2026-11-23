@@ -1,6 +1,6 @@
 # Retrieval Baseline Report
 
-Generated: 2026-11-23T02:17:51Z
+Generated: 2026-11-23T04:32:00Z
 
 - Dataset: `1.0.0`
 - Journals: 50
@@ -15,10 +15,10 @@ Generated: 2026-11-23T02:17:51Z
 
 | Method | Queries | Answerable | Recall@5 | Recall@8 | MRR@10 | nDCG@8 | Context P@8 | Context R@8 | Empty | Unanswerable FP | Avg latency | P95 latency |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| FTS only | 100 | 92 | 0.538 | 0.552 | 0.545 | 0.523 | 0.354 | 0.552 | 0.196 | 0.375 | 1ms | 2ms |
-| Vector only | 100 | 92 | 0.153 | 0.195 | 0.098 | 0.103 | 0.038 | 0.195 | 0.000 | 1.000 | 3ms | 4ms |
-| Hybrid | 100 | 92 | 0.500 | 0.500 | 0.522 | 0.482 | 0.364 | 0.500 | 0.098 | 0.875 | 4ms | 5ms |
-| Memory lexical (consent) | 23 | 23 | 0.478 | 0.478 | 0.435 | 0.446 | 0.391 | 0.478 | 0.478 | 0.000 | 2ms | 3ms |
+| FTS only | 100 | 92 | 0.538 | 0.552 | 0.545 | 0.523 | 0.354 | 0.552 | 0.196 | 0.375 | 1ms | 1ms |
+| Vector only | 100 | 92 | 0.153 | 0.195 | 0.098 | 0.103 | 0.038 | 0.195 | 0.000 | 1.000 | 1ms | 2ms |
+| Hybrid | 100 | 92 | 0.738 | 0.746 | 0.699 | 0.660 | 0.430 | 0.746 | 0.011 | 0.875 | 2ms | 3ms |
+| Memory hybrid (consent) | 23 | 23 | 1.000 | 1.000 | 0.935 | 0.952 | 0.712 | 1.000 | 0.000 | 0.000 | 2ms | 3ms |
 
 ## FTS only by category
 
@@ -52,22 +52,22 @@ Generated: 2026-11-23T02:17:51Z
 
 | Category | Queries | Recall@5 | Recall@8 | MRR@10 | nDCG@8 | Context P@8 | Context R@8 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| cross_entry | 12 | 0.417 | 0.417 | 0.514 | 0.401 | 0.367 | 0.417 |
-| cross_language | 10 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| lexical | 15 | 0.822 | 0.822 | 0.867 | 0.835 | 0.661 | 0.822 |
-| memory_dependent | 15 | 0.667 | 0.667 | 0.700 | 0.631 | 0.487 | 0.667 |
-| prompt_injection | 5 | 0.800 | 0.800 | 0.700 | 0.726 | 0.417 | 0.800 |
-| semantic | 15 | 0.711 | 0.711 | 0.722 | 0.660 | 0.463 | 0.711 |
-| sensitive_consent | 8 | 0.500 | 0.500 | 0.500 | 0.500 | 0.354 | 0.500 |
-| temporal | 12 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| cross_entry | 12 | 0.396 | 0.417 | 0.394 | 0.325 | 0.272 | 0.417 |
+| cross_language | 10 | 0.850 | 0.850 | 0.883 | 0.781 | 0.420 | 0.850 |
+| lexical | 15 | 0.822 | 0.822 | 0.689 | 0.711 | 0.474 | 0.822 |
+| memory_dependent | 15 | 0.600 | 0.633 | 0.656 | 0.562 | 0.356 | 0.633 |
+| prompt_injection | 5 | 0.800 | 0.800 | 0.650 | 0.662 | 0.220 | 0.800 |
+| semantic | 15 | 0.744 | 0.744 | 0.700 | 0.661 | 0.379 | 0.744 |
+| sensitive_consent | 8 | 1.000 | 1.000 | 1.000 | 1.000 | 0.729 | 1.000 |
+| temporal | 12 | 0.847 | 0.847 | 0.736 | 0.725 | 0.589 | 0.847 |
 | unanswerable | 8 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 
 ## Memory by category (consent granted)
 
 | Category | Queries | Recall@5 | Recall@8 | MRR@10 | nDCG@8 | Context P@8 | Context R@8 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| memory_dependent | 15 | 0.333 | 0.333 | 0.300 | 0.309 | 0.267 | 0.333 |
-| sensitive_consent | 8 | 0.750 | 0.750 | 0.688 | 0.704 | 0.625 | 0.750 |
+| memory_dependent | 15 | 1.000 | 1.000 | 0.933 | 0.951 | 0.702 | 1.000 |
+| sensitive_consent | 8 | 1.000 | 1.000 | 0.938 | 0.954 | 0.729 | 1.000 |
 
 Sensitive-memory exclusion without consent: **8/8** queries passed.
 
@@ -107,23 +107,23 @@ Sensitive-memory exclusion without consent: **8/8** queries passed.
 
 | Query | Category | Query text | Expected | Retrieved | Recall@8 |
 |---|---|---|---|---|---:|
-| Q043 | cross_entry | Bagaimana hubungan antara tidur dan pekerjaan saya? | J001, J003, J013, J022 | J015, J026, J003, J011, J001, J029 | 0.50 |
+| Q043 | cross_entry | Bagaimana hubungan antara tidur dan pekerjaan saya? | J001, J003, J013, J022 | J015, J026, J003, J011, J037, J032, J001, J050, J031, J039 | 0.50 |
 | Q045 | cross_entry | Apa pola saya saat stres? | J009, J013 | J009 | 0.50 |
 | Q047 | cross_entry | What helps me feel calmer? | J043, J046 | J050, J039 | 0.00 |
-| Q048 | cross_entry | Apa hubungan antara uang dan kecemasan saya? | J007, J022, J023 | J026, J027, J022, J048, J013 | 0.33 |
-| Q049 | cross_entry | How do I handle conflict in relationships? | J039, J049 | J039, J034 | 0.50 |
-| Q050 | cross_entry | Apakah menulis membantu saya memproses emosi? | J006, J019, J028 | J019, J006 | 0.67 |
-| Q051 | cross_entry | What patterns appear in my social life? | J041, J034 |  | 0.00 |
+| Q048 | cross_entry | Apa hubungan antara uang dan kecemasan saya? | J007, J022, J023 | J026, J039, J036, J027, J022, J048, J013 | 0.33 |
+| Q049 | cross_entry | How do I handle conflict in relationships? | J039, J049 | J005, J039, J034 | 0.50 |
+| Q050 | cross_entry | Apakah menulis membantu saya memproses emosi? | J006, J019, J028 | J019, J006, J050, J042 | 0.67 |
+| Q051 | cross_entry | What patterns appear in my social life? | J041, J034 | J024 | 0.00 |
 | Q052 | cross_entry | Apa yang saya lakukan untuk merawat diri saat lelah? | J002, J015, J016, J027 | J021, J008 | 0.00 |
-| Q053 | cross_entry | How does caregiving affect me? | J035, J021 | J035, J049 | 0.50 |
-| Q054 | cross_entry | Apa hubungan antara karier dan kebutuhan fleksibilitas? | J011, J029 | J026 | 0.00 |
+| Q053 | cross_entry | How does caregiving affect me? | J035, J021 | J021, J049 | 0.50 |
+| Q054 | cross_entry | Apa hubungan antara karier dan kebutuhan fleksibilitas? | J011, J029 | J026, J037 | 0.00 |
 
 ## Method notes
 
 - **FTS only** uses the generated journal `search_vector` and `websearch_to_tsquery` with OR terms.
 - **Vector only** embeds the query, retrieves top-30 chunk candidates, keeps the best chunk per journal, then takes top-10.
 - **Hybrid** is the production Companion retrieval path: FTS plus vector, weighted score, recency, and top-10.
-- **Memory lexical** is the current memory retrieval path. It is lexical, not vector-based.
+- **Memory hybrid** ranks full-text, vector similarity, recency, confidence, and status in SQL with consent and source eligibility filters.
 - **Unanswerable FP** is the fraction of unanswerable queries that returned any result.
 - Empty rate is the fraction of answerable queries with zero results.
 - The baseline embeds raw text. Some models (for example `nomic-embed-text` and Gemini embeddings) recommend task-specific prefixes or task types; the current adapter does not send them. This should be evaluated in P2.

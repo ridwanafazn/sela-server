@@ -584,6 +584,152 @@ func (r *Repository) RetrievalCandidates(ctx context.Context, userID string, lim
 	return memories, nil
 }
 
+// MemoryForEmbedding returns the current content and version metadata for one
+// memory. It is used by the embedding worker.
+func (r *Repository) MemoryForEmbedding(ctx context.Context, memoryID string) (*Memory, error) {
+	var memory Memory
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT id, user_id, content, category, sensitivity, status, confidence,
+		        source_count, supersedes_memory_id, last_confirmed_at, created_at,
+		        updated_at, deleted_at
+		 FROM personal_memories
+		 WHERE id = ? AND deleted_at IS NULL`,
+		memoryID,
+	).Scan(&memory).Error; err != nil {
+		return nil, fmt.Errorf("load memory for embedding: %w", err)
+	}
+	if memory.ID == "" {
+		return nil, gorm.ErrRecordNotFound
+	}
+	return &memory, nil
+}
+
+// UpsertMemoryEmbedding stores one vector keyed by memory and model. The
+// content hash prevents a stale vector from being paired with newer content.
+func (r *Repository) UpsertMemoryEmbedding(ctx context.Context, memoryID, userID, model, content, vector string) error {
+	id, err := ids.New()
+	if err != nil {
+		return err
+	}
+	if err := r.db.WithContext(ctx).Exec(
+		`INSERT INTO memory_embeddings
+		 (id, user_id, memory_id, embedding_model, content_hash, embedding, created_at)
+		 VALUES (?, ?, ?, ?, md5(?), ?::vector, now())
+		 ON CONFLICT (memory_id, embedding_model) DO UPDATE
+		 SET embedding = EXCLUDED.embedding,
+		     content_hash = EXCLUDED.content_hash,
+		     created_at = EXCLUDED.created_at
+		 WHERE memory_embeddings.content_hash IS DISTINCT FROM EXCLUDED.content_hash`,
+		id, userID, memoryID, model, content, vector,
+	).Error; err != nil {
+		return fmt.Errorf("upsert memory embedding: %w", err)
+	}
+	return nil
+}
+
+// HybridRetrievalCandidates ranks eligible memories in SQL using full-text
+// rank, vector similarity, recency, confidence, and status.
+func (r *Repository) HybridRetrievalCandidates(
+	ctx context.Context,
+	userID, textQuery, vector, model string,
+	limit int,
+) ([]RetrievedMemory, error) {
+	var memories []RetrievedMemory
+	if err := r.db.WithContext(ctx).Raw(
+		`WITH q AS (SELECT ?::vector AS v),
+		 base AS (
+		   SELECT m.id, m.content, m.category, m.sensitivity, m.status,
+		          COALESCE(m.confidence, 0) AS confidence, m.updated_at,
+		          ts_rank_cd(m.search_vector, websearch_to_tsquery('simple', ?)) AS text_score,
+		          CASE
+		            WHEN me.embedding IS NULL THEN 0
+		            ELSE GREATEST(0, LEAST(1, 1 - (me.embedding <=> q.v)))
+		          END AS vector_score
+		   FROM personal_memories m
+		   CROSS JOIN q
+		   LEFT JOIN memory_embeddings me
+		     ON me.memory_id = m.id
+		     AND me.embedding_model = ?
+		     AND me.content_hash = md5(m.content)
+		   WHERE m.user_id = ? AND m.deleted_at IS NULL
+		     AND m.status IN ('active', 'candidate')
+		     AND (
+		       m.sensitivity = 'normal'
+		       OR EXISTS (
+		         SELECT 1 FROM memory_consents mc
+		         WHERE mc.user_id = m.user_id
+		           AND mc.scope = 'sensitive_memory'
+		           AND mc.granted = true
+		           AND mc.revoked_at IS NULL
+		       )
+		     )
+		     AND (
+		       m.status = 'active'
+		       OR EXISTS (
+		         SELECT 1 FROM memory_sources ms
+		         LEFT JOIN journals j ON j.id = ms.journal_id
+		         LEFT JOIN messages msg ON msg.id = ms.message_id
+		         LEFT JOIN conversations c ON c.id = msg.conversation_id
+		         WHERE ms.memory_id = m.id
+		           AND (
+		             (ms.journal_id IS NOT NULL AND j.status = 'active' AND j.deleted_at IS NULL)
+		             OR (ms.message_id IS NOT NULL AND msg.id IS NOT NULL AND c.deleted_at IS NULL)
+		           )
+		       )
+		     )
+		 ),
+		 normalized AS (
+		   SELECT base.*,
+		          COALESCE(text_score / NULLIF(MAX(text_score) OVER (), 0), 0) AS text_norm
+		   FROM base
+		 ),
+		 ranked AS (
+		   SELECT normalized.*,
+		          0.55 * vector_score
+		          + 0.35 * text_norm
+		          + 0.10 * POWER(0.5, GREATEST(0, EXTRACT(EPOCH FROM (now() - updated_at)) / 86400) / 90)
+		          + CASE WHEN status = 'active' THEN 0.10 ELSE -0.05 END
+		          + confidence * 0.05 AS score
+		   FROM normalized
+		 )
+		 SELECT id, content, category, sensitivity, status, confidence, updated_at,
+		        score, vector_score, text_score
+		 FROM ranked
+		 WHERE vector_score >= 0.35 OR text_score > 0
+		 ORDER BY score DESC, updated_at DESC, id DESC
+		 LIMIT ?`,
+		vector, textQuery, model, userID, limit,
+	).Scan(&memories).Error; err != nil {
+		return nil, fmt.Errorf("hybrid memory candidates: %w", err)
+	}
+	return memories, nil
+}
+
+// EmbeddingBackfillTarget identifies one memory that needs an embedding job.
+type EmbeddingBackfillTarget struct {
+	ID      string
+	UserID  string
+	Content string
+}
+
+// EmbeddingBackfillTargets pages non-deleted active and candidate memories.
+func (r *Repository) EmbeddingBackfillTargets(ctx context.Context, afterID string, limit int) ([]EmbeddingBackfillTarget, error) {
+	var targets []EmbeddingBackfillTarget
+	query := `SELECT id, user_id, content FROM personal_memories
+	          WHERE deleted_at IS NULL AND status IN ('active', 'candidate')`
+	args := []any{}
+	if afterID != "" {
+		query += ` AND id > ?::uuid`
+		args = append(args, afterID)
+	}
+	query += ` ORDER BY id LIMIT ?`
+	args = append(args, limit)
+	if err := r.db.WithContext(ctx).Raw(query, args...).Scan(&targets).Error; err != nil {
+		return nil, fmt.Errorf("memory embedding backfill targets: %w", err)
+	}
+	return targets, nil
+}
+
 // GetConsent returns one scoped consent record.
 func (r *Repository) GetConsent(ctx context.Context, userID, scope string) (*Consent, error) {
 	var consent Consent

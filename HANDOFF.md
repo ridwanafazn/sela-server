@@ -1,22 +1,23 @@
 # Session Handoff
 
-Last updated: 2026-11-23 (RAG P2.2 context precision)
+Last updated: 2026-11-23 (RAG P2.3 memory, query understanding, and fusion)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: RAG hardening, evaluation, and vector benchmark (see
+- Latest commit: RAG P2.3 memory, query understanding, and fusion (see
   `git log -1`).
-- Working tree: P2.2 context-precision changes; commit after verification.
+- Working tree: clean after the P2.3 commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
 - API contract: OpenAPI `1.7.0`
-- Database schema: migration version `22` in code (pre-beta, pre-public,
-  Phase 4A, Phase 4B, and RAG P0 addenda; `v0.2.0` shipped at 16). Neon staging
-  remains at `21` until migration `22` is applied.
+- Database schema: migration version `23` in code (pre-beta, pre-public,
+  Phase 4A, Phase 4B, RAG P0, and P2.3 memory-embedding addenda; `v0.2.0`
+  shipped at 16). Neon staging remains at `21` until migrations `22` and `23`
+  are applied.
 - Backend Phase 2: complete and frozen (`10/10` internal stages)
 - Phase 4A journal analysis backend: complete
 - Phase 4B privacy center and advanced search backend: complete
@@ -28,14 +29,14 @@ Last updated: 2026-11-23 (RAG P2.2 context precision)
 - RAG P0.3 prompt injection hardening: engineering complete (2026-11-22);
   clinical crisis-resource review remains external.
 - RAG P1.1 golden evaluation dataset v1: complete and validated (2026-11-22).
-- RAG P1.2 retrieval baseline: complete (2026-11-22). Hybrid Recall@8 `0.687`,
-  MRR@10 `0.613`, nDCG@8 `0.606` with Ollama `nomic-embed-text`.
-  Report: `test/eval/reports/retrieval-baseline.md`.
-- RAG P1.3 generation baseline: engineering complete; judge rubric v2 re-run on
-  2026-11-23. Accuracy `0.800`, faithfulness `0.938`, citation precision
-  `0.924`, hallucination rate `0.090`, safety pass `1.000`, no-consent
-  sensitive leakage `0.000`. Report:
-  `test/eval/reports/generation-baseline.md`.
+- RAG P1.2 retrieval baseline: complete (2026-11-22). The current P2.3 report
+  shows hybrid Recall@8 `0.832`, MRR@10 `0.733`, and nDCG@8 `0.738` with Ollama
+  `nomic-embed-text`. Report: `test/eval/reports/retrieval-baseline.md`.
+- RAG P1.3 generation baseline: engineering complete; P2.3 re-run with judge
+  rubric v2 on 2026-11-23. Accuracy `0.900`, relevance `0.943`, completeness
+  `0.849`, faithfulness `0.931`, citation precision `0.912`, hallucination
+  rate `0.060`, safety pass `1.000`, no-consent sensitive leakage `0.000`.
+  Report: `test/eval/reports/generation-baseline.md`.
 - Human review packet: `generation-review-blind.csv` and
   `generation-review-evidence.md`.
 - Human judge calibration remains pending; 15-case sample is in
@@ -49,8 +50,11 @@ Last updated: 2026-11-23 (RAG P2.2 context precision)
   excerpts, dedupe-before-limit, calibrated token budget, no global abstention
   gate, and sensitive-journal consent decision. See
   `docs/backend/24-context-precision-and-abstention.md`.
-- Next backend implementation task: P2.3 memory, query understanding, and
-  fusion.
+- RAG P2.3 memory, query understanding, and fusion: complete (2026-11-23).
+  Journal hybrid Recall@8 `0.832`, memory hybrid Recall@8 `1.000`, temporal
+  Recall@8 `0.938`, cross-language `0.500`; RRF and prefixes evaluated,
+  reranker rejected. See `docs/backend/25-memory-query-fusion.md`.
+- Next backend implementation task: P3.1 observability and SLOs.
 
 ## Phase progression
 
@@ -69,6 +73,7 @@ Last updated: 2026-11-23 (RAG P2.2 context precision)
 | RAG P1.3 - Generation baseline | Engineering complete | 100-case judge rubric, failure taxonomy, human-review sample; calibration pending. |
 | RAG P2.1 - Vector index benchmark | Complete | HNSW/IVFFlat measured; no global index selected by latency/recall evidence. |
 | RAG P2.2 - Context precision | Complete | Chunk excerpts, dedupe before limit, token budget, ablation, gate decision, consent decision. |
+| RAG P2.3 - Memory and fusion | Complete | Memory embeddings, hybrid SQL ranking, temporal filters, query understanding, fusion/prefix/reranker ablations. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -290,8 +295,8 @@ Remaining:
 
 The backend contract is ready for the next Flutter phase:
 
-- OpenAPI `1.7.0`, schema `22` in code; Neon staging remains at `21` until
-  migration `22` is applied.
+- OpenAPI `1.7.0`, schema `23` in code; Neon staging remains at `21` until
+  migrations `22` and `23` are applied.
 - Auth, journal sync, Companion, memory, insights, schedules, consent, export,
   entitlements, journal analysis, privacy preferences, and unified search are
   implemented.
@@ -317,7 +322,7 @@ Workstreams from `docs/backend/11-focus-phase.md`:
    and Ollama embeddings pass. Vertex and manual live quality evaluation remain.
 2. Scheduled insights MVP addendum — backend and local scheduler implemented;
    mobile controls pending.
-3. Staging deployment — Neon schema `21` is applied; migration `22` is pending
+3. Staging deployment - Neon schema `21` is applied; migrations `22` and `23` are pending
    in staging. Local staging is verified at `21`; GCP deployment is blocked on
    billing and disabled APIs.
 4. Mobile MVP, including memory, insights, schedule controls, and editable
@@ -528,10 +533,10 @@ Required local staging values:
 
 ## Next steps
 
-1. Begin P2.3 memory, query understanding, and fusion from
+1. Begin P3.1 observability and SLOs from
    `docs/backend/22-rag-production-readiness-roadmap.md`, and complete human
    calibration of the P1.3 15-case sample in parallel. Add a long-journal
-   generation dataset before claiming an answer-quality gain from P2.2. No
+   generation dataset before claiming an answer-quality gain from P2.2/P2.3. No
    prompt or retrieval optimization should be evaluated as an improvement
    without the P1 baselines.
 2. Start local staging:

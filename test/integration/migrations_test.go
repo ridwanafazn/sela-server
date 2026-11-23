@@ -225,6 +225,63 @@ func TestJournalEmbeddingsVersionColumns(t *testing.T) {
 	}
 }
 
+func TestMemoryEmbeddingsTable(t *testing.T) {
+	db, _ := testdb.New(t)
+	ctx := context.Background()
+	userID := uuid.NewString()
+	exec(t, db,
+		`INSERT INTO users (id, email, password_hash) VALUES ($1, $2, $3)`,
+		userID, "memory-embedding@example.com", "hash",
+	)
+
+	var columns int
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT count(*)
+		 FROM information_schema.columns
+		 WHERE table_name = 'memory_embeddings'
+		   AND column_name IN ('embedding', 'embedding_model', 'content_hash')
+		   AND is_nullable = 'NO'`,
+	).Scan(&columns); err != nil {
+		t.Fatalf("read memory embedding columns: %v", err)
+	}
+	if columns != 3 {
+		t.Errorf("memory embedding columns = %d, want 3", columns)
+	}
+	assertIndexesExist(t, db, "memory_embeddings", []string{"memory_embeddings_user_model_idx"})
+
+	memoryID := uuid.NewString()
+	exec(t, db,
+		`INSERT INTO personal_memories (id, user_id, content, confidence, source_count)
+		 VALUES ($1, $2, 'The user prefers concise answers.', 0.9, 0)`,
+		memoryID, userID,
+	)
+	embeddingID := uuid.NewString()
+	exec(t, db,
+		`INSERT INTO memory_embeddings
+		 (id, user_id, memory_id, embedding_model, content_hash, embedding)
+		 VALUES ($1, $2, $3, 'text-embedding-004', md5('The user prefers concise answers.'), $4::vector)`,
+		embeddingID, userID, memoryID, vectorLiteral(768),
+	)
+
+	var dimensions int
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT vector_dims(embedding) FROM memory_embeddings WHERE id = $1`, embeddingID,
+	).Scan(&dimensions); err != nil {
+		t.Fatalf("read memory embedding dimensions: %v", err)
+	}
+	if dimensions != 768 {
+		t.Errorf("memory embedding dimensions = %d, want 768", dimensions)
+	}
+
+	_, err := db.SQL.ExecContext(ctx,
+		`INSERT INTO memory_embeddings
+		 (id, user_id, memory_id, embedding_model, content_hash, embedding)
+		 VALUES ($1, $2, $3, 'text-embedding-004', md5('The user prefers concise answers.'), $4::vector)`,
+		uuid.NewString(), userID, memoryID, vectorLiteral(768),
+	)
+	requirePgError(t, err, "23505", "memory_embeddings_memory_model_key")
+}
+
 func TestAuthRateLimitTable(t *testing.T) {
 	db, _ := testdb.New(t)
 
