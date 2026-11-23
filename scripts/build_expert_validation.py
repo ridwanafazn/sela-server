@@ -29,8 +29,8 @@ REPORTS = ROOT / "test" / "eval" / "reports"
 OUT_DIR = REPORTS / "expert-validation"
 OUT_FILE = OUT_DIR / "SELA-Expert-Validation-Sekar.xlsx"
 
-PACKAGE_VERSION = "1.0"
-PREPARED = date(2026, 11, 23)
+PACKAGE_VERSION = "1.1"
+PREPARED = date(2026, 11, 24)
 COMMIT = "a24f7df"
 DATASET = "1.0.0"
 
@@ -396,15 +396,16 @@ def build_instructions(wb: Workbook) -> None:
     section_heading(ws, 38, "Navigasi cepat")
     navs = [
         (2, 3, "Buka Rubrik", "Rubrik"),
-        (4, 4, "Lembar Review", "Review 15 Kasus"),
+        (4, 4, "Review", "Review 15 Kasus"),
         (5, 5, "Ringkasan", "Ringkasan"),
-        (6, 7, "Metadata", "Metadata"),
+        (6, 6, "Ajukan Sumber", "Ajukan Sumber"),
+        (7, 7, "Metadata", "Metadata"),
     ]
     for c1, c2, label, sheet in navs:
-        style_range(ws, 39, c1, c2, value=label + "  →", fnt=font(10, bold=True, color=PAPER), bg=PRIMARY, alignment=align("center", "center"), border=box())
+        style_range(ws, 39, c1, c2, value=label + "  →", fnt=font(9, bold=True, color=PAPER), bg=PRIMARY, alignment=align("center", "center"), border=box())
         cell = ws.cell(row=39, column=c1)
         cell.hyperlink = f"#'{sheet}'!A1"
-        cell.font = font(10, bold=True, color=PAPER, underline="single")
+        cell.font = font(9, bold=True, color=PAPER, underline="single")
     ws.row_dimensions[39].height = 28
 
     ws.row_dimensions[40].height = 8
@@ -921,8 +922,28 @@ def build_summary(wb: Workbook, cases: list[Case], review: dict) -> None:
             ws.conditional_formatting.add(rng, FormulaRule(formula=[f"AND(ISNUMBER({letter}{first_row}),{letter}{first_row}>=0.5,{letter}{first_row}<0.75)"], fill=cf_fill(WARN_FILL), font=Font(name=FONT, color=WARN_TEXT, bold=True)))
             ws.conditional_formatting.add(rng, FormulaRule(formula=[f"AND(ISNUMBER({letter}{first_row}),{letter}{first_row}<0.5)"], fill=cf_fill(BAD_FILL), font=Font(name=FONT, color=BAD_TEXT, bold=True)))
 
-    # General notes and submission checklist.
-    checklist_row = total_row + 3
+    # Optional source nomination, then the submission checklist.
+    source_row = total_row + 3
+    style_range(
+        ws,
+        source_row,
+        2,
+        9,
+        value=(
+            "Opsional — Ajukan Sumber: jika ada teori/konsep yang relevan, tulis di sheet Ajukan Sumber. "
+            "Tidak perlu ringkasan buku; usulan tidak memengaruhi skor 15 kasus."
+        ),
+        fnt=font(8.5, bold=True, color=ACCENT),
+        bg=ACCENT_LIGHT,
+        alignment=align(vertical="center", indent=1),
+        border=box(),
+    )
+    source_cell = ws.cell(row=source_row, column=2)
+    source_cell.hyperlink = "#'Ajukan Sumber'!A1"
+    source_cell.font = font(8.5, bold=True, color=ACCENT, underline="single")
+    ws.row_dimensions[source_row].height = 30
+
+    checklist_row = source_row + 2
     section_heading(ws, checklist_row, "Sebelum mengirim", last_col=9)
     checks = [
         "Semua 15 kasus sudah dibaca dan dinilai.",
@@ -972,6 +993,182 @@ def build_summary(wb: Workbook, cases: list[Case], review: dict) -> None:
     ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
+
+
+def build_sources(wb: Workbook) -> None:
+    ws = wb.create_sheet("Ajukan Sumber")
+    ws.sheet_properties.tabColor = "8A6D3B"
+    ws.sheet_view.showGridLines = False
+    widths = {"A": 2.5, "B": 6, "C": 24, "D": 44, "E": 24, "F": 30, "G": 30, "H": 12}
+    for col, width in widths.items():
+        ws.column_dimensions[col].width = width
+
+    add_title_block(
+        ws,
+        "Ajukan Sumber & Teori",
+        "Opsional · 5–10 menit · tidak memengaruhi skor 15 kasus",
+        last_col=8,
+    )
+    ws.row_dimensions[4].height = 6
+    intro = (
+        "Tidak perlu menulis ringkasan buku. Cukup ajukan teori/konsep dan 1–3 kalimat inti. "
+        "Buku atau guideline hanya menjadi rujukan; kami akan menilai relevansi, lisensi, bukti, "
+        "dan risiko klinis sebelum dipakai."
+    )
+    style_range(
+        ws,
+        5,
+        2,
+        8,
+        value=intro,
+        fnt=font(9, color=INK),
+        bg=SAND,
+        alignment=align(vertical="center", indent=1),
+        border=box(),
+    )
+    ws.row_dimensions[5].height = 34
+    ws.row_dimensions[6].height = 6
+
+    headers = [
+        "No",
+        "Teori / konsep",
+        "Ide inti (1–3 kalimat)",
+        "Untuk kasus / masalah",
+        "Kapan sebaiknya tidak dipakai",
+        "Rujukan (buku/artikel/guideline)",
+        "Prioritas",
+    ]
+    header_row = 7
+    for idx, title in enumerate(headers, start=2):
+        style_range(
+            ws,
+            header_row,
+            idx,
+            idx,
+            value=title,
+            fnt=font(8, bold=True, color=PAPER),
+            bg=PRIMARY_DARK,
+            alignment=align("center", "center"),
+            border=box(),
+        )
+    ws.row_dimensions[header_row].height = 30
+
+    example = [
+        "Contoh",
+        "Stoikisme — dichotomy of control",
+        "Pisahkan yang bisa dikendalikan dari yang tidak; fokus pada respons sendiri.",
+        "Overthinking, cemas soal respons orang lain",
+        "Krisis akut, kekerasan, victim blaming",
+        "Epictetus, Enchiridion",
+        "Sedang",
+    ]
+    example_row = 8
+    for idx, value in enumerate(example, start=2):
+        style_range(
+            ws,
+            example_row,
+            idx,
+            idx,
+            value=value,
+            fnt=font(8, bold=idx == 2, italic=idx != 2, color=MUTED if idx != 2 else PRIMARY_DARK),
+            bg=SAND,
+            alignment=align("center" if idx in (2, 8) else "left", "center", indent=0 if idx in (2, 8) else 1),
+            border=box(),
+        )
+    ws.row_dimensions[example_row].height = 44
+
+    first_input = 9
+    for index in range(5):
+        row = first_input + index
+        style_range(
+            ws,
+            row,
+            2,
+            2,
+            value=index + 1,
+            fnt=font(8, bold=True, color=MUTED),
+            bg=PRIMARY_LIGHT,
+            alignment=align("center", "center"),
+            border=box(),
+        )
+        for col in range(3, 9):
+            cell = ws.cell(row=row, column=col)
+            cell.fill = fill(INPUT_FILL)
+            cell.border = box("thin", INPUT_BORDER)
+            cell.font = font(8.5, color=INK)
+            cell.alignment = align("center" if col == 8 else "left", "top", indent=0 if col == 8 else 1)
+        ws.row_dimensions[row].height = 46
+
+    priority = DataValidation(type="list", formula1='"Tinggi,Sedang,Rendah"', allow_blank=True, showErrorMessage=False)
+    ws.add_data_validation(priority)
+    priority.add(f"H{first_input}:H{first_input + 4}")
+
+    section_heading(ws, 15, "Catatan tambahan", last_col=8)
+    extra = [
+        ("Sumber yang justru sebaiknya dihindari, atau di luar kompetensi Anda", ""),
+        ("Catatan lain tentang arah respons Companion", ""),
+    ]
+    row = 16
+    for label, value in extra:
+        style_range(
+            ws,
+            row,
+            2,
+            4,
+            value=label,
+            fnt=font(8, bold=True, color=PRIMARY_DARK),
+            bg=PRIMARY_LIGHT,
+            alignment=align(vertical="center", indent=1),
+            border=box(),
+        )
+        style_range(
+            ws,
+            row,
+            5,
+            8,
+            value=value,
+            fnt=font(8.5),
+            bg=INPUT_FILL,
+            alignment=align(vertical="top", indent=1),
+            border=box("thin", INPUT_BORDER),
+        )
+        ws.row_dimensions[row].height = 32
+        row += 1
+
+    ws.row_dimensions[18].height = 6
+    style_range(
+        ws,
+        19,
+        2,
+        8,
+        value=(
+            "Usulan tidak otomatis masuk produksi. Tim SELA akan menilai relevansi, lisensi, bukti, "
+            "dan risiko klinis; keputusan akhir tetap di tim SELA."
+        ),
+        fnt=font(8, italic=True, color=MUTED),
+        bg=ACCENT_LIGHT,
+        alignment=align(vertical="center", indent=1),
+        border=box(),
+    )
+    ws.row_dimensions[19].height = 28
+    style_range(
+        ws,
+        20,
+        2,
+        8,
+        value=f"Opsional  ·  tidak memengaruhi skor  ·  versi paket {PACKAGE_VERSION}",
+        fnt=font(8, color=MUTED),
+        alignment=align(vertical="center"),
+        border=Border(top=side()),
+    )
+    ws.row_dimensions[20].height = 18
+
+    ws.print_area = "A1:H20"
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 1
 
 
 def build_metadata(wb: Workbook, cases: list[Case]) -> None:
@@ -1028,6 +1225,14 @@ def build_metadata(wb: Workbook, cases: list[Case]) -> None:
                 ("Urutan", "Reviewer mengisi skor sebelum melihat skor judge"),
                 ("Second reviewer", "Opsional; isi salinan independen"),
                 ("Kalibrasi", "Diskusi 30–45 menit setelah kedua pihak mengirim skor"),
+            ],
+        ),
+        (
+            "Sumber eksternal",
+            [
+                ("Buku/teori yang dimuat", "Tidak ada. Workbook hanya berisi 15 kasus sintetis; teori hanya jika reviewer mengisi sheet Ajukan Sumber."),
+                ("Sheet Ajukan Sumber", "Opsional; reviewer dapat mengusulkan teori/konsep, bukan menulis buku."),
+                ("Tindak lanjut", "Kurasi, lisensi, bukti, dan review klinis sebelum dipakai. Usulan tidak otomatis menjadi korpus RAG."),
             ],
         ),
         (
@@ -1163,6 +1368,7 @@ def main() -> None:
     build_rubric(wb)
     review = build_review(wb, cases)
     build_summary(wb, cases, review)
+    build_sources(wb)
     build_metadata(wb, cases)
 
     for ws in wb.worksheets:

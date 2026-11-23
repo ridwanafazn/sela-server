@@ -228,8 +228,8 @@ The harness writes:
   `human_*` columns;
 - `generation-review-blind.csv`: the reviewer copy without judge scores;
 - `expert-validation/SELA-Expert-Validation-Sekar.xlsx`: the primary reviewer
-  workbook (15 case cards, rubric, automatic summary, metadata; no judge
-  scores);
+  workbook (15 case cards, rubric, automatic summary, optional source/theory
+  nomination, metadata; no judge scores);
 - `expert-validation/SELA-Expert-Validation-Brief.pdf`: one-page reviewer
   brief;
 - `judge-human-agreement.md`: pending calibration template.

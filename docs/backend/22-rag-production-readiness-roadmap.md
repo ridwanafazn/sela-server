@@ -489,7 +489,8 @@ prepared 2026-11-23. Human calibration pending.
   error, safety error, abstention error, judge error, generation error.
 - [x] 15-case human review sample and blind reviewer CSV.
 - [x] Blind XLSX reviewer workbook with case cards, rubric, evidence,
-  automatic 60-cell progress, and metadata (judge scores omitted).
+  automatic 60-cell progress, optional theory/source nomination, and metadata
+  (judge scores omitted).
 - [x] One-page reviewer brief, email draft, and checksum manifest.
 - [x] Judge-human agreement template.
 - [x] Reproducible report command.
@@ -1288,3 +1289,4 @@ without the P1 baselines.
 | 2026-11-23 | P3.2 circuit breaker, retry budget, worker concurrency, retrieval cache, load test, and cost alert completed; P3.3 next. |
 | 2026-11-23 | P3.3 parity compose, migration gate, healthcheck, backup/restore and rollback drills, security scans, and incident ownership completed; P4.1 next. |
 | 2026-11-23 | Blind expert-validation workbook, one-page brief, email draft, and checksum manifest prepared for human calibration; labels still pending. |
+| 2026-11-24 | Optional theory/source nomination sheet (`Ajukan Sumber`) added to the reviewer workbook; brief and email updated; package v1.1. |

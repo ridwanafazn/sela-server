@@ -12,6 +12,8 @@ Saya lampirkan:
 
 Estimasi 45–60 menit dan bisa dibagi dua sesi. Semua data sintetis; tidak ada jurnal atau identitas pengguna nyata. Skor judge disembunyikan agar penilaian tidak terpengaruh.
 
+Kalau ada teori/konsep atau buku yang menurut Anda relevan, silakan tulis di sheet **Ajukan Sumber**. Tidak perlu ringkasan lengkap; cukup ide inti, kapan dipakai, dan kapan sebaiknya tidak dipakai.
+
 Jika bersedia, mohon isi nama/tanggal di sheet **Ringkasan**, pastikan status menunjukkan **60/60**, lalu simpan sebagai `SELA-Expert-Validation-Sekar-YYYYMMDD.xlsx` dan kirim kembali. Saya juga terbuka untuk sesi kalibrasi 30–45 menit setelah skor terkumpul.
 
 Terima kasih.

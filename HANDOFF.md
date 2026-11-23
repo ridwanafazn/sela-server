@@ -1,13 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-11-23 (expert validation packet)
+Last updated: 2026-11-24 (expert validation source nomination)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: expert validation packet (see `git log -1`).
-- Working tree: clean after the expert validation packet commit.
+- Latest commit: expert validation source nomination (see `git log -1`).
+- Working tree: clean after the source nomination commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -40,7 +40,8 @@ Last updated: 2026-11-23 (expert validation packet)
   primary blind workbook `SELA-Expert-Validation-Sekar.xlsx`, the one-page
   `SELA-Expert-Validation-Brief.pdf`, an email draft, and a README with
   checksums. The workbook has 15 case cards, rubric, automatic 60-cell
-  progress, and metadata; judge scores are omitted.
+  progress, an optional `Ajukan Sumber` sheet for theory/source nominations,
+  and metadata; judge scores are omitted.
 - Human judge calibration remains pending. Raw source artifacts remain
   `generation-review-blind.csv` and `generation-review-evidence.md`; the
   15-case summary is `generation-review-sample.md`.

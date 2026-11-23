@@ -417,7 +417,8 @@ parse error (Q079); the main run has none.
 
 - Blind XLSX reviewer workbook for the 15-case generation calibration:
   case cards, rubric, journal/memory evidence, automatic 60-cell progress,
-  summary, and metadata. Judge scores are omitted.
+  summary, optional theory/source nomination sheet, and metadata. Judge scores
+  are omitted.
 - One-page reviewer brief (`SELA-Expert-Validation-Brief.pdf`), email draft,
   and README with SHA256 checksums.
 - `scripts/build_expert_validation.py` for reproducible workbook generation.
@@ -429,6 +430,25 @@ parse error (Q079); the main run has none.
 - Data validation accepts the documented 0/1 and 0–1 scales.
 - No judge score or `judge_*` column appears in the reviewer workbook.
 - Reviewer identity fields, notes, and the submission checklist are present.
+
+## Unreleased — Expert validation source nomination — 2026-11-24
+
+### Added
+
+- Optional `Ajukan Sumber` sheet in the reviewer workbook: theory/concept,
+  core idea, when to use, when not to use, reference, and priority.
+- Reviewer prompt clarifies that nominating a theory/concept is not writing a
+  book and does not affect the 15 calibration scores.
+- Brief, email draft, and README now invite optional source nominations.
+- Metadata documents that no external theory/book is preloaded and that
+  nominations require curation, licensing, evidence, and clinical review.
+
+### Verified
+
+- Workbook opens in Excel without repair and has six sheets.
+- The optional sheet is linked from the quick navigation and summary.
+- No judge score appears in the workbook.
+- Package version is `1.1`, dated 2026-11-24.
 
 ## Unreleased — B1 backend addendum — 2026-11-21
 
