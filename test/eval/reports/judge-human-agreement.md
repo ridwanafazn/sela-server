@@ -2,6 +2,9 @@
 
 Status: **PENDING HUMAN REVIEW**.
 Judge rubric: **v2**.
+Packet v1.2 delivered 2026-11-24; reviewer acknowledged and tentatively starts
+26–27 November 2026. No labels received yet. See
+`docs/backend/29-expert-validation.md`.
 
 The 15-case sample is in `generation-review-sample.md`.
 The primary reviewer instrument is

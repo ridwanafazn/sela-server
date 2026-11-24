@@ -94,10 +94,12 @@ setelah diskusi; perbedaan dibahas secara kualitatif.
 
 | File | SHA256 |
 |---|---|
-| `SELA-Expert-Validation-Sekar.xlsx` | `1C7FECEBE1A19067DC5C8892A67937FC0F31044ABB7F017ECB5C042E71BB36BA` |
+| `SELA-Expert-Validation-Sekar.xlsx` | `7AB2D7BE89691795C23DCFA6D0ED6D80F6A83ED7A650CDDD591AA38C05297B0F` |
 | `SELA-Expert-Validation-Brief.pdf` | `2229724C748719432A1FDCECF9ECC2581897456FFB924087D2D68C70B5B0E1B0` |
 | `email-draft.md` | `CFC4DC19A8DEAAF81B4B680BE9925C9BB79297411220E208F9C54B353FC1A5C1` |
 
+Checksum mengacu pada salinan yang dikirim. Membangun ulang workbook dengan
+skrip dapat menghasilkan checksum baru karena metadata file berubah.
 Checksum membantu memastikan file yang diterima sama dengan file yang
 dikirim. Verifikasi di PowerShell:
 

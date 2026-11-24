@@ -462,6 +462,22 @@ parse error (Q079); the main run has none.
   machines do not have the font installed.
 - Package version is `1.2`, dated 2026-11-24.
 
+## Unreleased — Expert validation status and LangChain decision — 2026-11-24
+
+### Added
+
+- `docs/backend/29-expert-validation.md`: reviewer packet status, sample
+  composition, decisions, judge baseline context, limitations, and the
+  post-review analysis plan.
+- `docs/backend/30-langchain-assessment.md`: LangChain/LangGraph fit assessment
+  and the decision not to adopt it in the production RAG path.
+
+### Changed
+
+- Reviewer packet v1.2 delivery and tentative 26–27 November start recorded.
+- Human labels remain pending; no agreement metrics are reported.
+- Docs index and roadmap now link the new records.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

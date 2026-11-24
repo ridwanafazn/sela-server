@@ -1,13 +1,14 @@
 # Session Handoff
 
-Last updated: 2026-11-24 (expert validation typography)
+Last updated: 2026-11-24 (expert validation status and LangChain decision)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: expert validation typography (see `git log -1`).
-- Working tree: clean after the typography commit.
+- Latest commit: expert validation status and LangChain decision (see
+  `git log -1`).
+- Working tree: clean after the documentation commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -42,9 +43,17 @@ Last updated: 2026-11-24 (expert validation typography)
   checksums. The workbook has 15 case cards, rubric, automatic 60-cell
   progress, an optional `Ajukan Sumber` sheet for theory/source nominations,
   and metadata; judge scores are omitted.
-- Human judge calibration remains pending. Raw source artifacts remain
-  `generation-review-blind.csv` and `generation-review-evidence.md`; the
-  15-case summary is `generation-review-sample.md`.
+- Human judge calibration remains pending. Packet v1.2 was delivered to the
+  reviewer on 2026-11-24; the reviewer acknowledged and tentatively starts
+  Thursday/Friday, 26–27 November 2026. No labels have been received. Raw
+  source artifacts remain `generation-review-blind.csv` and
+  `generation-review-evidence.md`; the 15-case summary is
+  `generation-review-sample.md`. Status and decisions:
+  `docs/backend/29-expert-validation.md`.
+- LangChain is **not adopted** for the production RAG path. Keep the Go RAG
+  core; any LangChain/LangGraph work must be an isolated, time-boxed
+  experiment with synthetic/consented data and no privacy bypass. See
+  `docs/backend/30-langchain-assessment.md`.
 - RAG P2.1 vector index benchmark: complete (2026-11-22). No global HNSW/IVFFlat
   index selected; see `docs/backend/23-vector-index-decision.md` and
   `test/eval/reports/vector-index-benchmark.md`.

@@ -402,7 +402,9 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
   (P2.3 re-run, judge rubric v2): accuracy `0.900`, faithfulness `0.931`,
   citation precision `0.912`, hallucination rate `0.060`, safety pass `1.000`,
   no-consent sensitive leakage `0.000`.
-- Human judge calibration is still pending; the 15-case sample is generated.
+- Human judge calibration is still pending; packet v1.2 was delivered on
+  2026-11-24 and the reviewer tentatively starts 26–27 November. See
+  `docs/backend/29-expert-validation.md`.
 - FTS-only, vector-only, hybrid, and memory-hybrid baselines exist in the
   retrieval report; no separate production RRF ablation exists.
 - Whole-journal vs chunk-level context is ablated on synthetic long journals;
@@ -414,6 +416,8 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
   and metrics endpoints are ready for staging deployment.
 - Hosted staging dashboard, external legal/privacy/security review, and a
   CGO-enabled race-detector run remain external gates.
+- Orchestration remains in the Go RAG core. LangChain is not adopted for the
+  production path; see `docs/backend/30-langchain-assessment.md`.
 
 ## 9. Evidence and Verification
 

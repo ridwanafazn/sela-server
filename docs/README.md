@@ -74,6 +74,8 @@ Use this order when documents disagree:
 | `backend/26-observability-and-slo.md` | Current | P3.1 metrics, tracing, SLOs, dashboard, alerts, and runbooks |
 | `backend/27-reliability-and-cost.md` | Current | P3.2 circuit breaker, retry budget, load test, worker concurrency, cache, and cost controls |
 | `backend/28-deployment-readiness.md` | Current | P3.3 parity compose, migration, backup/restore, rollback, secrets/network, scans, incident ownership |
+| `backend/29-expert-validation.md` | Current | Blind reviewer packet, human-calibration status, decisions, and analysis plan |
+| `backend/30-langchain-assessment.md` | Current | LangChain/LangGraph fit assessment and decision not to adopt in production |
 
 ## Sync to the mobile repository
 

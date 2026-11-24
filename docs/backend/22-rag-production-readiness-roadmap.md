@@ -2,9 +2,9 @@
 
 Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
-P3.1, P3.2, and P3.3 engineering checks complete. Human judge calibration remains
-pending. P4.1 is next, with hosted staging/external review gates still open.
-Scope: backend `sela-server`.
+P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
+delivered on 2026-11-24; human labels remain pending. P4.1 is next, with hosted
+staging/external review gates still open. Scope: backend `sela-server`.
 
 ## 1. Purpose
 
@@ -474,7 +474,8 @@ Report: `test/eval/reports/retrieval-baseline.md`.
 ### P1.3 - Generation Baseline and Judge Calibration
 
 Status: Engineering complete (2026-11-22). Blind reviewer workbook packet
-prepared 2026-11-23. Human calibration pending.
+v1.2 delivered 2026-11-24; reviewer tentatively starts 26–27 November. Human
+calibration pending; see `docs/backend/29-expert-validation.md`.
 
 **Objective:** Measure answer quality, grounding, and citation behavior.
 
@@ -1291,3 +1292,4 @@ without the P1 baselines.
 | 2026-11-23 | Blind expert-validation workbook, one-page brief, email draft, and checksum manifest prepared for human calibration; labels still pending. |
 | 2026-11-24 | Optional theory/source nomination sheet (`Ajukan Sumber`) added to the reviewer workbook; brief and email updated; package v1.1. |
 | 2026-11-24 | Reviewer workbook and brief switched to IBM Plex Sans with wider spacing and bundled OFL font files; package v1.2. |
+| 2026-11-24 | Packet v1.2 delivered; reviewer acknowledged and tentatively starts 26–27 November. LangChain assessed and not adopted for the production RAG path; see `docs/backend/29-expert-validation.md` and `docs/backend/30-langchain-assessment.md`. |

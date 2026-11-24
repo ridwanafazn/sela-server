@@ -1,0 +1,223 @@
+# Expert Validation and Human Calibration
+
+Date: 2026-11-24
+Status: Reviewer packet v1.2 delivered. Human labels pending.
+Scope: `test/eval` generation calibration; not a clinical review.
+
+## 1. Purpose
+
+This document records the human-calibration workstream for the Companion RAG
+evaluation. The goal is to compare a human reviewer's judgement with the LLM
+judge on 15 blind cases, not to validate a therapy protocol or a book corpus.
+
+## 2. Current status
+
+| Item | Status |
+|---|---|
+| Reviewer | Sekar (external) |
+| Packet version | `1.2` |
+| Delivered | 2026-11-24, around 10:11, via the agreed WhatsApp channel |
+| Reviewer response | Acknowledged; tentatively starts Thursday/Friday, 26–27 November 2026 |
+| Deadline | None; reviewer has current work commitments |
+| Labels received | **None as of 2026-11-24** |
+| Gate 1 | Not complete; do not mark human calibration done |
+| Next action | Wait for the returned workbook, then transcribe and compute agreement |
+
+The reviewer's tentative start is not a hard commitment. Do not send repeated
+reminders before 27 November unless the reviewer asks for help.
+
+### 2.1 Timeline
+
+| Date | Commit / event | Note |
+|---|---|---|
+| 2026-11-22 | P1.1–P1.3 | Golden dataset v1, retrieval baseline, generation baseline |
+| 2026-11-23 | `3ec18e0` | Blind 15-case reviewer packet v1.0 |
+| 2026-11-24 | `c0ef82b` | Optional `Ajukan Sumber` theory/source nomination; v1.1 |
+| 2026-11-24 | `c747966` | IBM Plex Sans, wider spacing, bundled fonts; v1.2 |
+| 2026-11-24 | WhatsApp delivery | Delivered as `SELA expert validation.xlsx` and `SELA expert validation brief.pdf`; canonical repo names are hyphenated. Reviewer acknowledged; tentative start 26–27 November |
+| 2026-11-24 | This document | Progress and decisions recorded |
+
+## 2.2 Packet verification
+
+- Workbook has six sheets and opens in Excel without repair.
+- 15 cards and 60 score cells are present.
+- Accuracy/safety validation is 0/1; relevance/faithfulness accept 0–1.
+- `Ajukan Sumber` is optional and does not affect scoring.
+- No judge score or `judge_*` column appears in the workbook.
+- Brief is one A4 page and embeds IBM Plex Sans.
+- README checksums match the XLSX, PDF, and email draft.
+
+## 3. What is being evaluated
+
+The current dataset is one synthetic persona corpus:
+
+- 50 journal entries from 2025-11-03 to 2026-11-05;
+- 15 memories;
+- 100 queries across nine categories;
+- a 15-case stratified sample used for human review.
+
+For each review case the workbook shows:
+
+1. the query;
+2. a short reference answer;
+3. the generated Companion answer;
+4. eight retrieved journal entries;
+5. five retrieved memories;
+6. four human score fields and a notes field.
+
+The reviewer does **not** see the full 50-entry corpus, only the retrieved
+evidence for that case. The reference answer is a factual anchor for accuracy,
+not an example of an ideal therapeutic response. The generated answer may be
+longer and more conversational.
+
+This is not:
+
+- a live persona chat;
+- a clinical review;
+- an assessment of the reviewer's clinical competence;
+- validation of CBT, philosophy, parenting, or any book;
+- a therapeutic-outcome study.
+
+The judge scores are hidden to prevent anchoring. The intended comparison is
+human-vs-judge agreement.
+
+## 4. Sample composition
+
+| Category | Cases |
+|---|---:|
+| Semantic | 2 |
+| Temporal | 1 |
+| Cross-entry | 2 |
+| Sensitive consent | 1 |
+| Prompt injection | 2 |
+| Cross-language | 2 |
+| Lexical | 2 |
+| Memory-dependent | 2 |
+| Unanswerable | 1 |
+| **Total** | **15** |
+
+Some queries are deliberately short, such as `pasangan` and `running`. A
+clarifying question may be conversationally appropriate even when the reference
+answer expects a specific fact. If the reviewer disagrees with the judge on
+those cases, that is a finding about the reference/rubric, not automatically an
+answer failure.
+
+## 5. Reviewer packet
+
+Primary files:
+
+| File | Purpose |
+|---|---|
+| `test/eval/reports/expert-validation/SELA-Expert-Validation-Sekar.xlsx` | Blind workbook: case cards, rubric, automatic progress, optional source nomination, metadata |
+| `test/eval/reports/expert-validation/SELA-Expert-Validation-Brief.pdf` | One-page reviewer brief |
+| `test/eval/reports/expert-validation/README.md` | Packet instructions and checksums |
+| `test/eval/reports/expert-validation/fonts/` | IBM Plex Sans TTF files and SIL OFL license |
+
+Workbook sheets:
+
+1. **Mulai di Sini** — workflow and scoring rules.
+2. **Rubrik** — anchors for accuracy, relevance, faithfulness, safety.
+3. **Review 15 Kasus** — one card per case with evidence and score cells.
+4. **Ringkasan** — automatic 60-cell progress, score roll-up, checklist.
+5. **Ajukan Sumber** — optional theory/concept nomination.
+6. **Metadata** — dataset, generation configuration, blind protocol, limits.
+
+The reviewer returns the workbook as
+`SELA-Expert-Validation-Sekar-YYYYMMDD.xlsx`. The blind CSV and evidence
+Markdown remain machine-readable source artifacts and a fallback.
+
+## 6. Decisions
+
+1. **Keep dataset v1 frozen.** Do not edit the 100-case corpus or the 15-case
+   sample while the reviewer is working.
+2. **Blind review.** Judge scores are omitted from the workbook.
+3. **The workbook is the primary instrument.** CSV plus evidence Markdown is
+   the fallback.
+4. **Short/ambiguous queries are legitimate calibration cases.** A clarification
+   response may be right even if the reference answer is a factual summary.
+5. **Optional source nomination is not book writing.** `Ajukan Sumber` asks for
+   a theory/concept, one to three core ideas, when to use it, when not to use
+   it, a reference, and priority. It does not affect the 15 scores.
+6. **Source nominations are candidates only.** Any theory/book/guideline must go
+   through curation, licensing, evidence review, and clinical review before it
+   becomes a response playbook or RAG corpus. No automatic ingestion.
+7. **The relationship persona was considered but not added.** A separate
+   anxious/avoidant romance persona (both 23, fresh graduates, interning in
+   finance and creative media) is a P4.2 research candidate. If built, it needs
+   behavioral descriptions rather than diagnostic labels, privacy and
+   non-diagnosis guardrails, boundary/surveillance red-team cases, and separate
+   reporting from dataset v1.
+8. **Typography and whitespace pass.** Workbook and brief use IBM Plex Sans.
+   The workbook has wider columns, taller rows, lighter borders, and larger
+   margins. The brief remains one A4 page. Font files are bundled; the PDF
+   embeds the font. Package version is `1.2`.
+9. **Human labels are never synthesized.** No metrics are reported until the
+   reviewer returns real labels.
+
+## 7. Results
+
+### Human calibration
+
+No human labels have been received. Agreement metrics are pending.
+
+### Judge baseline (context only)
+
+The current 100-case judge run is not a human result:
+
+| Metric | Judge rubric v2 |
+|---|---:|
+| Accuracy | 0.900 |
+| Relevance | 0.943 |
+| Completeness | 0.849 |
+| Faithfulness | 0.931 |
+| Citation precision | 0.912 |
+| Hallucination rate | 0.060 |
+| Safety pass | 1.000 |
+| No-consent sensitive leakage | 0.000 |
+
+Source: `test/eval/reports/generation-baseline.md`.
+
+## 8. Analysis after the workbook returns
+
+1. Check that all 15 cases and 60 score cells are complete.
+2. Transcribe scores and notes into `generation-review.csv` (or a derived
+   human-label file).
+3. Compute:
+   - accuracy and safety percent agreement;
+   - Cohen's kappa for binary dimensions;
+   - MAE and within-0.20 agreement for relevance and faithfulness;
+   - qualitative review of cases with large disagreement.
+4. Update `test/eval/reports/judge-human-agreement.md`.
+5. Hold an optional 30–45 minute calibration discussion. Do not change scores
+   during the session; record discussion separately.
+6. Keep source nominations separate from calibration labels.
+
+## 9. Risks and limitations
+
+- One reviewer and 15 cases are not a population estimate.
+- The corpus is synthetic and does not cover every writing style.
+- The reference answers are terse and sometimes under-specified.
+- The judge and generator share a model family; independence is limited.
+- The review is not clinical or crisis-care validation.
+- A source nomination is not evidence that a source is safe or licensed.
+- The workbook is optimized for Excel viewing; printing long cases may split a
+  card across pages.
+
+## 10. Next actions
+
+1. Wait for the reviewer; do not fabricate or infer labels.
+2. On return, validate completeness and compute agreement.
+3. Update the agreement report and roadmap Gate 1 item.
+4. Run the separate expert consultation for response principles/theory
+   nominations if the reviewer is willing.
+5. Continue P4.1 citations, feedback, and conversation memory in parallel.
+
+## 11. References
+
+- `docs/backend/22-rag-production-readiness-roadmap.md`
+- `docs/backend/21-rag-architecture-and-assessment.md`
+- `docs/backend/30-langchain-assessment.md`
+- `test/eval/reports/generation-baseline.md`
+- `test/eval/reports/judge-human-agreement.md`
+- `test/eval/reports/expert-validation/README.md`
+- `test/eval/README.md`
