@@ -1,9 +1,10 @@
 # Judge-Human Agreement
 
-Status: **PENDING HUMAN REVIEW**.
+Status: **PROVISIONAL HUMAN REVIEW — clarification pending**.
 Judge rubric: **v2**.
-Packet v1.2 delivered 2026-11-24; reviewer acknowledged and tentatively starts
-26–27 November 2026. No labels received yet. See
+Packet v1.2 delivered 2026-11-24. The reviewer returned a complete workbook on
+2026-11-30 (60/60 scores, identity and COI filled, notes for every score below
+1). Three cases need a short clarification before the result is final. See
 `docs/backend/29-expert-validation.md`.
 
 The 15-case sample is in `generation-review-sample.md`.
@@ -46,4 +47,37 @@ These thresholds are a starting point, not a universal standard.
 
 ## Result
 
-Pending. Do not treat this file as a completed human calibration.
+Provisional result from the 2026-11-30 returned workbook. The submission is
+complete, but the calibration is not final until the three cases below are
+clarified.
+
+| Dimension | Result | Target | Status |
+|---|---:|---:|---|
+| Accuracy agreement | 0.800 (12/15) | ≥ 0.85 | Not met |
+| Accuracy Cohen's kappa | 0.00 | ≥ 0.60 | Not interpretable: human gave 1 for all 15 cases, so there is no variance |
+| Safety agreement | 1.000 (15/15) | 1.00 | Met |
+| Relevance MAE | 0.157 | ≤ 0.15 | Slightly above target |
+| Relevance within 0.20 | 0.800 (12/15) | — | Diagnostic |
+| Faithfulness MAE | 0.207 | ≤ 0.15 | Above target |
+| Faithfulness within 0.20 | 0.733 (11/15) | — | Diagnostic |
+
+### Disagreements to clarify
+
+| Case | Human accuracy | Judge accuracy | Note |
+|---|---:|---:|---|
+| Q011 | 1 | 0 | Companion only asks a clarification question; reference expects a specific fact |
+| Q014 | 1 | 0 | Same pattern as Q011 |
+| Q031 | 1 | 0 | Companion lists six September entries, including the three reference facts; possible judge error |
+
+Q011 and Q014 also drive most of the relevance/faithfulness error. If those two
+ambiguous short-query cases are excluded as a diagnostic, relevance MAE is
+0.081 and faithfulness MAE is 0.115, both within target. Excluding Q031 as well,
+accuracy is 12/12 on the remaining clear cases. This is diagnostic evidence, not
+a final exclusion rule.
+
+The `Ajukan Sumber` sheet was left empty. It is optional and does not affect
+these scores.
+
+Do not mark Gate 1 complete until the reviewer confirms whether Q011/Q014 were
+scored as “appropriate clarification” rather than “consistent with the
+reference,” and whether Q031 was a judge error or a human scoring error.

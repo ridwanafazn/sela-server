@@ -1,13 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-11-30 (reviewer scoring clarification)
+Last updated: 2026-11-30 (provisional calibration results)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: reviewer scoring clarification (see `git log -1`).
-- Working tree: clean after the clarification commit.
+- Latest commit: provisional calibration results (see `git log -1`).
+- Working tree: clean after the calibration-results commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -42,15 +42,17 @@ Last updated: 2026-11-30 (reviewer scoring clarification)
   checksums. The workbook has 15 case cards, rubric, automatic 60-cell
   progress, an optional `Ajukan Sumber` sheet for theory/source nominations,
   and metadata; judge scores are omitted.
-- Human judge calibration remains pending. Packet v1.2 was delivered to the
-  reviewer on 2026-11-24; the reviewer acknowledged. On 2026-11-30 the reviewer
-  asked whether evidence alignment should use journal, memory, or both; the
-  clarification (either channel is sufficient; record conflicts; journal always
-  allowed, sensitive memory needs consent) is in
-  `docs/backend/29-expert-validation.md` §2.3. No labels have been received.
-  Raw source artifacts remain `generation-review-blind.csv` and
+- Human judge calibration is **provisional**. The reviewer returned a complete
+  workbook on 2026-11-30: 15 cases, 60/60 scores, identity/COI filled, and notes
+  for every score below 1. Provisional metrics: accuracy agreement `0.800`,
+  safety `1.000`, relevance MAE `0.157`, faithfulness MAE `0.207`. Three cases
+  need clarification: Q011 and Q014 (clarification response vs reference) and
+  Q031 (possible judge error). Do not mark Gate 1 complete yet. Raw source
+  artifacts remain `generation-review-blind.csv` and
   `generation-review-evidence.md`; the 15-case summary is
-  `generation-review-sample.md`.
+  `generation-review-sample.md`. Status and metrics:
+  `docs/backend/29-expert-validation.md` and
+  `test/eval/reports/judge-human-agreement.md`.
 - LangChain is **not adopted** for the production RAG path. Keep the Go RAG
   core; any LangChain/LangGraph work must be an isolated, time-boxed
   experiment with synthetic/consented data and no privacy bypass. See

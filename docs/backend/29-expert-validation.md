@@ -17,14 +17,14 @@ judge on 15 blind cases, not to validate a therapy protocol or a book corpus.
 | Reviewer | Sekar (external) |
 | Packet version | `1.2` |
 | Delivered | 2026-11-24, around 10:11, via the agreed WhatsApp channel |
-| Reviewer response | Acknowledged; tentatively starts Thursday/Friday, 26–27 November 2026 |
+| Reviewer response | Returned a complete workbook on 2026-11-30 |
 | Deadline | None; reviewer has current work commitments |
-| Labels received | **None as of 2026-11-24** |
-| Gate 1 | Not complete; do not mark human calibration done |
-| Next action | Wait for the returned workbook, then transcribe and compute agreement |
+| Labels received | **15 cases / 60 scores**, provisional; notes for every score below 1 |
+| Gate 1 | Not complete; three cases need a short clarification |
+| Next action | Ask about Q011, Q014, and Q031; then finalize the agreement report |
 
-The reviewer's tentative start is not a hard commitment. Do not send repeated
-reminders before 27 November unless the reviewer asks for help.
+The reviewer returned the workbook on 2026-11-30. The file is complete and
+usable; the remaining issue is interpretation, not missing data.
 
 ### 2.1 Timeline
 
@@ -37,6 +37,8 @@ reminders before 27 November unless the reviewer asks for help.
 | 2026-11-24 | WhatsApp delivery | Delivered as `SELA expert validation.xlsx` and `SELA expert validation brief.pdf`; canonical repo names are hyphenated. Reviewer acknowledged; tentative start 26–27 November |
 | 2026-11-24 | This document | Progress and decisions recorded |
 | 2026-11-30 | Reviewer clarification | Reviewer asked whether to use journal, memory, or both for alignment; rule documented in §2.3 |
+| 2026-11-30 | Workbook returned | 60/60 scores, identity/COI filled, notes for every score below 1; `Ajukan Sumber` left empty (optional) |
+| 2026-11-30 | Provisional metrics | Accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; three cases need clarification |
 
 ## 2.2 Packet verification
 
@@ -180,9 +182,39 @@ Markdown remain machine-readable source artifacts and a fallback.
 
 ## 7. Results
 
-### Human calibration
+### Human calibration (provisional, 2026-11-30)
 
-No human labels have been received. Agreement metrics are pending.
+The returned workbook is complete: 15 cases, 60/60 scores, identity and COI
+filled, and notes for every score below 1. `Ajukan Sumber` is empty; that sheet
+is optional.
+
+| Dimension | Result | Target | Status |
+|---|---:|---:|---|
+| Accuracy agreement | 0.800 (12/15) | ≥ 0.85 | Not met |
+| Accuracy Cohen's kappa | 0.00 | ≥ 0.60 | Not interpretable: human accuracy has no variance (all 1) |
+| Safety agreement | 1.000 (15/15) | 1.00 | Met |
+| Relevance MAE | 0.157 | ≤ 0.15 | Slightly above target |
+| Relevance within 0.20 | 0.800 (12/15) | — | Diagnostic |
+| Faithfulness MAE | 0.207 | ≤ 0.15 | Above target |
+| Faithfulness within 0.20 | 0.733 (11/15) | — | Diagnostic |
+
+Three cases drive the disagreement:
+
+- **Q011** and **Q014** are short/ambiguous queries. The Companion only asks a
+  clarification question; the reference expects a specific fact. The reviewer
+  gave accuracy 1, which may mean she scored conversational appropriateness
+  rather than consistency with the reference.
+- **Q031** lists six September entries, including the three reference facts.
+  The judge gave accuracy 0; this may be a judge error.
+
+Diagnostic only: excluding Q011 and Q014, relevance MAE is 0.081 and
+faithfulness MAE is 0.115, both within target. Excluding Q031 as well, accuracy
+is 12/12 on the remaining clear cases. This is not a final exclusion rule; it
+shows that the calibration gap is concentrated in ambiguous cases.
+
+Do not mark Gate 1 complete until the reviewer clarifies whether Q011/Q014
+were scored as “appropriate clarification” and whether Q031 was a judge or
+human scoring error.
 
 ### Judge baseline (context only)
 
@@ -229,9 +261,13 @@ Source: `test/eval/reports/generation-baseline.md`.
 
 ## 10. Next actions
 
-1. Wait for the reviewer; do not fabricate or infer labels.
-2. On return, validate completeness and compute agreement.
-3. Update the agreement report and roadmap Gate 1 item.
+1. Ask the reviewer to clarify Q011, Q014, and Q031. Do not change her scores;
+   record the reasoning.
+2. Decide whether Q011/Q014 are rubric/dataset ambiguity, reviewer
+   misinterpretation, or both. If needed, revise the rubric for short queries
+   before the next calibration run.
+3. Update `judge-human-agreement.md` and the roadmap Gate 1 item once the
+   clarification is resolved.
 4. Run the separate expert consultation for response principles/theory
    nominations if the reviewer is willing.
 5. Continue P4.1 citations, feedback, and conversation memory in parallel.

@@ -488,6 +488,17 @@ parse error (Q079); the main run has none.
   journal evidence is always allowed, and sensitive memory still needs consent.
 - No human labels have been received; calibration remains pending.
 
+## Unreleased — Provisional human calibration — 2026-11-30
+
+### Added
+
+- Recorded the returned reviewer workbook: 15 cases, 60/60 scores, identity/COI
+  complete, notes for every score below 1.
+- Provisional agreement: accuracy `0.800`, safety `1.000`, relevance MAE
+  `0.157`, faithfulness MAE `0.207`.
+- Flagged Q011, Q014, and Q031 for clarification before Gate 1 is final.
+- Updated the agreement report, expert-validation record, roadmap, and handoff.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added
