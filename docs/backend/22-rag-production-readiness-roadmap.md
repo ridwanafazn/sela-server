@@ -1293,3 +1293,4 @@ without the P1 baselines.
 | 2026-11-24 | Optional theory/source nomination sheet (`Ajukan Sumber`) added to the reviewer workbook; brief and email updated; package v1.1. |
 | 2026-11-24 | Reviewer workbook and brief switched to IBM Plex Sans with wider spacing and bundled OFL font files; package v1.2. |
 | 2026-11-24 | Packet v1.2 delivered; reviewer acknowledged and tentatively starts 26–27 November. LangChain assessed and not adopted for the production RAG path; see `docs/backend/29-expert-validation.md` and `docs/backend/30-langchain-assessment.md`. |
+| 2026-11-30 | Reviewer asked whether evidence alignment uses journal, memory, or both; either channel is sufficient, conflicts are recorded, and sensitive memory still needs consent. Labels pending. |

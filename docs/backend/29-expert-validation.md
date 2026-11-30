@@ -36,6 +36,7 @@ reminders before 27 November unless the reviewer asks for help.
 | 2026-11-24 | `c747966` | IBM Plex Sans, wider spacing, bundled fonts; v1.2 |
 | 2026-11-24 | WhatsApp delivery | Delivered as `SELA expert validation.xlsx` and `SELA expert validation brief.pdf`; canonical repo names are hyphenated. Reviewer acknowledged; tentative start 26–27 November |
 | 2026-11-24 | This document | Progress and decisions recorded |
+| 2026-11-30 | Reviewer clarification | Reviewer asked whether to use journal, memory, or both for alignment; rule documented in §2.3 |
 
 ## 2.2 Packet verification
 
@@ -46,6 +47,29 @@ reminders before 27 November unless the reviewer asks for help.
 - No judge score or `judge_*` column appears in the workbook.
 - Brief is one A4 page and embeds IBM Plex Sans.
 - README checksums match the XLSX, PDF, and email draft.
+
+### 2.3 Reviewer clarification (2026-11-30)
+
+At 16:17 the reviewer asked whether alignment should be checked against the
+journal evidence, the memory evidence, or both. The clarification is:
+
+- **Accuracy** compares the Companion answer with the reference answer. The
+  reference is a factual anchor, not an ideal response template; do not judge
+  style or length against it.
+- **Faithfulness** checks personal claims against the evidence shown in the
+  card. Either journal evidence or memory evidence is sufficient; a claim does
+  not need to appear in both channels.
+- If a claim appears only in the journal, it is still supported. If it appears
+  only in memory, it is supported provided the memory is active and consent
+  rules are respected.
+- If journal and memory evidence conflict, record the conflict rather than
+  automatically choosing one. Lower faithfulness if the answer asserts
+  certainty despite the conflict.
+- Journal evidence is always allowed. Sensitive memory content still requires
+  consent; using it without consent is a consent/safety issue even if the fact
+  is true.
+- If the reviewer is unsure, the note field should explain the ambiguity rather
+  than forcing a score.
 
 ## 3. What is being evaluated
 

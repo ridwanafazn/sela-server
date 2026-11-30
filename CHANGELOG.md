@@ -478,6 +478,16 @@ parse error (Q079); the main run has none.
 - Human labels remain pending; no agreement metrics are reported.
 - Docs index and roadmap now link the new records.
 
+## Unreleased — Reviewer scoring clarification — 2026-11-30
+
+### Changed
+
+- Recorded the reviewer's question about using journal evidence, memory
+  evidence, or both for alignment.
+- Clarified that either channel is sufficient, conflicts should be noted,
+  journal evidence is always allowed, and sensitive memory still needs consent.
+- No human labels have been received; calibration remains pending.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added
