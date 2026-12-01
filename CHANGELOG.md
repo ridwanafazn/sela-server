@@ -9,9 +9,9 @@ All notable backend changes are recorded here.
 - Provider-agnostic VPS deployment under `deploy/vps/`: Docker Compose, Caddy
   TLS, env template, systemd unit, backup script, and runbook.
 - VPS hosting shortlist and recommendation in
-  `docs/backend/40-vps-hosting-decision.md`; budget option is VPSMurah.co.id
-  2 vCPU / 4 GB / 20 GB at about Rp 36,500/month, pending public-IPv4
-  confirmation.
+  `docs/backend/40-vps-hosting-decision.md`; final budget choice is
+  VPSMurah.co.id 2 vCPU / 4 GB / 20 GB SSD at about Rp 36,500/month with the
+  free custom-domain feature, no dedicated-IP add-on.
 - Product decision record for free accounts, insights-first home, owner-approved
   Companion unlocks, and the future APK download/support page.
 

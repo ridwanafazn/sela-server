@@ -89,26 +89,48 @@ is built in CI or another machine and pulled, not built repeatedly on the VPS.
 Provider clarification on 2026-12-01:
 
 - The public IPv4 is free.
-- Ports 80/443 are exposed through the provider's **Domain** feature, not
-  directly on the IP.
-- A dedicated IP with all inbound ports open is an optional **+Rp 20,000/month**
-  add-on.
+- The **Domain** feature is free and supports a custom domain such as
+  `api.domain.com`; it points the domain to the VPS.
+- Ports 80/443 traffic arrives through that domain path.
+- SSL is installed inside the VPS with certbot or a panel; Let's Encrypt is
+  free.
+- Reverse proxy to the internal API port and `/api/v1`, `/health`, `/metrics`
+  is configured inside the VPS.
+- The optional dedicated IP (+Rp 20,000/month) is **not required** for this
+  setup.
 - Provider quote for 2 vCPU / 4 GB / 20 GB **NVMe** is **Rp 42,500/month**
   (2,500 + 20,000 + 30,000 - 12,500). The SSD variant is about Rp 36,500.
+- A 1-month term is available; the checkout price is final.
 
 Decision:
 
-- Do **not** buy the dedicated IP add-on for the beta. It pushes the 20 GB NVMe
-  configuration to Rp 62,500/month and the SSD configuration to Rp 56,500/month,
-  both above the 50k ceiling.
-- Use the free Domain feature only if it supports a custom domain, automatic
-  HTTPS, and proxying arbitrary API paths (including `/api/v1` and health
-  endpoints). Confirm before paying.
-- If the Domain feature is only for websites or charges extra, use a Cloudflare
-  Tunnel from the VPS. That keeps the VPS at Rp 36,500–42,500 and avoids the
-  dedicated-IP add-on.
-- If neither works, OVHcloud VPS-1 at €4.49 (~Rp 80–90k) includes a public IPv4
-  and is the safer fallback, but exceeds this budget.
+- **Buy 2 vCPU / 4 GB / 20 GB SSD, Indonesia, Ubuntu 24.04, 1 month.**
+  Expected price about **Rp 36,500/month**. Choose NVMe (Rp 42,500) only if the
+  checkout does not offer SSD.
+- **Do not buy the dedicated IP add-on.** The free Domain feature plus Caddy is
+  enough.
+- Use the domain panel to point `api.<domain>` at the VPS, then let Caddy obtain
+  the Let's Encrypt certificate and reverse proxy to `api:8080` (the compose
+  file binds the API to `127.0.0.1:18080`).
+- If the provider's domain path blocks HTTP-01 validation, use the panel SSL or
+  Caddy DNS-01; do not expose the API without TLS.
+- Domain registration is separate from the VPS price. A `.my.id` domain is
+  usually cheap; budget it separately from the Rp 36,500.
+- The provider is new/reseller; keep Postgres on Neon, take off-box backups,
+  and be ready to move the compose stack to OVH if stability disappoints.
+
+### Final checkout settings
+
+| Setting | Value |
+|---|---|
+| Location | Indonesia (Jakarta) |
+| OS | Ubuntu 24.04 LTS |
+| vCPU | 2 |
+| RAM | 4 GB |
+| Disk | 20 GB SSD (NVMe optional) |
+| Term | 1 month |
+| Dedicated IP | No |
+| Domain feature | Yes; add `api.<domain>` after purchase |
 
 Caveats:
 

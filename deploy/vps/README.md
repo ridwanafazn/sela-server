@@ -10,11 +10,14 @@ fallback is OVHcloud VPS-1 2027 in Singapore (2 vCPU, 4 GB RAM, 40 GB NVMe,
 about €4.49/month before tax). See `docs/backend/40-vps-hosting-decision.md` for
 the price comparison and caveats.
 
-VPSMurah includes a public IPv4 but exposes ports 80/443 through its Domain
-feature rather than directly on the IP. Confirm that the feature supports a
-custom domain, automatic HTTPS, and arbitrary API paths. If it does not, use a
-Cloudflare Tunnel instead of buying the Rp 20,000/month dedicated-IP add-on.
-Do not expose the API through a shared NAT address without a tunnel.
+VPSMurah includes a public IPv4 and a free Domain feature. Add
+`api.<your-domain>` in its panel, point it at the VPS, and let Caddy obtain the
+Let's Encrypt certificate. Caddy already reverse-proxies `/api/v1`, `/health`,
+and `/metrics` to the API. Do not buy the Rp 20,000/month dedicated-IP add-on
+for this setup.
+
+The provider's SSL/domain feature can be used instead of Caddy if preferred, but
+Caddy is already in the compose file and requires no extra panel.
 
 ## 1. Before you buy
 
