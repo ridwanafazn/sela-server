@@ -1,11 +1,10 @@
 # Judge-Human Agreement
 
-Status: **PROVISIONAL HUMAN REVIEW — clarification pending**.
+Status: **ACCEPTED AS-IS — Gate 1 not met**.
 Judge rubric: **v2**.
 Packet v1.2 delivered 2026-11-24. The reviewer returned a complete workbook on
-2026-11-30 (60/60 scores, identity and COI filled, notes for every score below
-1). Three cases need a short clarification before the result is final. See
-`docs/backend/29-expert-validation.md`.
+2026-11-30. The submission was accepted as-is on 2026-12-01 without further
+reviewer requests. See `docs/backend/29-expert-validation.md`.
 
 The 15-case sample is in `generation-review-sample.md`.
 The primary reviewer instrument is
@@ -47,9 +46,10 @@ These thresholds are a starting point, not a universal standard.
 
 ## Result
 
-Provisional result from the 2026-11-30 returned workbook. The submission is
-complete, but the calibration is not final until the three cases below are
-clarified.
+Final for this reviewer run. The returned workbook is complete: 15 cases,
+60/60 scores, identity and COI filled, and notes for every score below 1. The
+`Ajukan Sumber` sheet was left empty; it is optional. Human labels are now in
+`generation-review.csv`.
 
 | Dimension | Result | Target | Status |
 |---|---:|---:|---|
@@ -61,13 +61,13 @@ clarified.
 | Faithfulness MAE | 0.207 | ≤ 0.15 | Above target |
 | Faithfulness within 0.20 | 0.733 (11/15) | — | Diagnostic |
 
-### Disagreements to clarify
+### Documented discrepancies
 
-| Case | Human accuracy | Judge accuracy | Note |
+| Case | Human accuracy | Judge accuracy | Interpretation |
 |---|---:|---:|---|
-| Q011 | 1 | 0 | Companion only asks a clarification question; reference expects a specific fact |
+| Q011 | 1 | 0 | Reviewer likely scored the clarification response as appropriate; reference expects a specific fact |
 | Q014 | 1 | 0 | Same pattern as Q011 |
-| Q031 | 1 | 0 | Companion lists six September entries, including the three reference facts; possible judge error |
+| Q031 | 1 | 0 | Companion lists six September entries, including the three reference facts; likely judge error |
 
 Q011 and Q014 also drive most of the relevance/faithfulness error. If those two
 ambiguous short-query cases are excluded as a diagnostic, relevance MAE is
@@ -78,6 +78,8 @@ a final exclusion rule.
 The `Ajukan Sumber` sheet was left empty. It is optional and does not affect
 these scores.
 
-Do not mark Gate 1 complete until the reviewer confirms whether Q011/Q014 were
-scored as “appropriate clarification” rather than “consistent with the
-reference,” and whether Q031 was a judge error or a human scoring error.
+The submission is accepted as-is. Gate 1 is **not** marked passed because the
+initial agreement targets were not met. Q011/Q014 are recorded as a
+rubric/reference ambiguity; Q031 is recorded as a likely judge error. These
+limitations should be addressed in the next dataset/rubric revision, not by
+changing this reviewer's scores.

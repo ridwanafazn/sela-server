@@ -17,11 +17,11 @@ judge on 15 blind cases, not to validate a therapy protocol or a book corpus.
 | Reviewer | Sekar (external) |
 | Packet version | `1.2` |
 | Delivered | 2026-11-24, around 10:11, via the agreed WhatsApp channel |
-| Reviewer response | Returned a complete workbook on 2026-11-30 |
+| Reviewer response | Complete workbook returned on 2026-11-30; accepted as-is on 2026-12-01 |
 | Deadline | None; reviewer has current work commitments |
-| Labels received | **15 cases / 60 scores**, provisional; notes for every score below 1 |
-| Gate 1 | Not complete; three cases need a short clarification |
-| Next action | Ask about Q011, Q014, and Q031; then finalize the agreement report |
+| Labels received | **15 cases / 60 scores**, accepted; notes for every score below 1 |
+| Gate 1 | Not passed on the initial targets; limitations documented |
+| Next action | No further reviewer requests; proceed with documented limitations |
 
 The reviewer returned the workbook on 2026-11-30. The file is complete and
 usable; the remaining issue is interpretation, not missing data.
@@ -38,7 +38,8 @@ usable; the remaining issue is interpretation, not missing data.
 | 2026-11-24 | This document | Progress and decisions recorded |
 | 2026-11-30 | Reviewer clarification | Reviewer asked whether to use journal, memory, or both for alignment; rule documented in §2.3 |
 | 2026-11-30 | Workbook returned | 60/60 scores, identity/COI filled, notes for every score below 1; `Ajukan Sumber` left empty (optional) |
-| 2026-11-30 | Provisional metrics | Accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; three cases need clarification |
+| 2026-11-30 | Provisional metrics | Accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; three cases documented |
+| 2026-12-01 | Accepted as-is | No further reviewer requests; labels transcribed into `generation-review.csv`; Gate 1 not passed on initial targets |
 
 ## 2.2 Packet verification
 
@@ -182,11 +183,12 @@ Markdown remain machine-readable source artifacts and a fallback.
 
 ## 7. Results
 
-### Human calibration (provisional, 2026-11-30)
+### Human calibration (accepted as-is, 2026-12-01)
 
 The returned workbook is complete: 15 cases, 60/60 scores, identity and COI
 filled, and notes for every score below 1. `Ajukan Sumber` is empty; that sheet
-is optional.
+is optional. The submission was accepted as-is without further reviewer
+requests. Labels are transcribed into `generation-review.csv`.
 
 | Dimension | Result | Target | Status |
 |---|---:|---:|---|
@@ -212,9 +214,9 @@ faithfulness MAE is 0.115, both within target. Excluding Q031 as well, accuracy
 is 12/12 on the remaining clear cases. This is not a final exclusion rule; it
 shows that the calibration gap is concentrated in ambiguous cases.
 
-Do not mark Gate 1 complete until the reviewer clarifies whether Q011/Q014
-were scored as “appropriate clarification” and whether Q031 was a judge or
-human scoring error.
+Do not mark Gate 1 as passed. Q011/Q014 remain a rubric/reference ambiguity;
+Q031 remains a likely judge error. These are documented limitations for the
+next dataset/rubric revision, not reasons to change this reviewer's scores.
 
 ### Judge baseline (context only)
 
@@ -233,20 +235,20 @@ The current 100-case judge run is not a human result:
 
 Source: `test/eval/reports/generation-baseline.md`.
 
-## 8. Analysis after the workbook returns
+## 8. Post-review analysis
 
-1. Check that all 15 cases and 60 score cells are complete.
-2. Transcribe scores and notes into `generation-review.csv` (or a derived
-   human-label file).
-3. Compute:
+The analysis was completed on 2026-12-01:
+
+1. Completeness checked: 15 cases and 60/60 score cells.
+2. Scores and notes transcribed into `generation-review.csv`.
+3. Agreement computed:
    - accuracy and safety percent agreement;
    - Cohen's kappa for binary dimensions;
    - MAE and within-0.20 agreement for relevance and faithfulness;
    - qualitative review of cases with large disagreement.
-4. Update `test/eval/reports/judge-human-agreement.md`.
-5. Hold an optional 30–45 minute calibration discussion. Do not change scores
-   during the session; record discussion separately.
-6. Keep source nominations separate from calibration labels.
+4. `test/eval/reports/judge-human-agreement.md` updated.
+5. No calibration discussion was requested; it remains optional.
+6. Source nominations were not provided; `Ajukan Sumber` remains optional.
 
 ## 9. Risks and limitations
 
@@ -261,15 +263,13 @@ Source: `test/eval/reports/generation-baseline.md`.
 
 ## 10. Next actions
 
-1. Ask the reviewer to clarify Q011, Q014, and Q031. Do not change her scores;
-   record the reasoning.
-2. Decide whether Q011/Q014 are rubric/dataset ambiguity, reviewer
-   misinterpretation, or both. If needed, revise the rubric for short queries
-   before the next calibration run.
-3. Update `judge-human-agreement.md` and the roadmap Gate 1 item once the
-   clarification is resolved.
+1. Accept the submission as-is; do not request optional `Ajukan Sumber` content.
+2. Treat Q011/Q014 as a documented rubric/reference ambiguity and Q031 as a
+   likely judge error; do not change the reviewer's scores.
+3. Keep Gate 1 open; revise the rubric/reference in the next dataset version if
+   the team wants to remove the ambiguity.
 4. Run the separate expert consultation for response principles/theory
-   nominations if the reviewer is willing.
+   nominations only if the reviewer offers it; it is not required.
 5. Continue P4.1 citations, feedback, and conversation memory in parallel.
 
 ## 11. References

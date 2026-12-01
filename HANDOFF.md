@@ -1,13 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-11-30 (provisional calibration results)
+Last updated: 2026-12-01 (accepted human calibration)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: provisional calibration results (see `git log -1`).
-- Working tree: clean after the calibration-results commit.
+- Latest commit: accepted human calibration (see `git log -1`).
+- Working tree: clean after the calibration acceptance commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -42,15 +42,15 @@ Last updated: 2026-11-30 (provisional calibration results)
   checksums. The workbook has 15 case cards, rubric, automatic 60-cell
   progress, an optional `Ajukan Sumber` sheet for theory/source nominations,
   and metadata; judge scores are omitted.
-- Human judge calibration is **provisional**. The reviewer returned a complete
-  workbook on 2026-11-30: 15 cases, 60/60 scores, identity/COI filled, and notes
-  for every score below 1. Provisional metrics: accuracy agreement `0.800`,
-  safety `1.000`, relevance MAE `0.157`, faithfulness MAE `0.207`. Three cases
-  need clarification: Q011 and Q014 (clarification response vs reference) and
-  Q031 (possible judge error). Do not mark Gate 1 complete yet. Raw source
-  artifacts remain `generation-review-blind.csv` and
-  `generation-review-evidence.md`; the 15-case summary is
-  `generation-review-sample.md`. Status and metrics:
+- Human judge calibration is **accepted as-is** but Gate 1 is **not passed**.
+  The reviewer returned a complete workbook on 2026-11-30: 15 cases, 60/60
+  scores, identity/COI filled, and notes for every score below 1. Metrics:
+  accuracy agreement `0.800`, safety `1.000`, relevance MAE `0.157`,
+  faithfulness MAE `0.207`. Q011/Q014 are documented rubric/reference
+  ambiguity; Q031 is a likely judge error. No further reviewer requests were
+  made. Raw source artifacts remain `generation-review-blind.csv` and
+  `generation-review-evidence.md`; human labels are now in
+  `generation-review.csv`. Status and metrics:
   `docs/backend/29-expert-validation.md` and
   `test/eval/reports/judge-human-agreement.md`.
 - LangChain is **not adopted** for the production RAG path. Keep the Go RAG

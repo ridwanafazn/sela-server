@@ -232,17 +232,19 @@ The harness writes:
   nomination, metadata; no judge scores);
 - `expert-validation/SELA-Expert-Validation-Brief.pdf`: one-page reviewer
   brief;
-- `judge-human-agreement.md`: pending calibration template.
+- `judge-human-agreement.md`: accepted reviewer run; Gate 1 not met.
 
 The 100-case P2.3 re-run with `deepseek-v4.1-flash` and judge rubric v2 produced
 accuracy `0.900`, faithfulness `0.931`, citation precision `0.912`,
 hallucination rate `0.060`, and safety pass `1.000`. The no-consent sensitive
 run had `0.000` leakage. Human calibration is an external gate. The harness
 never marks it complete without reviewer labels. Packet v1.2 was delivered on
-2026-11-24 and a complete workbook was returned on 2026-11-30. Provisional
-agreement: accuracy `0.800`, safety `1.000`, relevance MAE `0.157`,
-faithfulness MAE `0.207`; Q011/Q014/Q031 need clarification before Gate 1 is
-final. See `docs/backend/29-expert-validation.md`. The `expert-validation/`
+2026-11-24 and a complete workbook was returned on 2026-11-30; the submission
+was accepted as-is on 2026-12-01. Final agreement for this run: accuracy
+`0.800`, safety `1.000`, relevance MAE `0.157`, faithfulness MAE `0.207`.
+Gate 1 is not passed on the initial targets; Q011/Q014 are documented
+rubric/reference ambiguity and Q031 is a likely judge error. See
+`docs/backend/29-expert-validation.md`. The `expert-validation/`
 packet is the reviewer instrument: the XLSX workbook is primary, and the brief
 explains the task. The blind CSV and evidence Markdown remain the
 machine-readable source artifacts and a fallback if the workbook cannot be

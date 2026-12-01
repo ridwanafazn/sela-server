@@ -2,8 +2,9 @@
 
 Date: 2026-11-23
 Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, P2.3, P3.1,
-P3.2, and P3.3 engineering checks are complete. Human judge calibration is
-pending. P4.1 is next.
+P3.2, and P3.3 engineering checks are complete. Human judge calibration was
+accepted as-is on 2026-12-01; initial agreement targets were not met. P4.1 is
+next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -402,9 +403,10 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
   (P2.3 re-run, judge rubric v2): accuracy `0.900`, faithfulness `0.931`,
   citation precision `0.912`, hallucination rate `0.060`, safety pass `1.000`,
   no-consent sensitive leakage `0.000`.
-- Human judge calibration is still pending; packet v1.2 was delivered on
-  2026-11-24 and the reviewer tentatively starts 26–27 November. See
-  `docs/backend/29-expert-validation.md`.
+- Human judge calibration was accepted as-is on 2026-12-01. Accuracy agreement
+  `0.800`, safety `1.000`, relevance MAE `0.157`, faithfulness MAE `0.207`;
+  initial targets were not met. Q011/Q014 are rubric/reference ambiguity and
+  Q031 is a likely judge error. See `docs/backend/29-expert-validation.md`.
 - FTS-only, vector-only, hybrid, and memory-hybrid baselines exist in the
   retrieval report; no separate production RRF ablation exists.
 - Whole-journal vs chunk-level context is ablated on synthetic long journals;

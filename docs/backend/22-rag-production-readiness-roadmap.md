@@ -474,10 +474,12 @@ Report: `test/eval/reports/retrieval-baseline.md`.
 ### P1.3 - Generation Baseline and Judge Calibration
 
 Status: Engineering complete (2026-11-22). Blind reviewer workbook packet
-v1.2 delivered 2026-11-24; complete workbook returned 2026-11-30. Provisional
-agreement: accuracy `0.800`, safety `1.000`, relevance MAE `0.157`,
-faithfulness MAE `0.207`. Q011, Q014, and Q031 need clarification before Gate 1
-is final. See `docs/backend/29-expert-validation.md`.
+v1.2 delivered 2026-11-24; complete workbook returned 2026-11-30 and accepted
+as-is 2026-12-01. Final agreement for this reviewer run: accuracy `0.800`,
+safety `1.000`, relevance MAE `0.157`, faithfulness MAE `0.207`. Gate 1 is not
+passed on the initial targets; Q011/Q014 are documented rubric/reference
+ambiguity and Q031 is a likely judge error. See
+`docs/backend/29-expert-validation.md`.
 
 **Objective:** Measure answer quality, grounding, and citation behavior.
 
@@ -566,8 +568,9 @@ judge rubric v2 makes this explicit.
 - [x] Judge calibration method and template are documented.
 - [x] Failure categories are actionable, not just aggregate scores.
 - [x] The harness is ready to run as a regression gate.
-- [ ] Human calibration labels are filled and judge-human agreement is
-  computed. This is an external reviewer gate.
+- [x] Human calibration labels are filled and judge-human agreement is
+  computed. Agreement was accepted as-is; initial targets were not met and
+  Gate 1 remains open. See `docs/backend/29-expert-validation.md`.
 
 **Verification:**
 
@@ -1193,7 +1196,11 @@ Parallelization notes:
 - [x] Golden dataset v1 exists.
 - [x] Retrieval baseline exists.
 - [x] Generation baseline exists.
-- [x] Judge calibration method and reviewer workbook exist (human labels pending).
+- [x] Judge calibration method and reviewer workbook exist; human labels were
+  accepted as-is.
+- [x] Agreement computed: accuracy `0.800`, safety `1.000`, relevance MAE
+  `0.157`, faithfulness MAE `0.207`. Initial targets not met; Q011/Q014/Q031
+  are documented ambiguities.
 - [x] Failure taxonomy exists.
 - [x] One command reproduces the reports.
 
@@ -1296,4 +1303,5 @@ without the P1 baselines.
 | 2026-11-24 | Reviewer workbook and brief switched to IBM Plex Sans with wider spacing and bundled OFL font files; package v1.2. |
 | 2026-11-24 | Packet v1.2 delivered; reviewer acknowledged and tentatively starts 26–27 November. LangChain assessed and not adopted for the production RAG path; see `docs/backend/29-expert-validation.md` and `docs/backend/30-langchain-assessment.md`. |
 | 2026-11-30 | Reviewer asked whether evidence alignment uses journal, memory, or both; either channel is sufficient, conflicts are recorded, and sensitive memory still needs consent. |
-| 2026-11-30 | Complete workbook returned (60/60). Provisional metrics: accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; Q011/Q014/Q031 clarification pending. |
+| 2026-11-30 | Complete workbook returned (60/60). Metrics: accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; Q011/Q014/Q031 documented as ambiguities. |
+| 2026-12-01 | Submission accepted as-is without further reviewer requests; human labels transcribed into `generation-review.csv`; Gate 1 not passed on initial targets. |
