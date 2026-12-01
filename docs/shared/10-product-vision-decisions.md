@@ -1,8 +1,8 @@
 # SELA Product Vision Decisions
 
-Version: 1.2
+Version: 1.3
 Status: Accepted
-Date: 2026-11-21
+Date: 2026-11-21 (updated 2026-12-01)
 
 ## 1. Purpose
 
@@ -26,11 +26,11 @@ already implement it.
 | # | Area | Decision | Delivery |
 |---|---|---|---|
 | 1 | Scheduled insights | Weekly and monthly reflections are MVP. User opt-in, timezone-aware, and user-configurable. | MVP |
-| 2 | Journal analysis | A core product capability, but post-MVP delivery. | Post-MVP backend implemented in Phase 4A; mobile pending |
+| 2 | Journal analysis | A core product capability, but post-MVP delivery. | Post-MVP backend Phase 4A and mobile implemented; device validation pending |
 | 3 | Frameworks and Life Priority | Internal, selective guidance. Not exposed as labels or scores. | MVP prompt guidance |
 | 4 | Companion challenge and adaptive style | Strengthen the Companion prompt now. Define healthy challenge and adaptive behavior explicitly. | Prompt v2 active; live quality evaluation pending |
 | 5 | "Explore further" | Handled through Companion, not as a new insight feedback action. | MVP UX |
-| 6 | Sensitive memory | Store only with explicit user consent. Default remains skip. | MVP backend implemented; mobile UI pending |
+| 6 | Sensitive memory | Store only with explicit user consent. Default remains skip. | Backend and mobile implemented; device validation pending |
 | 7 | Fixed technical decisions | Keep HS256 + rotating refresh, asynchronous `202` + job polling, and Vertex `gemini-embedding-001` at 768 dimensions. | Fixed |
 | 8 | Memory vocabulary | Keep internal `candidate`, `active`, `rejected`, `superseded`, `deleted`. User-facing copy uses "digantikan" and "dihapus"; do not use "archived" without a real archive feature. | Fixed |
 
@@ -61,8 +61,8 @@ Requirements:
 
 Implementation status: backend implemented. The schedule API, timezone-aware
 fan-out, idempotent job creation, evidence threshold, and budget checks are in
-place. The staging scheduler trigger and mobile controls remain pending. See
-`docs/backend/11-focus-phase.md`.
+place. Mobile controls and local reminders are implemented; hosted scheduler
+monitoring remains pending. See `docs/backend/11-focus-phase.md`.
 
 ### 3.2 Journal analysis is core but post-MVP
 
@@ -291,9 +291,9 @@ post-MVP. This preserves the product intent without expanding MVP scope.
 If a later decision changes the delivery timing, update this document first and
 then update the affected roadmap, contract, and implementation documents.
 
-## 8. Free Beta, Companion Gate, and Support Page - 2026-12-01
+## 8. Free Closed Beta, Companion Gate, and Support Page - 2026-12-01
 
-Product direction for the first public build:
+Product direction for the free closed beta:
 
 - **All accounts are free.** No paid subscription, checkout, or premium
   self-service purchase at launch.

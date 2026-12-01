@@ -16,9 +16,14 @@
 ## Session status at handoff
 
 The B1 addendum, local staging path, beta hardening, offline backend,
-pre-public backend, Phase 4A journal analysis, and Phase 4B privacy/search are
-complete. GCP deployment, mobile delivery, payment-provider work, legal review,
-and external security review remain. See `HANDOFF.md`.
+pre-public backend, Phase 4A journal analysis, Phase 4B privacy/search, and
+mobile Phase 2–4 on-device scope are complete. GCP deployment, full Android
+device sign-off, payment-provider work, legal review, and external security
+review remain. See `HANDOFF.md`.
+
+The mobile app has partial Galaxy A35 validation (install, auth, online/offline
+journal create, Companion citations/feedback); remaining device gates are listed
+in `sela-mobile/docs/testing/android-device-validation.md`.
 
 RAG production readiness is tracked in
 `docs/backend/22-rag-production-readiness-roadmap.md`. P0–P3 engineering work
@@ -36,13 +41,15 @@ The pre-beta sequence is updated by the 2026-11-21 product vision decisions:
 
 1. Real embeddings and live model evaluation — local real-provider generation
    and Ollama embeddings pass; Vertex and manual quality review remain.
-2. Scheduled insights MVP addendum — backend and local scheduler complete;
-   mobile controls pending.
-3. Staging — local Docker + Neon path complete; GCP deferred.
-4. Android Flutter MVP — Phase 1 code complete; remaining flows pending.
+2. Scheduled insights MVP addendum — backend, local scheduler, mobile controls,
+   and local reminders complete; hosted scheduler monitoring pending.
+3. Staging — local Docker + Neon path complete and running; GCP deferred.
+4. Android Flutter MVP — Phase 2–4 on-device scope code complete; partial A35
+   validation passed, remaining device gates pending.
 5. Beta hardening — local backend checks complete; hosted alerts and clinical
    review remain external.
-6. Offline-first journaling — backend complete; Flutter L1 pending.
+6. Offline-first journaling — backend and mobile L1 complete; device validation
+   pending.
 
 Journal analysis is implemented in Phase 4A after the pre-public gate. Privacy
 and unified search are implemented in Phase 4B. See
@@ -59,8 +66,9 @@ The following items are now MVP and are not part of the frozen `v0.2.0` backend:
   guidance. **Active; deterministic gates pass.**
 - Insight prompt v2 for framework and Life Priority guidance. **Active;
   deterministic gates pass.**
-- Mobile memory review, insight review, scheduled insight controls, and
-  editable profile preferences. **Pending mobile work.**
+- Mobile memory review, insight review, scheduled insight controls, editable
+  profile preferences, privacy center, unified search, and sensitive consent UI.
+  **Implemented; device validation pending.**
 
 The decisions are recorded in
 `docs/shared/10-product-vision-decisions.md`.
@@ -105,8 +113,9 @@ Exit gate:
 
 ### 1A. Scheduled insights MVP addendum
 
-Status: backend implemented and tested locally. Staging scheduler, metrics, and
-mobile controls are pending.
+Status: backend implemented and tested locally. The local Docker scheduler is
+running. Mobile schedule controls and local reminders are implemented; hosted
+metrics/alerts and full device validation are pending.
 
 Completed:
 
@@ -123,10 +132,10 @@ Completed:
 
 Remaining:
 
-- Configure Cloud Scheduler or an equivalent staging trigger for
-  `sela-worker -schedules`.
+- Configure the production scheduler trigger for `sela-worker -schedules` on the
+  hosted VPS; the local Docker scheduler is already running.
 - Add full metrics and alerts in beta hardening.
-- Add the mobile schedule controls.
+- Complete device validation of the mobile schedule controls and reminders.
 
 Exit gate:
 
@@ -140,9 +149,9 @@ Exit gate:
 ### 2. Staging deployment
 
 Status: partially complete. Neon staging is provisioned and migrated to schema
-`17`. Local API and worker smoke tests against Neon passed with fake providers.
-Cloud Run, Cloud Scheduler, Secret Manager, and Vertex are blocked by disabled
-billing and APIs. See `docs/backend/14-staging-validation.md`.
+`25`. Local API/worker/scheduler are running and healthy. Cloud Run, Cloud
+Scheduler, Secret Manager, and Vertex are blocked by disabled billing and APIs.
+See `docs/backend/14-staging-validation.md`.
 
 A non-GCP local staging path is available and verified end to end in
 `docs/backend/15-staging-without-gcp.md`:
@@ -154,7 +163,7 @@ purge, and a working tunnel health check.
 Completed:
 
 - Neon PostgreSQL with pgvector provisioned.
-- Staging schema migrated to version `17`.
+- Staging schema migrated to version `25`.
 - Local API and worker smoke test against Neon:
   - auth,
   - journal -> worker,
@@ -189,7 +198,10 @@ Exit gate:
 
 ### 3. Mobile MVP — online first
 
-Status: not started.
+Status: code complete; partial Galaxy A35 validation passed. The online flows,
+memory review, insights, schedules, sensitive consent, profile editing, and
+account deletion are implemented. Remaining work is device validation, not
+feature implementation.
 
 Order:
 
@@ -241,8 +253,10 @@ Remaining:
 
 ### 5. Offline-first journaling
 
-Status: backend endpoint implemented. Mobile offline L1 remains deferred until
-the online MVP is stable. See `docs/backend/17-offline-sync.md`.
+Status: backend endpoint and mobile offline L1 implemented. Partial A35
+validation passed for offline create/reconnect; update/delete, conflict UI, and
+deletion cleanup still need device validation. See
+`docs/backend/17-offline-sync.md`.
 
 Completed:
 
@@ -257,11 +271,9 @@ Completed:
 
 Remaining mobile work:
 
-- Encrypted local journal database.
-- Outbox and retry.
-- Sync on foreground/resume.
-- Conflict detection and resolution UI.
-- Cleanup on logout and account deletion.
+- Device validation of offline update/delete and conflict resolution.
+- Device validation of logout/account-deletion cleanup.
+- Long offline queue and multi-device sync testing.
 
 ### 6. Pre-public backend
 
@@ -291,8 +303,9 @@ External gates:
 
 ### 7. Phase 4A - per-entry journal analysis
 
-Status: backend implemented. Mobile inspection and request controls remain.
-See `docs/backend/19-journal-analysis.md`.
+Status: backend and mobile implemented. Device validation of request, loading,
+inspection, stale-state, and delete controls is pending. See
+`docs/backend/19-journal-analysis.md`.
 
 Completed:
 
@@ -311,14 +324,15 @@ Completed:
 
 Remaining:
 
-- Mobile request, loading, inspection, stale-state, and delete controls.
+- Device validation of mobile request, loading, inspection, stale-state, and
+  delete controls.
 - Analysis history or comparison UI if product evidence supports it.
 - Premium entitlement enforcement if analysis becomes a paid capability.
 
 ### 8. Phase 4B - privacy center and advanced search
 
-Status: backend implemented. Mobile screens remain. See
-`docs/backend/20-phase-4b.md`.
+Status: backend and mobile implemented. Device validation of the privacy center
+and search screens is pending. See `docs/backend/20-phase-4b.md`.
 
 Completed:
 
@@ -333,19 +347,21 @@ Completed:
 - Per-type filtering, per-type limit, ranked snippets, and cross-user isolation.
 - Privacy preferences included in data export.
 
-Deferred to Flutter:
+Deferred or pending validation:
 
-- Privacy center screen.
-- Search screen.
-- Push notifications.
-- Encrypted read cache.
-- Full offline-first and multi-device sync.
-- Additional localization.
+- Privacy center screen: implemented; device validation pending.
+- Search screen: implemented; device validation pending.
+- Push notifications: local insight reminders implemented; remote delivery
+  pending.
+- Encrypted read cache: implemented.
+- Full offline-first and multi-device sync: L1 implemented; conflict and
+  multi-device validation pending.
+- Additional localization: pending.
 
 Evidence-gated:
 
-- Memory graph.
-- Cost and model optimization.
+- Memory graph: implemented.
+- Cost and model optimization: pending.
 
 ## Required inputs
 
@@ -362,21 +378,26 @@ Evidence-gated:
 
 ### Mobile and beta
 
+Completed:
+
 - Mobile repository and Flutter project.
 - App identifier and signing keys.
+- Client email-verification and password-reset screens.
+- Mobile per-entry analysis request, inspection, stale-state, and delete screens.
+- Mobile privacy center, unified search, and notification permission screens.
+
+Still needed:
+
 - Google Play developer account for closed testing.
 - Privacy policy URL and support email.
 - Account deletion disclosure URL.
 - Reviewed copy for sensitive memory consent and revocation.
 - Reviewed copy for scheduled insight opt-in, cadence, and disable behavior.
 - Payment provider account and product decision (Midtrans, Xendit, or Play
-  Billing).
-- Admin/support tooling scope for entitlement and account operations.
+  Billing); the current beta is free-only.
+- Admin/support tooling scope for entitlement, Companion access, and account
+  operations.
 - Final terms, privacy policy, and age-assurance policy.
-- Client email-verification and password-reset screens or deep links.
-- Mobile per-entry analysis request, inspection, stale-state, and delete
-  screens.
-- Mobile privacy center, unified search, and notification permission screens.
 
 ### Operations
 

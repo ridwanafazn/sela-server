@@ -1,12 +1,12 @@
 # SELA AI System Design
 
-Version: 1.4
+Version: 1.5
 
-> Scope note (2026-11-21): scheduled weekly/monthly insights are MVP. Per-entry
-> journal analysis is post-MVP; its backend is implemented in Phase 4A and
-> mobile controls remain pending. Users can control AI personal-context
-> categories and automatic memory extraction. Sensitive memory requires explicit
-> consent. See `10-product-vision-decisions.md`.
+> Scope note (2026-11-21, updated 2026-12-02): scheduled weekly/monthly insights
+> are MVP. Per-entry journal analysis is post-MVP; its backend and mobile
+> controls are implemented, with device validation pending. Users can control AI
+> personal-context categories and automatic memory extraction. Sensitive memory
+> requires explicit consent. See `10-product-vision-decisions.md`.
 
 ## 1. Purpose
 

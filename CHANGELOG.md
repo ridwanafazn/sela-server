@@ -2,6 +2,23 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Documentation and handoff sync — 2026-12-02
+
+### Changed
+
+- HANDOFF, launch readiness, focus phase, product specification, AI design,
+  roadmap, and VPS decision now reflect the running local staging stack, the
+  partial Galaxy A35 validation, and the free closed-beta scope.
+- VPS decision is consistent: wait for IP Dedicated, do not buy NAT for direct
+  Caddy TLS, and do not exceed the Rp 50,000/month ceiling without a new budget
+  decision.
+- Mobile documentation is refreshed from these backend sources; the mobile
+  repository still has no Git remote configured.
+
+### Notes
+
+- Documentation-only change; no backend code or migrations changed.
+
 ## Unreleased — VPS deployment artifacts and free-beta direction — 2026-12-01
 
 ### Added

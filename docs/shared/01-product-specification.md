@@ -1,14 +1,14 @@
 # SELA Product Specification
 
-Version: 1.5
+Version: 1.6
 
-Status: MVP baseline with 2026-11-21 product vision decisions, Phase 4A, and
-Phase 4B
+Status: MVP baseline with 2026-11-21 product vision decisions, Phase 4A, Phase
+4B, and mobile implementation through Phase 4
 
 > Scope note: weekly and monthly scheduled insights are MVP. Per-entry journal
-> analysis is a core product capability with post-MVP delivery; its backend is
-> implemented in Phase 4A and mobile controls remain pending. Sensitive memory
-> requires explicit consent. See `10-product-vision-decisions.md`.
+> analysis is a core product capability with post-MVP delivery; its backend and
+> mobile controls are implemented, with device validation pending. Sensitive
+> memory requires explicit consent. See `10-product-vision-decisions.md`.
 
 ## 1. Product Overview
 
@@ -233,13 +233,15 @@ style. Personal goals and reflection preferences are post-MVP.
 - Multi-agent architecture.
 - Dedicated Python AI service.
 - Subscription and payment gateway (provider decision pending).
-- Granular privacy preference center (backend implemented in Phase 4B; mobile
-  pending).
-- Per-entry journal analysis (backend implemented in Phase 4A; mobile pending).
+- Granular privacy preference center (backend Phase 4B and mobile implemented;
+  device validation pending).
+- Per-entry journal analysis (backend Phase 4A and mobile implemented; device
+  validation pending).
 - Full guided-writing prompt library.
-- Full session inventory and revoke-all (backend implemented).
-- Data export (backend implemented).
-- Push notification reminders (Flutter + provider credentials pending).
+- Full session inventory and revoke-all (backend and mobile implemented).
+- Data export (backend and mobile implemented).
+- Push notification reminders (local insight reminders implemented; remote
+  provider credentials pending).
 
 ## 7. Functional Requirements
 

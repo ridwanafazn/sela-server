@@ -1,9 +1,10 @@
 # SELA Roadmap
 
-Version: 1.6
+Version: 1.7
 
-Status: Phase 0 complete; backend Phase 2 frozen; mobile Phase 1 code complete;
-pre-beta; Phase 4A journal analysis backend complete
+Status: Phase 0 complete; backend Phase 2 frozen; mobile Phase 4 on-device scope
+code complete with partial Galaxy A35 validation; pre-beta; Phase 4A journal
+analysis backend complete
 
 ## 1. Purpose
 
@@ -96,10 +97,11 @@ Backend status: complete and frozen at `v0.2.0` (2026-11-15). Mobile delivery
 and staging deployment remain separate work.
 
 Post-freeze scope addendum (2026-11-21): weekly and monthly scheduled insights
-are promoted to MVP. The backend schedule API, fan-out, consent API, and prompt
-v2 are implemented. Staging scheduler and mobile controls remain pending. The
-`v0.2.0` freeze remains a historical record; the addendum is tracked in
-`docs/backend/11-focus-phase.md`. See `10-product-vision-decisions.md`.
+are promoted to MVP. The backend schedule API, fan-out, consent API, prompt v2,
+mobile controls, and local reminders are implemented. Hosted scheduler
+monitoring remains pending. The `v0.2.0` freeze remains a historical record; the
+addendum is tracked in `docs/backend/11-focus-phase.md`. See
+`10-product-vision-decisions.md`.
 
 Goal: deliver the core reflection loop.
 
@@ -330,9 +332,11 @@ A phase does not expand silently. New work goes into the next phase unless it is
 - Account deletion is in the MVP.
 - Scheduled weekly and monthly insights are in the MVP.
 - Per-entry journal analysis is a core capability with post-MVP delivery. Its
-  backend is implemented; mobile controls remain pending.
+  backend and mobile controls are implemented; device validation remains
+  pending.
 - Sensitive memory requires explicit consent; the default is skip.
 - Companion and insight prompt v2 are active. Deterministic gates pass; live
   model quality evaluation remains manual.
 - Data export and the privacy center backend are post-MVP and implemented;
-  mobile privacy and search screens remain pending.
+  mobile privacy and search screens are implemented, with device validation
+  pending.

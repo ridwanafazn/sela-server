@@ -1,15 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
+Last updated: 2026-12-02 (docs/handoff sync; pushed to origin)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 31 local commits ahead of `origin/main` after the NAT/waiting
-  list VPS decision; not pushed.
-- Latest commit: NAT, dedicated-IP, and waiting-list VPS decision (see
-  `git log -1`).
-- Working tree: clean after the NAT/waiting-list decision.
+- Branch: `main`; docs/handoff sync pushed to `origin/main` on 2026-12-02.
+- Latest commit: docs/handoff sync (see `git log -1`).
+- Working tree: clean after the docs/handoff commit.
 - Backend is **frozen for launch** at this commit. **Backend API code for free
   closed beta is complete**; hosted deployment and external gates remain open.
   P4 research is paused. See `docs/backend/39-launch-readiness.md`.
@@ -24,18 +22,31 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
   NAT for the direct setup. Target remains 2 vCPU / 4 GB / 20 GB SSD, Indonesia,
   Ubuntu 24.04, 1 month, about Rp 36,500/month plus the dedicated-IP add-on if
   required. Oracle Always Free is the zero-cost parallel attempt; OVH VPS-1 is
-  the paid fallback. No VPS has been purchased. Deployment artifacts are in
-  `deploy/vps/`; see `docs/backend/40-vps-hosting-decision.md`.
+  the paid fallback. VPSMurah dedicated-IP stock is on a **3–7 day email waiting
+  list**; no VPS has been purchased. Final target remains 2 vCPU / 4 GB / 20 GB
+  SSD, Indonesia, 1 month. Deployment artifacts are in `deploy/vps/`; see
+  `docs/backend/40-vps-hosting-decision.md`.
 - Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
   registration sessions are locked to `GET /me`, resend, logout, and session
   routes until the email is confirmed. Mobile routes unverified users to a
   verification screen. OpenAPI documents `403` on protected operations.
+- Mobile/A35 validation (2026-12-02): fresh verified account logged in on the
+  Galaxy A35; profile, empty journal state, and Companion reply work. Companion
+  citations and helpful/source-correct feedback were verified earlier.
+- Mobile polish (2026-12-02): Inter Tight + Inter typography, an ivory/navy
+  interval icon, and Companion markdown rendering (bold/italic/bullets) are in
+  the mobile repo; 36 Flutter tests pass.
+- Companion premium gate is **recorded but not implemented**. All accounts are
+  free for now; the insights-first home and owner-approved unlock flow still
+  need backend/mobile work. See
+  `docs/shared/10-product-vision-decisions.md`.
 - Freeze verification (2026-12-01): local staging health/migration `25` passed;
   smoke passed; backup `0.58 MB`; restore schema `25` with `28` public tables.
   Galaxy A35 partial device validation passed for install, online/offline
   journal creation, sync, citations, and feedback. See
   `docs/backend/39-launch-readiness.md`.
-- Local staging containers: stopped.
+- Local staging containers: running; API/worker/scheduler healthy on
+  `http://127.0.0.1:18080/api/v1` (verified 2026-12-02).
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
@@ -203,7 +214,8 @@ The product vision review changed the MVP scope. Decisions are recorded in
 
 - Weekly and monthly scheduled insights are promoted to MVP.
 - Per-entry journal analysis is a core capability with post-MVP delivery. Its
-  backend is implemented in Phase 4A; mobile controls remain pending.
+  backend and mobile controls are implemented; device validation remains
+  pending.
 - Frameworks and Life Priority remain internal guidance, not user-facing labels
   or scores.
 - Companion and insight prompt v2 are active. Deterministic safety,
@@ -438,17 +450,18 @@ Workstreams from `docs/backend/11-focus-phase.md`:
 
 1. Real embeddings and live model evaluation — local real-provider generation
    and Ollama embeddings pass. Vertex and manual live quality evaluation remain.
-2. Scheduled insights MVP addendum — backend and local scheduler implemented;
-   mobile controls pending.
+2. Scheduled insights MVP addendum — backend, local scheduler, mobile controls,
+   and local reminders implemented; hosted scheduler monitoring pending.
 3. Staging deployment - Neon schema `25` is applied; no migrations are pending
-   in staging. Local staging is verified at `25`; GCP deployment is blocked on
-   billing and disabled APIs.
-4. Mobile MVP, including memory, insights, schedule controls, and editable
-   profile preferences — Phase 1 code complete; remaining flows not started.
+   in staging. Local staging is running and verified at `25`; GCP deployment is
+   blocked on billing and disabled APIs.
+4. Mobile MVP, including memory, insights, schedule controls, privacy center,
+   analysis, search, offline L1, and editable profile preferences — code
+   complete with partial Galaxy A35 validation.
 5. Beta hardening — local backend checks implemented; hosted monitoring and
    clinical review pending. See `docs/backend/16-beta-hardening.md`.
-6. Offline-first — backend `GET /journal-changes` implemented; mobile L1
-   deferred.
+6. Offline-first — backend `GET /journal-changes` and mobile L1 implemented;
+   conflict/deletion/device validation pending.
 
 The local staging path is verified and is the active path. The GCP runbook
 (`docs/backend/13-staging-runbook.md`) remains available if billing is enabled
@@ -457,6 +470,9 @@ gates: crisis-resource review, live model quality review, and public-beta
 privacy/legal work.
 
 ## Mobile Phase 1 (2026-11-16)
+
+Historical snapshot. Current mobile state is in
+`C:\Users\Ridwan\Git-v2\sela-mobile\HANDOFF.md`.
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-mobile` (local commit `6295147`).
 - Visual direction: Dawn Paper — warm gradients, soft orbs, floating pill
@@ -476,15 +492,16 @@ privacy/legal work.
 
 ## Environment status
 
-All project dev services are stopped at handoff:
+Local staging is running at handoff (verified 2026-12-02):
 
-- Local staging containers `sela-staging-local-*` stopped.
-- Ollama installed with `nomic-embed-text` (274 MB); model unloaded.
+- `sela-staging-local-api-1` healthy, `worker-1` and `scheduler-1` up.
+- `GET /api/v1/health/live` returns `{"status":"ok"}`; `/health/ready` returns
+  `database: ok`, `migrations: ok`.
+- API is exposed at `http://127.0.0.1:18080/api/v1`; the A35 uses
+  `adb reverse tcp:18080`.
+- Ollama installed with `nomic-embed-text` (274 MB); no model loaded at handoff.
 - ngrok installed; no tunnel running.
-- `sela-api-smoke` and `sela-mock-llm` containers removed.
-- `sela-server-postgres-1` stopped and removed via `docker compose down`.
-- PostgreSQL data volume retained:
-  `sela-server_postgres-data`
+- PostgreSQL data volume retained: `sela-server_postgres-data`.
 
 To resume local staging:
 
@@ -675,30 +692,36 @@ Required local staging values:
 
 ## Known gaps
 
-- Mobile app is in `C:\Users\Ridwan\Git-v2\sela-mobile`. Phase 1 code is
-  complete, but staging and Android-device validation are pending.
+- Mobile app is in `C:\Users\Ridwan\Git-v2\sela-mobile`. Phase 2–4 on-device
+  scope is code complete; Galaxy A35 validation is partial. The mobile repo has
+  no Git remote configured, so its commits are not pushed.
 - Mobile memory review, insight review, schedule controls, sensitive memory
-  consent, editable profile preferences, and the guided writing prompt set are
-  not implemented.
-- Scheduled insights are implemented in the backend. The local scheduler runs
-  in Docker; mobile controls are pending.
-- Per-entry journal analysis is implemented in the backend. Mobile request,
-  inspection, stale-state, and delete controls are pending.
+  consent, editable profile preferences, privacy center, analysis, unified
+  search, and offline L1 are implemented. Remaining work is device validation,
+  not feature implementation.
+- Scheduled insights are implemented in the backend and mobile. The local
+  Docker scheduler is running; hosted metrics/alerts and full device validation
+  are pending.
+- Per-entry journal analysis is implemented in the backend and mobile. Device
+  validation of request, inspection, stale-state, and delete controls is
+  pending.
 - Privacy preferences and automatic memory-extraction control are implemented in
-  the backend. A mobile privacy center is pending.
-- Unified advanced search is implemented in the backend. A mobile search screen
-  is pending.
-- Push notifications, encrypted read cache, full offline, multi-device sync, and
-  additional localization are Flutter-native 4B+ work and remain pending.
-- Memory graph and cost/model optimization remain evidence-gated.
-- Sensitive memory consent is implemented in the backend. The mobile consent UI
-  is pending.
+  the backend and mobile. Device validation is pending.
+- Unified advanced search is implemented in the backend and mobile. Device
+  validation is pending.
+- Remote push delivery is pending. Local insight reminders and the encrypted
+  read cache are implemented; offline L1 is implemented with conflict/deletion
+  device tests pending; additional localization and multi-device sync remain.
+- Memory graph is implemented. Cost/model optimization remains evidence-gated.
+- Sensitive memory consent is implemented in the backend and mobile; device
+  validation is pending.
 - Prompt v2 is active. Live model quality evaluation remains manual.
-- Local staging is verified. GCP deployment is deferred; billing and the
-  required GCP APIs are disabled.
+- Local staging is running and verified. GCP deployment is deferred; billing
+  and the required GCP APIs are disabled.
 - `.env.staging` has `AI_API_KEY`; `VERTEX_PROJECT_ID` is set locally.
-- `GET /journal-changes` is implemented. Mobile encrypted storage, outbox,
-  foreground sync, and conflict UI remain Phase 3 mobile work.
+- `GET /journal-changes`, mobile encrypted storage/outbox, foreground sync, and
+  conflict UI are implemented. Conflict resolution and deletion cleanup still
+  need device validation.
 - Local health gates, AI usage report, backup/restore verification, and incident
   runbook are implemented. Hosted dashboards/alerts are deferred with GCP.
 - Live model quality evaluation for tone, facts, and hallucination is manual.
@@ -709,9 +732,11 @@ Required local staging values:
 - Email verification, password reset, session inventory, data export,
   adult/legal consent, and entitlement state are implemented.
 - Payment provider integration, signed webhooks, premium limit enforcement, and
-  admin/support tooling are not implemented.
+  admin/support tooling are not implemented. The closed beta is free-only.
+- Companion access requests/owner approval are recorded but not implemented.
+- VPSMurah dedicated-IP stock is on a 3–7 day waiting list; no VPS is purchased.
 - Verification and reset emails contain raw tokens, not clickable links. Mobile
-  now has a verification screen that accepts the token, so deep links are an
+  has a verification screen that accepts the token, so deep links are an
   optional UX improvement.
 - Unverified sessions are locked when `REQUIRE_EMAIL_VERIFICATION=true`; the
   mobile router redirects unverified users to the verification screen.

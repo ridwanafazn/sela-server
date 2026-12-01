@@ -52,21 +52,23 @@ The 2026-11-21 product vision review added a post-freeze MVP scope addendum:
 - Weekly and monthly scheduled insights are MVP. The backend schedule API and
   local Docker scheduler are implemented; a hosted scheduler trigger remains
   pending with GCP.
-- Per-entry journal analysis is implemented in Phase 4A; mobile controls remain
-  pending.
+- Per-entry journal analysis is implemented in Phase 4A and in mobile; device
+  validation remains pending.
 - Sensitive memory requires explicit, revocable consent; the backend consent
-  API and retrieval enforcement are implemented.
+  API, retrieval enforcement, and mobile consent UI are implemented.
 - Companion and insight prompt v2 are active.
-- Privacy preferences and unified search are implemented in Phase 4B; mobile
-  screens remain pending.
+- Privacy preferences and unified search are implemented in Phase 4B and in
+  mobile; device validation remains pending.
 - Mobile memory review, insight review, schedule controls, consent UI, privacy
-  center, and editable profile preferences are the next Flutter work.
+  center, analysis, and editable profile preferences are implemented; partial
+  Galaxy A35 validation has passed.
 
 See `docs/shared/10-product-vision-decisions.md`.
 
-GCP deployment, real Vertex embeddings, mobile delivery, live model quality
-evaluation, and external legal/security gates remain separate deliverables. The
-verified staging path is local Docker with Neon, OpenRouter, and Ollama.
+GCP deployment, real Vertex embeddings, full Android device sign-off, live model
+quality evaluation, and external legal/security gates remain separate
+deliverables. The verified staging path is local Docker with Neon, OpenRouter,
+and Ollama.
 
 ## Repositories
 

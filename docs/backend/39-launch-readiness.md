@@ -1,10 +1,10 @@
 # Backend Launch Readiness and Freeze
 
-Date: 2026-12-01
+Date: 2026-12-01 (updated 2026-12-02)
 Status: **Backend API code complete for free closed beta.** Hosted deployment
 and external gates remain open. P4 research paused.
-Freeze commit: `c08dc7d`; auth hardening added after the freeze (branch `main`,
-local only; not pushed).
+Freeze commit: `c08dc7d`; auth hardening and docs were added after the freeze.
+Branch `main` is pushed to `origin/main` as of 2026-12-02.
 Contract: OpenAPI `1.8.0`, database schema `25`.
 
 ## 1. What is frozen
@@ -45,7 +45,7 @@ Contract: OpenAPI `1.8.0`, database schema `25`.
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
 | Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
 | Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
-| Mobile Android validation | ⚠️ Partial (2026-12-01) | Galaxy A35: install, launch, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified | Conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
+| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35: install, launch, fresh verified login, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified | Conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
 | Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
 | Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
 | English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
@@ -83,10 +83,14 @@ monitoring, penetration test, and payment/premium decision.
 ## 5. Mobile status
 
 - Phase 2–4 on-device scope is code-complete.
-- Companion now displays journal citations and submits helpful/source-correct
+- Companion displays journal citations and submits helpful/source-correct
   feedback against the P4.1 backend contract.
-- `flutter analyze` clean; `flutter test` 34 passing.
-- Remaining external gates: Android device validation, Play Console, remote
+- Inter Tight + Inter typography, the final ivory/navy interval icon, and
+  Companion markdown rendering are in the mobile repo.
+- A fresh verified account logged in on the Galaxy A35 on 2026-12-02; profile,
+  empty journal state, and Companion reply pass.
+- `flutter analyze` clean; `flutter test` 36 passing.
+- Remaining external gates: full Android device validation, Play Console, remote
   push, English localization, legal review.
 
 ## 6. Non-goals during freeze

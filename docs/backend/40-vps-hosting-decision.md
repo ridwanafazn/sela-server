@@ -1,14 +1,15 @@
 # VPS Hosting Decision
 
-Date: 2026-12-01
-Status: Recommendation only. No provider purchased.
+Date: 2026-12-01 (updated 2026-12-02)
+Status: Waiting list. No provider purchased.
 Scope: hosted staging for the free closed beta.
 
 ## 1. Requirements
 
-- Singapore region for Indonesian latency.
+- Indonesia or Singapore region for Indonesian latency.
 - 2 vCPU minimum; 4 GB RAM recommended.
-- 40 GB disk minimum for Docker images, logs, and the Ollama model.
+- 20 GB disk minimum if images are pulled prebuilt; 40 GB preferred for logs and
+  the Ollama model.
 - Docker Engine + Compose.
 - Postgres stays on Neon; no database server is needed on the VPS.
 - Text generation stays on OpenRouter.
@@ -21,7 +22,7 @@ Scope: hosted staging for the free closed beta.
 Prices exclude VAT and change frequently. Confirm the final checkout price and
 stock before paying.
 
-| Provider / plan | Spec | Singapore price | Notes |
+| Provider / plan | Spec | Listed price | Notes |
 |---|---|---:|---|
 | Oracle Cloud Always Free (Ampere A1) | 2 OCPU, 12 GB RAM, ARM | $0 | Free forever in the chosen home region; capacity is often unavailable and idle instances may be reclaimed |
 | OVHcloud VPS-1 2027 | 2 vCPU, 4 GB RAM, 40 GB NVMe | €4.49/mo (~Rp 80–90k) | In stock in Singapore on 2026-11-30; 500 GB traffic; daily backup included; no setup fee |
@@ -88,34 +89,33 @@ is built in CI or another machine and pulled, not built repeatedly on the VPS.
 
 Provider clarification on 2026-12-01:
 
-- The public IPv4 is free.
-- The **Domain** feature is free and supports a custom domain such as
-  `api.domain.com`; it points the domain to the VPS.
-- Ports 80/443 traffic arrives through that domain path.
-- SSL is installed inside the VPS with certbot or a panel; Let's Encrypt is
-  free.
-- Reverse proxy to the internal API port and `/api/v1`, `/health`, `/metrics`
-  is configured inside the VPS.
-- The optional dedicated IP (+Rp 20,000/month) is **not required** for this
-  setup.
+- The base plan advertises a public IPv4, but the configurator now separates
+  **NAT** from **IP Dedicated**. Direct Caddy TLS needs IP Dedicated; do not
+  assume NAT is sufficient.
+- The dedicated IP add-on was quoted at **+Rp 20,000/month**. Confirm the final
+  checkout total before paying.
 - Provider quote for 2 vCPU / 4 GB / 20 GB **NVMe** is **Rp 42,500/month**
   (2,500 + 20,000 + 30,000 - 12,500). The SSD variant is about Rp 36,500.
 - A 1-month term is available; the checkout price is final.
 
 Decision:
 
-- **Buy 2 vCPU / 4 GB / 20 GB SSD, Indonesia, Ubuntu 24.04, 1 month.**
-  Expected price about **Rp 36,500/month**. Choose NVMe (Rp 42,500) only if the
-  checkout does not offer SSD.
-- **Do not buy the dedicated IP add-on.** The free Domain feature plus Caddy is
-  enough.
+- **Target: 2 vCPU / 4 GB / 20 GB SSD, Indonesia, Ubuntu 24.04, 1 month, IP
+  Dedicated.** Base price is about **Rp 36,500/month**; the dedicated-IP add-on
+  may bring the total to about **Rp 56,500** before tax/fees (the provider quote
+  showed about **Rp 60,500**), so confirm the final checkout.
+- **Only pay if the final quote is at or below Rp 50,000/month**, or if a new
+  budget decision explicitly approves the overage. Otherwise keep waiting or use
+  a fallback.
+- **Do not buy NAT** for the direct Caddy setup. A NAT + Cloudflare Tunnel
+  deployment is a fallback, not the preferred path.
 - Use the domain panel to point `api.<domain>` at the VPS, then let Caddy obtain
   the Let's Encrypt certificate and reverse proxy to `api:8080` (the compose
   file binds the API to `127.0.0.1:18080`).
 - If the provider's domain path blocks HTTP-01 validation, use the panel SSL or
   Caddy DNS-01; do not expose the API without TLS.
 - Domain registration is separate from the VPS price. A `.my.id` domain is
-  usually cheap; budget it separately from the Rp 36,500.
+  usually cheap; budget it separately from the VPS.
 - The provider is new/reseller; keep Postgres on Neon, take off-box backups,
   and be ready to move the compose stack to OVH if stability disappoints.
 
@@ -128,17 +128,19 @@ The VPSMurah configurator has two IP types:
   ports. It would require a Cloudflare Tunnel or provider-managed proxy.
 - **IP Dedicated**: full public IPv4 with all ports; required for the direct
   Caddy + custom-domain setup. The provider quoted this as a +Rp 20,000/month
-  add-on, which pushes 2c/4GB/20GB SSD to about Rp 60,500/month and exceeds the
-  50k ceiling.
+  add-on, which pushes 2c/4GB/20GB SSD to roughly **Rp 56,500–60,500/month**
+  before/with tax and fees, at or above the 50k ceiling.
 
 At the time of the screenshot, VPSMurah showed **"Server Penuh - Masuk Daftar
 Tunggu"** and "Pemesanan VPS baru ditutup sementara". No order can be placed
-right now.
+right now; the waiting list is estimated at **3–7 days**.
 
 Decision:
 
 - Do **not** order NAT for the direct Caddy setup.
 - Join the waiting list for **IP Dedicated**, not NAT.
+- Confirm the final quote before paying; stop if the total exceeds
+  **Rp 50,000/month** without a new budget decision.
 - Do not add Auto Backup (+Rp 10,000/month); use Neon point-in-time recovery
   plus off-box `pg_dump` backups.
 - In parallel, try Oracle Always Free (Singapore, 2 OCPU / 12 GB ARM). It is
@@ -168,10 +170,10 @@ Caveats:
   reasonable closed-beta/staging choice with mandatory off-box backups, not a
   proven long-term production provider.
 - The site says both "1 public IPv4 per VPS" and "dedicated IP optional
-  Rp 20,000/month". Confirm with support that the chosen plan includes a public
-  IPv4 with inbound ports 80/443 before paying. If only NAT is included, either
-  add the dedicated IP (pushes 2c/4GB/30GB to Rp 68,500) or use a Cloudflare
-  Tunnel and keep the lower price.
+  Rp 20,000/month". Confirm with support that the chosen plan includes IP
+  Dedicated with inbound ports 80/443 before paying. If only NAT is included,
+  either pay the dedicated add-on (only if the total stays within budget) or use
+  a Cloudflare Tunnel and keep the lower price.
 - Keep Postgres on Neon and take logical dumps. A VPS loss should not lose user
   data.
 - 2 GB RAM at Rp 26,500 fits the 30k target but is not recommended with Ollama;
@@ -181,6 +183,8 @@ Caveats:
 
 | Item | Estimated cost |
 |---|---:|
+| VPSMurah 2c/4GB/20GB SSD (base) | ~Rp 36,500 |
+| VPSMurah IP Dedicated add-on | +Rp 20,000 (final total ~Rp 56,500–60,500; confirm before paying) |
 | OVHcloud VPS-1 Singapore | ~Rp 80–90k |
 | Domain (optional, annualized) | ~Rp 10–20k |
 | Neon Postgres | Existing plan |
@@ -189,15 +193,16 @@ Caveats:
 
 ## 5. Purchase checklist
 
-1. Create the account and verify payment.
-2. Choose Singapore as the region.
-3. Select Ubuntu 24.04 LTS or Debian 12.
-4. Add the SSH public key during provisioning.
-5. Add a DNS `A` record for the API hostname.
-6. Enable provider backups if included.
-7. Do not open the API port publicly; bind it to `127.0.0.1` and put Caddy in
+1. Join the IP Dedicated waiting list (estimated 3–7 days).
+2. Confirm the final quote is at or below Rp 50,000/month.
+3. Verify payment and choose Indonesia (Jakarta) as the region.
+4. Select Ubuntu 24.04 LTS or Debian 12.
+5. Add the SSH public key during provisioning.
+6. Add a DNS `A` record for the API hostname.
+7. Do not add Auto Backup; keep off-box `pg_dump` backups instead.
+8. Do not open the API port publicly; bind it to `127.0.0.1` and put Caddy in
    front for TLS.
-8. Keep Neon and OpenRouter credentials only in the server env file.
+9. Keep Neon and OpenRouter credentials only in the server env file.
 
 ## 6. References
 
