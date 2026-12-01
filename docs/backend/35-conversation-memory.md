@@ -1,8 +1,9 @@
 # Conversation Memory (P4.1c)
 
 Date: 2026-12-01
-Status: Engineering complete. Long-conversation coverage evaluated; model-level
-long-conversation quality remains pending.
+Status: Engineering complete. Long-conversation coverage evaluated. Model-level
+old-fact recall is evaluated separately in P4.2; see
+`docs/backend/36-long-conversation-quality-evaluation.md`.
 Scope: backend `sela-server`.
 
 ## 1. Objective
@@ -134,7 +135,16 @@ Deterministic result:
 Report: `test/eval/reports/conversation-memory.md`.
 
 This is a coverage/plumbing evaluation, not proof of model-level answer quality.
-A real long-conversation generation evaluation remains pending.
+
+Model-level old-fact recall is measured in P4.2 with 8 synthetic conversations
+and 16 probes, comparing recent-only history with the production summary/recall
+block. Recent-only scored `0/16`; summary/recall scored `15/16` (literal
+fact-term containment `16/16`), with zero hallucination in both conditions. The
+rolling summary covered all 16 facts and message recall covered 14/16, so the
+run does not isolate recall's marginal value. The harness and method are
+documented in `docs/backend/36-long-conversation-quality-evaluation.md`. That
+result is a small synthetic, self-judged sample, not human-reviewed production
+proof.
 
 ## 8. Limitations
 
@@ -144,7 +154,9 @@ A real long-conversation generation evaluation remains pending.
 - Recall threshold and limit are engineering defaults, not tuned on real data.
 - Staging has no long conversation yet, so `conversation_summaries` is empty
   there; the integration test covers the path.
-- Model-level long-conversation quality is not yet measured.
+- Model-level long-conversation quality is measured only on a small synthetic
+  set; it is not human-reviewed and does not cover long-horizon synthesis or
+  emotional continuity.
 
 ## 9. Verification
 
@@ -184,5 +196,8 @@ Staging:
 
 ## 11. Next
 
-P4.1 is complete at the engineering level. Remaining product-depth work is P4.2
-research, plus the external beta gates.
+P4.1 is complete at the engineering level. P4.2 added the model-level
+long-conversation evaluation; see
+`docs/backend/36-long-conversation-quality-evaluation.md`. The next experiment
+is a summary-only vs recall-only ablation to isolate the marginal value of
+message recall. The external beta gates remain separate.

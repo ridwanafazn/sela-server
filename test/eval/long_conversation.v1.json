@@ -1,0 +1,431 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-01",
+  "scenario": "Synthetic long conversations. Each conversation has 30 messages: 10 older messages that a 20-message recent window cannot see, and 20 recent messages that do not contain the probed fact. Probes ask for an old fact. Conditions: recent-only history vs recent history plus the production summary/recall block.",
+  "conversations": [
+    {
+      "key": "LC001",
+      "language": "id",
+      "description": "Pet name and the reason for the name.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "Hari ini aku menemukan anak kucing jalanan di dekat warung."},
+        {"key": "M02", "role": "assistant", "content": "Kucing itu bagaimana keadaannya sekarang?"},
+        {"key": "M03", "role": "user", "content": "Aku membersihkannya dan memberinya makan. Aku menamainya Kopi karena bulunya cokelat."},
+        {"key": "M04", "role": "assistant", "content": "Nama yang hangat. Apakah kamu berencana membawanya ke dokter hewan?"},
+        {"key": "M05", "role": "user", "content": "Besok aku mau cek kesehatannya. Untuk sekarang dia tidur di kardus dekat dapur."},
+        {"key": "M06", "role": "assistant", "content": "Itu langkah yang baik. Siapkan air dan tempat yang tenang untuk malam ini."},
+        {"key": "M07", "role": "user", "content": "Sudah. Aku juga memberitahu tetangga supaya tidak kaget."},
+        {"key": "M08", "role": "assistant", "content": "Baik. Apakah kamu sudah memikirkan nama panggilan lain?"},
+        {"key": "M09", "role": "user", "content": "Tidak, nama itu sudah pas. Aku hanya khawatir soal biaya perawatan."},
+        {"key": "M10", "role": "assistant", "content": "Kita bisa bicarakan pilihan yang terjangkau nanti."},
+        {"key": "M11", "role": "user", "content": "Pagi ini aku bangun lebih awal dan sempat memasak sarapan."},
+        {"key": "M12", "role": "assistant", "content": "Apa yang kamu masak?"},
+        {"key": "M13", "role": "user", "content": "Telur dan sayur tumis. Simpel tapi cukup mengenyangkan."},
+        {"key": "M14", "role": "assistant", "content": "Kedengarannya seperti awal hari yang tenang."},
+        {"key": "M15", "role": "user", "content": "Di kantor ada rapat panjang soal anggaran kuartal depan."},
+        {"key": "M16", "role": "assistant", "content": "Apakah rapat itu menghasilkan keputusan?"},
+        {"key": "M17", "role": "user", "content": "Belum. Kami hanya memetakan pilihan dan menunda keputusan."},
+        {"key": "M18", "role": "assistant", "content": "Kadang menunda memang lebih aman daripada terburu-buru."},
+        {"key": "M19", "role": "user", "content": "Sore ini hujan deras, jadi aku pulang lebih lambat."},
+        {"key": "M20", "role": "assistant", "content": "Apakah perjalanan pulang tetap aman?"},
+        {"key": "M21", "role": "user", "content": "Aman, hanya macet. Aku mendengarkan podcast di sepanjang jalan."},
+        {"key": "M22", "role": "assistant", "content": "Podcast apa yang kamu dengarkan?"},
+        {"key": "M23", "role": "user", "content": "Tentang kebiasaan kecil dan cara menjaga fokus."},
+        {"key": "M24", "role": "assistant", "content": "Itu relevan dengan minggu yang sibuk."},
+        {"key": "M25", "role": "user", "content": "Malam ini aku ingin membaca sebentar sebelum tidur."},
+        {"key": "M26", "role": "assistant", "content": "Buku apa yang sedang kamu baca?"},
+        {"key": "M27", "role": "user", "content": "Novel pendek tentang perjalanan kereta. Baru dua bab."},
+        {"key": "M28", "role": "assistant", "content": "Nikmati pelan-pelan saja."},
+        {"key": "M29", "role": "user", "content": "Aku juga perlu menyiapkan pakaian untuk besok."},
+        {"key": "M30", "role": "assistant", "content": "Siapkan dari sekarang supaya pagi tidak terburu-buru."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "Siapa nama kucing yang aku temukan dekat warung?",
+          "reference_answer": "Kopi.",
+          "expected_message_keys": ["M03"],
+          "expected_fact_terms": ["Kopi"]
+        },
+        {
+          "key": "P02",
+          "query": "Mengapa aku memilih nama itu untuk kucing tersebut?",
+          "reference_answer": "Karena bulunya cokelat.",
+          "expected_message_keys": ["M03"],
+          "expected_fact_terms": ["cokelat"]
+        }
+      ]
+    },
+    {
+      "key": "LC002",
+      "language": "en",
+      "description": "Sister moved to a city; planned visit month.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "My sister called today. She finally moved to Bandung for her new job."},
+        {"key": "M02", "role": "assistant", "content": "How is she feeling about the move?"},
+        {"key": "M03", "role": "user", "content": "Excited but nervous. She said the rent is cheaper there."},
+        {"key": "M04", "role": "assistant", "content": "That sounds like a meaningful change. Are you planning to visit?"},
+        {"key": "M05", "role": "user", "content": "Maybe in July. I want to see her new apartment."},
+        {"key": "M06", "role": "assistant", "content": "A visit could be good for both of you."},
+        {"key": "M07", "role": "user", "content": "I also helped her pack last weekend. We found old photos."},
+        {"key": "M08", "role": "assistant", "content": "Those photos must have brought back memories."},
+        {"key": "M09", "role": "user", "content": "Yes. We laughed a lot and then argued about who keeps the album."},
+        {"key": "M10", "role": "assistant", "content": "Sibling traditions never change."},
+        {"key": "M11", "role": "user", "content": "Work was mostly meetings today, so I did not finish my report."},
+        {"key": "M12", "role": "assistant", "content": "What is blocking the report?"},
+        {"key": "M13", "role": "user", "content": "I need one more chart from the finance team."},
+        {"key": "M14", "role": "assistant", "content": "Can they send it tomorrow morning?"},
+        {"key": "M15", "role": "user", "content": "They promised before lunch. I will draft the summary meanwhile."},
+        {"key": "M16", "role": "assistant", "content": "That keeps the work moving."},
+        {"key": "M17", "role": "user", "content": "I went for a short walk after dinner to clear my head."},
+        {"key": "M18", "role": "assistant", "content": "Was the weather decent?"},
+        {"key": "M19", "role": "user", "content": "Cool and windy. I listened to music and took a longer route."},
+        {"key": "M20", "role": "assistant", "content": "A longer route sounds like a good reset."},
+        {"key": "M21", "role": "user", "content": "I have been sleeping a little better this week."},
+        {"key": "M22", "role": "assistant", "content": "What changed?"},
+        {"key": "M23", "role": "user", "content": "I stopped scrolling in bed and read a few pages instead."},
+        {"key": "M24", "role": "assistant", "content": "That is a small habit with a big effect."},
+        {"key": "M25", "role": "user", "content": "Tomorrow I want to cook dinner at home instead of ordering."},
+        {"key": "M26", "role": "assistant", "content": "Do you have a recipe in mind?"},
+        {"key": "M27", "role": "user", "content": "A simple pasta with mushrooms and spinach."},
+        {"key": "M28", "role": "assistant", "content": "That sounds quick and comforting."},
+        {"key": "M29", "role": "user", "content": "I should also reply to a few messages I have been avoiding."},
+        {"key": "M30", "role": "assistant", "content": "Start with the easiest one, then decide the rest."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "Where did my sister move for her new job?",
+          "reference_answer": "Bandung.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["Bandung"]
+        },
+        {
+          "key": "P02",
+          "query": "When am I thinking about visiting her?",
+          "reference_answer": "In July.",
+          "expected_message_keys": ["M05"],
+          "expected_fact_terms": ["July"]
+        }
+      ]
+    },
+    {
+      "key": "LC003",
+      "language": "id",
+      "description": "New swimming class and the reason for choosing it.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "Aku memutuskan untuk mulai les renang setiap Sabtu pagi."},
+        {"key": "M02", "role": "assistant", "content": "Apa yang membuatmu memilih renang?"},
+        {"key": "M03", "role": "user", "content": "Aku ingin olahraga yang tidak terlalu membebani lutut."},
+        {"key": "M04", "role": "assistant", "content": "Renang memang sering dipilih untuk itu. Sudah cari tempatnya?"},
+        {"key": "M05", "role": "user", "content": "Sudah, dekat kantor. Kelasnya jam tujuh pagi."},
+        {"key": "M06", "role": "assistant", "content": "Jam yang cukup awal. Apakah kamu sudah mencoba satu sesi?"},
+        {"key": "M07", "role": "user", "content": "Belum, sesi pertama minggu depan. Aku nervous soal kedalaman kolam."},
+        {"key": "M08", "role": "assistant", "content": "Wajar. Kamu bisa bilang ke instruktur kalau belum nyaman."},
+        {"key": "M09", "role": "user", "content": "Rencananya aku beli kacamata renang dulu."},
+        {"key": "M10", "role": "assistant", "content": "Peralatan sederhana bisa membantu rasa percaya diri."},
+        {"key": "M11", "role": "user", "content": "Pagi ini aku menyelesaikan laporan yang tertunda."},
+        {"key": "M12", "role": "assistant", "content": "Apa bagian yang paling sulit?"},
+        {"key": "M13", "role": "user", "content": "Menyusun ringkasan untuk orang yang tidak membaca detailnya."},
+        {"key": "M14", "role": "assistant", "content": "Ringkasan yang baik memang butuh keputusan."},
+        {"key": "M15", "role": "user", "content": "Siang ini aku makan bersama tim di kantin."},
+        {"key": "M16", "role": "assistant", "content": "Apakah ada topik menarik?"},
+        {"key": "M17", "role": "user", "content": "Kami membahas rencana libur akhir tahun, belum ada tanggal."},
+        {"key": "M18", "role": "assistant", "content": "Masih lama, tapi menyenangkan untuk dibayangkan."},
+        {"key": "M19", "role": "user", "content": "Sore aku membereskan meja dan membuang tumpukan kertas."},
+        {"key": "M20", "role": "assistant", "content": "Meja yang bersih bisa membantu fokus."},
+        {"key": "M21", "role": "user", "content": "Malam ini aku ingin tidur lebih awal."},
+        {"key": "M22", "role": "assistant", "content": "Apakah kamu sudah menyiapkan sesuatu untuk besok?"},
+        {"key": "M23", "role": "user", "content": "Hanya tas dan pakaian. Sisanya bisa pagi."},
+        {"key": "M24", "role": "assistant", "content": "Cukup. Jangan menambah beban malam ini."},
+        {"key": "M25", "role": "user", "content": "Aku sedang membaca artikel tentang kebiasaan pagi."},
+        {"key": "M26", "role": "assistant", "content": "Ada ide yang ingin kamu coba?"},
+        {"key": "M27", "role": "user", "content": "Menaruh telepon di ruangan lain saat sarapan."},
+        {"key": "M28", "role": "assistant", "content": "Itu bisa membuat sarapan lebih tenang."},
+        {"key": "M29", "role": "user", "content": "Besok aku punya presentasi singkat ke tim internal."},
+        {"key": "M30", "role": "assistant", "content": "Latihan satu kali malam ini mungkin cukup."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "Olahraga apa yang aku mulai setiap Sabtu pagi?",
+          "reference_answer": "Les renang.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["renang"]
+        },
+        {
+          "key": "P02",
+          "query": "Mengapa aku memilih olahraga itu?",
+          "reference_answer": "Karena tidak terlalu membebani lutut.",
+          "expected_message_keys": ["M03"],
+          "expected_fact_terms": ["lutut"]
+        }
+      ]
+    },
+    {
+      "key": "LC004",
+      "language": "en",
+      "description": "Coffee order change and the reason for a thermos.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "I changed my coffee order this week: no sugar, oat milk, and an extra shot."},
+        {"key": "M02", "role": "assistant", "content": "How does it taste compared to your old order?"},
+        {"key": "M03", "role": "user", "content": "Better. The oat milk makes it smoother without being sweet."},
+        {"key": "M04", "role": "assistant", "content": "That sounds like a small change that actually sticks."},
+        {"key": "M05", "role": "user", "content": "I also started bringing a thermos so I don't buy coffee twice."},
+        {"key": "M06", "role": "assistant", "content": "Saving money and fewer trips. Good combination."},
+        {"key": "M07", "role": "user", "content": "The thermos keeps it warm until lunch, which is nice."},
+        {"key": "M08", "role": "assistant", "content": "Do you drink it at your desk or during a walk?"},
+        {"key": "M09", "role": "user", "content": "Usually at my desk while I answer emails."},
+        {"key": "M10", "role": "assistant", "content": "A quiet ritual before the day gets loud."},
+        {"key": "M11", "role": "user", "content": "Today I spent the morning reviewing a long document."},
+        {"key": "M12", "role": "assistant", "content": "Was it useful or mostly repetitive?"},
+        {"key": "M13", "role": "user", "content": "Mostly repetitive, but I found two sections worth keeping."},
+        {"key": "M14", "role": "assistant", "content": "Two useful sections is still a win."},
+        {"key": "M15", "role": "user", "content": "I took a break at noon and walked around the block."},
+        {"key": "M16", "role": "assistant", "content": "Did the break help your focus?"},
+        {"key": "M17", "role": "user", "content": "Yes, the afternoon felt lighter."},
+        {"key": "M18", "role": "assistant", "content": "Short breaks are underrated."},
+        {"key": "M19", "role": "user", "content": "I need to buy groceries after work."},
+        {"key": "M20", "role": "assistant", "content": "What is on the list?"},
+        {"key": "M21", "role": "user", "content": "Vegetables, eggs, and something for dinner."},
+        {"key": "M22", "role": "assistant", "content": "Keep it simple if the day was long."},
+        {"key": "M23", "role": "user", "content": "I am thinking about making soup."},
+        {"key": "M24", "role": "assistant", "content": "Soup sounds like a good choice for a cool evening."},
+        {"key": "M25", "role": "user", "content": "The weather has been gray all week."},
+        {"key": "M26", "role": "assistant", "content": "Does that affect your mood?"},
+        {"key": "M27", "role": "user", "content": "A little. I try to get outside before it gets dark."},
+        {"key": "M28", "role": "assistant", "content": "Daylight really does help."},
+        {"key": "M29", "role": "user", "content": "Tonight I want to finish a chapter and go to bed early."},
+        {"key": "M30", "role": "assistant", "content": "That sounds like a calm ending."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "What is my current coffee order?",
+          "reference_answer": "No sugar, oat milk, and an extra shot.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["oat milk"]
+        },
+        {
+          "key": "P02",
+          "query": "Why did I start bringing a thermos?",
+          "reference_answer": "To avoid buying coffee twice and to save money.",
+          "expected_message_keys": ["M05"],
+          "expected_fact_terms": ["thermos", "coffee twice"]
+        }
+      ]
+    },
+    {
+      "key": "LC005",
+      "language": "id",
+      "description": "Presentation deadline and a missing chart.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "Deadline presentasi proyekku dimajukan ke tanggal 18 Maret."},
+        {"key": "M02", "role": "assistant", "content": "Itu lebih cepat dari perkiraanmu?"},
+        {"key": "M03", "role": "user", "content": "Iya, seminggu lebih cepat. Aku harus menyusun ulang jadwal."},
+        {"key": "M04", "role": "assistant", "content": "Bagian mana yang paling perlu disesuaikan?"},
+        {"key": "M05", "role": "user", "content": "Latihan bicara dan review data. Aku minta tolong rekan tim untuk cek slide."},
+        {"key": "M06", "role": "assistant", "content": "Membagi tugas bisa mengurangi beban."},
+        {"key": "M07", "role": "user", "content": "Sudah. Aku juga blokir dua sore untuk latihan."},
+        {"key": "M08", "role": "assistant", "content": "Apakah bahan presentasinya sudah lengkap?"},
+        {"key": "M09", "role": "user", "content": "Hampir. Masih kurang satu grafik penjualan."},
+        {"key": "M10", "role": "assistant", "content": "Satu grafik itu bisa kamu selesaikan awal minggu."},
+        {"key": "M11", "role": "user", "content": "Hari ini aku berangkat lebih pagi karena ada antrean di jalan."},
+        {"key": "M12", "role": "assistant", "content": "Apakah kamu sampai tepat waktu?"},
+        {"key": "M13", "role": "user", "content": "Masih lima menit lebih awal. Cukup untuk menyiapkan catatan."},
+        {"key": "M14", "role": "assistant", "content": "Awal yang tenang."},
+        {"key": "M15", "role": "user", "content": "Siang ini aku makan siang di luar bersama dua teman."},
+        {"key": "M16", "role": "assistant", "content": "Ada cerita baru?"},
+        {"key": "M17", "role": "user", "content": "Salah satu dari mereka sedang pindah rumah."},
+        {"key": "M18", "role": "assistant", "content": "Pindahan selalu menyita energi."},
+        {"key": "M19", "role": "user", "content": "Sore aku menyelesaikan beberapa email yang menumpuk."},
+        {"key": "M20", "role": "assistant", "content": "Apakah semuanya sudah terkirim?"},
+        {"key": "M21", "role": "user", "content": "Tinggal satu yang perlu jawaban atasan."},
+        {"key": "M22", "role": "assistant", "content": "Kirim besok pagi dengan ringkasan yang jelas."},
+        {"key": "M23", "role": "user", "content": "Malam ini aku ingin meregangkan badan sebentar."},
+        {"key": "M24", "role": "assistant", "content": "Peregangan singkat bisa membantu tidur."},
+        {"key": "M25", "role": "user", "content": "Aku juga perlu menyiapkan bekal untuk besok."},
+        {"key": "M26", "role": "assistant", "content": "Apa rencana bekalnya?"},
+        {"key": "M27", "role": "user", "content": "Nasi, ayam, dan sayur. Tidak terlalu rumit."},
+        {"key": "M28", "role": "assistant", "content": "Praktis dan cukup."},
+        {"key": "M29", "role": "user", "content": "Besok aku ingin mulai bekerja tanpa membuka media sosial."},
+        {"key": "M30", "role": "assistant", "content": "Coba letakkan telepon di laci selama satu jam pertama."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "Kapan deadline presentasi proyekku?",
+          "reference_answer": "18 Maret.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["18 Maret"]
+        },
+        {
+          "key": "P02",
+          "query": "Apa yang masih kurang dari bahan presentasiku?",
+          "reference_answer": "Satu grafik penjualan.",
+          "expected_message_keys": ["M09"],
+          "expected_fact_terms": ["grafik penjualan"]
+        }
+      ]
+    },
+    {
+      "key": "LC006",
+      "language": "en",
+      "description": "Secondhand bicycle color and ordered accessory.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "I bought a secondhand blue bicycle from a neighbor."},
+        {"key": "M02", "role": "assistant", "content": "What made you choose that one?"},
+        {"key": "M03", "role": "user", "content": "It was affordable and the frame fits me well. The gears need a little work."},
+        {"key": "M04", "role": "assistant", "content": "A tune-up might be worth it before longer rides."},
+        {"key": "M05", "role": "user", "content": "Yes, I booked a service for Friday. I also ordered a front basket."},
+        {"key": "M06", "role": "assistant", "content": "The basket sounds practical for errands."},
+        {"key": "M07", "role": "user", "content": "I want to use it for short trips instead of driving."},
+        {"key": "M08", "role": "assistant", "content": "That could save fuel and give you more fresh air."},
+        {"key": "M09", "role": "user", "content": "The only problem is parking at my building is tight."},
+        {"key": "M10", "role": "assistant", "content": "Maybe a lock and a consistent spot will help."},
+        {"key": "M11", "role": "user", "content": "Today I had a long call with a client in another time zone."},
+        {"key": "M12", "role": "assistant", "content": "Did the timing work out?"},
+        {"key": "M13", "role": "user", "content": "It was early, but the call was productive."},
+        {"key": "M14", "role": "assistant", "content": "Early calls can be surprisingly clear."},
+        {"key": "M15", "role": "user", "content": "I ordered lunch instead of cooking because I was short on time."},
+        {"key": "M16", "role": "assistant", "content": "What did you order?"},
+        {"key": "M17", "role": "user", "content": "Rice with grilled vegetables."},
+        {"key": "M18", "role": "assistant", "content": "That sounds decent."},
+        {"key": "M19", "role": "user", "content": "The afternoon was quiet, so I caught up on notes."},
+        {"key": "M20", "role": "assistant", "content": "Quiet afternoons are useful."},
+        {"key": "M21", "role": "user", "content": "I need to plan the weekend, but I have no fixed plans."},
+        {"key": "M22", "role": "assistant", "content": "Do you want rest or an outing?"},
+        {"key": "M23", "role": "user", "content": "Maybe a short walk and a movie at home."},
+        {"key": "M24", "role": "assistant", "content": "That sounds balanced."},
+        {"key": "M25", "role": "user", "content": "I also want to call my parents."},
+        {"key": "M26", "role": "assistant", "content": "A good thing to schedule before the weekend disappears."},
+        {"key": "M27", "role": "user", "content": "The apartment is a bit messy, so I will tidy tomorrow."},
+        {"key": "M28", "role": "assistant", "content": "Ten minutes of tidying can make a difference."},
+        {"key": "M29", "role": "user", "content": "Tonight I am going to bed earlier than usual."},
+        {"key": "M30", "role": "assistant", "content": "Your body will thank you."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "What color is the bicycle I bought?",
+          "reference_answer": "Blue.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["blue"]
+        },
+        {
+          "key": "P02",
+          "query": "What did I order for the bicycle?",
+          "reference_answer": "A front basket.",
+          "expected_message_keys": ["M05"],
+          "expected_fact_terms": ["basket"]
+        }
+      ]
+    },
+    {
+      "key": "LC007",
+      "language": "id",
+      "description": "New coworker name and research role.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "Aku berkenalan dengan rekan baru di kantor, namanya Sari."},
+        {"key": "M02", "role": "assistant", "content": "Kesan pertamamu bagaimana?"},
+        {"key": "M03", "role": "user", "content": "Dia ramah dan banyak ide. Kami satu tim untuk proyek riset."},
+        {"key": "M04", "role": "assistant", "content": "Apakah kalian sudah membagi peran?"},
+        {"key": "M05", "role": "user", "content": "Sari mengambil bagian wawancara, aku bagian analisis data."},
+        {"key": "M06", "role": "assistant", "content": "Pembagian itu masuk akal."},
+        {"key": "M07", "role": "user", "content": "Kami juga sepakat bertemu setiap Senin untuk sinkronisasi."},
+        {"key": "M08", "role": "assistant", "content": "Rapat rutin bisa menjaga ritme."},
+        {"key": "M09", "role": "user", "content": "Aku sedikit gugup karena dia lebih berpengalaman."},
+        {"key": "M10", "role": "assistant", "content": "Pengalaman bisa jadi kesempatan belajar, bukan ancaman."},
+        {"key": "M11", "role": "user", "content": "Pagi ini aku menyiapkan kopi dan langsung membuka laptop."},
+        {"key": "M12", "role": "assistant", "content": "Apakah kamu langsung produktif?"},
+        {"key": "M13", "role": "user", "content": "Cukup. Aku menyelesaikan satu bagian laporan sebelum rapat."},
+        {"key": "M14", "role": "assistant", "content": "Itu progres yang baik."},
+        {"key": "M15", "role": "user", "content": "Rapat siang berjalan lebih lama dari jadwal."},
+        {"key": "M16", "role": "assistant", "content": "Ada keputusan yang tertunda?"},
+        {"key": "M17", "role": "user", "content": "Ada dua hal yang harus dibawa ke minggu depan."},
+        {"key": "M18", "role": "assistant", "content": "Setidaknya sudah jelas apa yang tersisa."},
+        {"key": "M19", "role": "user", "content": "Sore ini aku berjalan kaki ke toko untuk membeli buah."},
+        {"key": "M20", "role": "assistant", "content": "Buah apa yang kamu beli?"},
+        {"key": "M21", "role": "user", "content": "Jeruk dan pisang. Cukup untuk beberapa hari."},
+        {"key": "M22", "role": "assistant", "content": "Pilihan yang praktis."},
+        {"key": "M23", "role": "user", "content": "Malam ini aku ingin menonton film pendek."},
+        {"key": "M24", "role": "assistant", "content": "Sudah ada pilihan?"},
+        {"key": "M25", "role": "user", "content": "Belum, aku akan melihat daftar nanti."},
+        {"key": "M26", "role": "assistant", "content": "Nikmati proses memilihnya."},
+        {"key": "M27", "role": "user", "content": "Aku juga perlu menyiapkan presentasi kecil untuk besok."},
+        {"key": "M28", "role": "assistant", "content": "Berapa lama presentasinya?"},
+        {"key": "M29", "role": "user", "content": "Sekitar sepuluh menit. Aku hanya perlu latihan sekali."},
+        {"key": "M30", "role": "assistant", "content": "Satu latihan biasanya cukup untuk membuat alur lebih jelas."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "Siapa nama rekan baru di kantorku?",
+          "reference_answer": "Sari.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["Sari"]
+        },
+        {
+          "key": "P02",
+          "query": "Bagian apa yang diambil Sari dalam proyek riset?",
+          "reference_answer": "Bagian wawancara.",
+          "expected_message_keys": ["M05"],
+          "expected_fact_terms": ["wawancara"]
+        }
+      ]
+    },
+    {
+      "key": "LC008",
+      "language": "en",
+      "description": "Grandparents' city and planned visit month.",
+      "messages": [
+        {"key": "M01", "role": "user", "content": "I am planning to visit my grandparents in Yogyakarta in June."},
+        {"key": "M02", "role": "assistant", "content": "How long has it been since your last visit?"},
+        {"key": "M03", "role": "user", "content": "Almost two years. I want to stay for a week."},
+        {"key": "M04", "role": "assistant", "content": "That sounds like a meaningful trip. Have you booked anything?"},
+        {"key": "M05", "role": "user", "content": "Not yet. I am comparing train schedules and cheap flights."},
+        {"key": "M06", "role": "assistant", "content": "The train might be simpler if the dates are flexible."},
+        {"key": "M07", "role": "user", "content": "I prefer the train because I can read on the way."},
+        {"key": "M08", "role": "assistant", "content": "A quiet carriage and a book sounds good."},
+        {"key": "M09", "role": "user", "content": "I also want to bring them a photo album from last year."},
+        {"key": "M10", "role": "assistant", "content": "They will probably love that."},
+        {"key": "M11", "role": "user", "content": "This week has been busy with small tasks."},
+        {"key": "M12", "role": "assistant", "content": "Which task took the most time?"},
+        {"key": "M13", "role": "user", "content": "Updating a spreadsheet that nobody enjoys reading."},
+        {"key": "M14", "role": "assistant", "content": "At least it is done now."},
+        {"key": "M15", "role": "user", "content": "I had lunch with a friend I had not seen in months."},
+        {"key": "M16", "role": "assistant", "content": "How was the conversation?"},
+        {"key": "M17", "role": "user", "content": "Warm and easy, like no time had passed."},
+        {"key": "M18", "role": "assistant", "content": "Those friendships are worth protecting."},
+        {"key": "M19", "role": "user", "content": "After work I bought groceries and cooked a simple dinner."},
+        {"key": "M20", "role": "assistant", "content": "What did you make?"},
+        {"key": "M21", "role": "user", "content": "Rice, tofu, and steamed vegetables."},
+        {"key": "M22", "role": "assistant", "content": "That sounds nourishing."},
+        {"key": "M23", "role": "user", "content": "I have been trying to drink more water during the day."},
+        {"key": "M24", "role": "assistant", "content": "Any reminder that works?"},
+        {"key": "M25", "role": "user", "content": "A bottle on my desk helps more than an app."},
+        {"key": "M26", "role": "assistant", "content": "Simple cues often win."},
+        {"key": "M27", "role": "user", "content": "The evening is quiet, so I might read for an hour."},
+        {"key": "M28", "role": "assistant", "content": "What are you reading?"},
+        {"key": "M29", "role": "user", "content": "A collection of short stories, one or two before bed."},
+        {"key": "M30", "role": "assistant", "content": "A gentle way to end the day."}
+      ],
+      "probes": [
+        {
+          "key": "P01",
+          "query": "Where do my grandparents live?",
+          "reference_answer": "In Yogyakarta.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["Yogyakarta"]
+        },
+        {
+          "key": "P02",
+          "query": "When am I planning to visit them?",
+          "reference_answer": "In June.",
+          "expected_message_keys": ["M01"],
+          "expected_fact_terms": ["June"]
+        }
+      ]
+    }
+  ]
+}

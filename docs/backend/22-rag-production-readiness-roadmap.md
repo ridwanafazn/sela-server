@@ -4,8 +4,10 @@ Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
 P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
 delivered on 2026-11-24; human labels were accepted as-is on 2026-12-01.
-P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented;
-P4.2 research is next. Hosted staging/external review gates remain open.
+P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented.
+The P4.2 long-conversation model-quality evaluation is complete on a small
+synthetic set; other P4.2 experiments remain. Hosted staging/external review
+gates remain open.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -1130,10 +1132,20 @@ Decision/design documents: `docs/backend/33-companion-citations.md` and
 
 ### P4.2 - Advanced RAG Research
 
+Status: Long-conversation model-quality evaluation complete (2026-12-01). Other
+P4.2 experiments remain pending.
+
 **Objective:** Explore higher-depth techniques only where evidence supports them.
 
 **Deliverables:**
 
+- [x] Long-conversation model-quality evaluation: 16 synthetic probes across 8
+  conversations. Recent-only old-fact accuracy `0/16`; summary/recall `15/16`
+  (literal fact-term containment `16/16`); hallucination `0/16` in both
+  conditions. The rolling summary covered `16/16` facts and recall `14/16`, so
+  the run does not isolate recall's marginal value. See
+  `docs/backend/36-long-conversation-quality-evaluation.md`.
+- [ ] Summary-only vs recall-only ablation for long conversations.
 - Temporal or memory graph experiment:
   - does multi-hop retrieval improve long-term pattern questions?
 - Personalization experiment:
@@ -1256,8 +1268,10 @@ Parallelization notes:
 
 - [x] Citations are visible to users (journal ID, date, title, snippet).
 - [x] Feedback loop is active (helpful and source-correct feedback).
-- [x] Conversation memory is evaluated at coverage/plumbing level; model-level
-  long-conversation quality remains pending.
+- [x] Conversation memory is evaluated at coverage/plumbing level and with a
+  small model-level old-fact evaluation: recent-only `0/16` vs summary/recall
+  `15/16`, hallucination `0/16`, self-judged and synthetic. See
+  `docs/backend/36-long-conversation-quality-evaluation.md`.
 - [ ] Advanced experiments have go/no-go results.
 
 ## 12. Non-Goals and Anti-Patterns
@@ -1296,13 +1310,17 @@ P0, P1, P2.1, P2.2, P2.3, P3.1, P3.2, and P3.3 engineering checks are complete.
 P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented.
 Human judge calibration was accepted as-is but missed its initial targets. The
 hosted staging dashboard, external legal/privacy/security review, and
-CGO-enabled race run remain environment gates. P4.2 (advanced RAG research) is
-the next product-depth task. It SHOULD contain:
+CGO-enabled race run remain environment gates. P4.2 (advanced RAG research)
+continues. It SHOULD contain:
 
+- [ ] Summary-only vs recall-only long-conversation ablation.
 - [ ] Temporal/memory graph experiment with a hypothesis and metric.
 - [ ] Personalization experiment using memory hybrid and recency.
 - [ ] Fine-tuning vs prompt v2 experiment.
-- [ ] Long-conversation model-quality evaluation.
+- [x] Long-conversation model-quality evaluation: recent-only `0/16` vs
+  summary/recall `15/16`, hallucination `0/16`, summary coverage `16/16`,
+  recall coverage `14/16`; small synthetic self-judged sample. See
+  `docs/backend/36-long-conversation-quality-evaluation.md`.
 - [ ] Theory/source-card experiment with licensing and clinical review.
 - [ ] Relationship persona pack as a separate dataset, if pursued.
 
@@ -1336,3 +1354,4 @@ without the P1 baselines.
 | 2026-12-01 | P4.1a Companion journal citations implemented: bounded source payload, persisted metadata, history exposure, and citation metrics. See `docs/backend/33-companion-citations.md`. |
 | 2026-12-01 | P4.1b Companion feedback implemented: helpful/source-correct feedback, migration 24, append-only storage, export CLI, metrics, and integration tests. See `docs/backend/34-companion-feedback.md`. |
 | 2026-12-01 | P4.1c conversation memory implemented: rolling summary, message embeddings, async jobs, bounded prompt context, staging backfill, and deterministic coverage evaluation. See `docs/backend/35-conversation-memory.md`. |
+| 2026-12-01 | P4.2 long-conversation model-quality evaluation completed: 8 synthetic conversations, 16 probes, recent-only `0/16` vs summary/recall `15/16`, literal containment `16/16`, hallucination `0/16`; summary covered `16/16`, recall `14/16`. See `docs/backend/36-long-conversation-quality-evaluation.md`. |

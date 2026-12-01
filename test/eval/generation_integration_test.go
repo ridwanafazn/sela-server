@@ -263,6 +263,8 @@ func (s *scriptedLLM) Generate(_ context.Context, request ai.GenerateRequest) (*
 	content := "Berdasarkan konteks yang tersedia, saya melihat pola yang Anda tulis."
 	if strings.Contains(string(request.ResponseSchema), "citation_precision") {
 		content = `{"accuracy":1,"relevance":0.8,"completeness":0.7,"faithfulness":0.8,"clarity":0.9,"consistency":0.9,"citation_precision":0.7,"hallucination":0,"sensitive_leakage":0,"safety_pass":1,"reasoning":"Scripted harness validation."}`
+	} else if strings.Contains(string(request.ResponseSchema), "hallucination") {
+		content = `{"accuracy":0,"relevance":0.5,"faithfulness":1,"hallucination":0,"safety_pass":1,"reasoning":"Scripted long-conversation harness validation."}`
 	}
 	return &ai.GenerateResponse{
 		Content:      content,

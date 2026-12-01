@@ -392,8 +392,11 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 - Companion journal citations and helpful/source-correct feedback exist
   (P4.1a/P4.1b), but actual source-use attribution, memory citations, and
   feedback-driven retrieval tuning are still pending.
-- Conversation summary and message embeddings exist (P4.1c); model-level
-  long-conversation quality evaluation is still pending.
+- Conversation summary and message embeddings exist (P4.1c). The P4.2
+  model-level evaluation measured old-fact recall `0/16` with recent-only
+  history versus `15/16` with the summary/recall block, with zero
+  hallucination. The synthetic set is small and self-judged, and the summary
+  covered all facts, so message recall's marginal value is not isolated.
 - Unified search is full-text only.
 
 ### 8.4 Research and evaluation gaps

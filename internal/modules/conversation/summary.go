@@ -19,7 +19,10 @@ import (
 )
 
 const (
-	summaryRecentWindow      = 20
+	// RecentMessageWindow is the number of newest messages kept verbatim in the
+	// prompt. Older messages are eligible for summary and semantic recall.
+	RecentMessageWindow      = 20
+	summaryRecentWindow      = RecentMessageWindow
 	summaryMinNewMessages    = 10
 	summaryTriggerMessages   = summaryRecentWindow + summaryMinNewMessages
 	messageRecallLimit       = 4

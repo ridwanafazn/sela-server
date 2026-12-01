@@ -271,8 +271,9 @@ The analysis was completed on 2026-12-01:
    the team wants to remove the ambiguity.
 4. Run the separate expert consultation for response principles/theory
    nominations only if the reviewer offers it; it is not required.
-5. P4.1 citations, feedback, and conversation memory are complete; proceed to
-   P4.2 research while keeping Gate 1 open.
+5. P4.1 citations, feedback, and conversation memory are complete; the P4.2
+   long-conversation evaluation is also complete. Continue P4.2 research while
+   keeping Gate 1 open.
 
 ## 11. References
 

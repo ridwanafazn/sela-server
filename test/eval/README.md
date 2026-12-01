@@ -235,6 +235,8 @@ The harness writes:
 - `judge-human-agreement.md`: accepted reviewer run; Gate 1 not met;
 - `conversation-memory.md`: deterministic long-conversation summary/embedding
   coverage evaluation.
+- `long-conversation-quality.md`: model-level old-fact recall comparison
+  (recent-only vs summary/recall), P4.2.
 
 The 100-case P2.3 re-run with `deepseek-v4.1-flash` and judge rubric v2 produced
 accuracy `0.900`, faithfulness `0.931`, citation precision `0.912`,
@@ -354,7 +356,55 @@ the reranker was rejected.
 
 Decision: `docs/backend/25-memory-query-fusion.md`.
 
-## 14. Limitations
+## 14. Running the P4.2 long-conversation quality evaluation
+
+P4.1c proved that the summary/recall block contains an old fact. This harness
+measures whether a real model uses it, closing the model-level gap that P4.1c
+left pending.
+
+```powershell
+docker compose up -d postgres
+$env:LONG_CONVERSATION_EVAL = "1"
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+go test -count=1 -tags=integration -run '^TestLongConversationQuality$' ./test/eval -v -timeout 60m
+```
+
+The harness loads `long_conversation.v1.json`:
+
+- 8 synthetic conversations (4 Indonesian, 4 English);
+- 30 messages each;
+- 10 older messages outside the 20-message recent window;
+- 2 probes per conversation about an old fact;
+- 16 probes total, each generated twice (recent-only and summary/recall).
+
+For every conversation it creates a disposable database, runs the production
+summary service and message-embedding service, then compares:
+
+- `recent_only`: the 20 newest messages plus the probe;
+- `summary_and_recall`: the same history plus `BuildConversationContext`.
+
+Metrics are old-fact accuracy, deterministic literal fact-term containment,
+relevance, faithfulness, hallucination rate, safety pass rate, paired outcomes
+(improved/regressed/unchanged), prompt tokens, and deterministic context
+coverage (summary, recalled messages, or block).
+
+The default provider is `fake` only when no LLM is configured. A fake run writes
+`long-conversation-quality-fake.md` and is a plumbing smoke test, not a quality
+result. Set `EVAL_LONG_CONVERSATION_LIMIT` for a partial run and
+`EVAL_LONG_CONVERSATION_REPORT_PATH` to write elsewhere. The judge is the same
+model as generation; this is a self-judge limitation, not human review.
+
+Measured on 2026-12-01 with `deepseek-v4.1-flash` and `nomic-embed-text` (768d):
+recent-only old-fact accuracy `0.000` (0/16), summary/recall `0.938` (15/16),
+literal fact-term containment `0.000` vs `1.000`, hallucination `0.000` in both
+conditions. The rolling summary covered 16/16 facts and message recall 14/16, so
+the run supports the combined block but does not isolate recall's marginal
+value. Two earlier runs scored 16/16; treat the exact rate as unstable at
+`n=16`. Report: `reports/long-conversation-quality.md`.
+
+## 15. Limitations
 
 - The dataset is synthetic; it does not represent every user's writing style.
 - It is not clinically reviewed.
@@ -367,7 +417,8 @@ Decision: `docs/backend/25-memory-query-fusion.md`.
   measure cross-language lexical retrieval as well as memory retrieval.
 - The generation judge is the same model as generation in the baseline; this
   is a self-judge limitation.
-- Human judge calibration is pending until a reviewer fills the sample.
+- Human judge calibration was accepted as-is; Gate 1 is not passed on the
+  initial targets. See `docs/backend/29-expert-validation.md`.
 - The vector index benchmark is synthetic and uses a 50% heavy-user selectivity
   stress case; validate on staging before changing the production index.
 - The context ablation uses synthetic long journals; v1 cannot measure the
@@ -381,3 +432,7 @@ Decision: `docs/backend/25-memory-query-fusion.md`.
   multilingual 768 model is not available in the current environment.
 - RRF and prefix results are single-dataset measurements; treat them as
   directional until a generation-level evaluation confirms them.
+- The long-conversation quality set has 16 probes in 8 synthetic conversations.
+  It measures direct old-fact recall, not long-horizon synthesis, emotional
+  continuity, or real-user writing style. The judge is the same model as
+  generation, so the result is directional until human review.

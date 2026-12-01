@@ -2,6 +2,40 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — RAG P4.2 long-conversation quality evaluation — 2026-12-01
+
+### Added
+
+- Synthetic `long_conversation.v1.json` dataset: 8 conversations (4 Indonesian,
+  4 English), 30 messages each, and 16 probes about facts outside the 20-message
+  recent window.
+- Model-level harness comparing recent-only history with the production rolling
+  summary and message-recall block.
+- Judge rubric `long_conversation/v1`, deterministic context coverage, literal
+  fact-term containment, paired outcomes, and prompt-token accounting.
+
+### Changed
+
+- Exported `conversation.RecentMessageWindow` as the single source of truth for
+  the verbatim recent-message window.
+
+### Verification
+
+- `go test ./test/eval ./internal/modules/conversation`.
+- `go vet ./...`.
+- Full integration run with `deepseek-v4.1-flash` and `nomic-embed-text` (768d):
+  recent-only old-fact accuracy `0/16`; summary/recall `15/16`; literal
+  containment `16/16`; hallucination `0/16` in both conditions.
+- Report: `test/eval/reports/long-conversation-quality.md`.
+
+### Limitations
+
+- Small synthetic, self-judged sample; one probe is a candidate judge false
+  negative and is recorded as-is.
+- The rolling summary covered all 16 facts, so the run does not isolate the
+  marginal value of message recall.
+- Exact accuracy was unstable across repeated runs (`15/16` and `16/16`).
+
 ## Unreleased — RAG P0.1 privacy fail-closed — 2026-11-22
 
 ### Changed

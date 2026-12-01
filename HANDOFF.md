@@ -1,13 +1,14 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (P4.1c conversation memory)
+Last updated: 2026-12-01 (P4.2 long-conversation quality evaluation)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, synced with `origin/main`
-- Latest commit: P4.1c conversation memory (see `git log -1`).
-- Working tree: clean after the conversation-memory commit.
+- Branch: `main`, 19 local commits ahead of `origin/main` after the P4.2
+  evaluation commit; not pushed.
+- Latest commit: P4.2 long-conversation quality evaluation (see `git log -1`).
+- Working tree: clean after the P4.2 evaluation commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -86,7 +87,7 @@ Last updated: 2026-12-01 (P4.1c conversation memory)
   `internal/platform/httpx/log_privacy_test.go`. Report:
   `docs/backend/31-log-audit.md`.
 - Staging migration and memory backfill: complete (2026-12-01). Neon schema
-  `21 → 23`; 87 memory embeddings backfilled with `nomic-embed-text` (768
+  `21 → 25`; 87 memory embeddings backfilled with `nomic-embed-text` (768
   dimensions); 0 missing/stale, 0 pending jobs. A separate scheduler warning
   remains (`due_schedules=1`). Report:
   `docs/backend/32-staging-migration-and-backfill.md`.
@@ -107,7 +108,17 @@ Last updated: 2026-12-01 (P4.1c conversation memory)
   `nomic-embed-text` (768d). Deterministic coverage evaluation passed; a
   model-level long-conversation quality evaluation is still pending. See
   `docs/backend/35-conversation-memory.md`.
-- Next backend implementation task: P4.2 advanced RAG research.
+- RAG P4.2 long-conversation model-quality evaluation: complete (2026-12-01).
+  8 synthetic conversations, 16 probes. Recent-only old-fact accuracy `0/16`;
+  summary/recall `15/16` (literal fact-term containment `16/16`); hallucination
+  `0/16` in both conditions. The rolling summary covered `16/16` facts and
+  message recall `14/16`, so the run does not isolate recall's marginal value.
+  One probe (LC004/P02) is a candidate judge false negative and is recorded
+  as-is. Two earlier runs scored `16/16`; the exact rate is unstable at `n=16`.
+  Report: `test/eval/reports/long-conversation-quality.md`; method:
+  `docs/backend/36-long-conversation-quality-evaluation.md`.
+- Next backend implementation task: P4.2 summary-only vs recall-only ablation,
+  followed by the graph go/no-go diagnostic.
 
 ## Phase progression
 
@@ -123,13 +134,15 @@ Last updated: 2026-12-01 (P4.1c conversation memory)
 | RAG P0 - Trust/correctness | Complete | Privacy fail-closed, version-aware embeddings, prompt-injection hardening. |
 | RAG P1.1 - Golden dataset | Complete | 50 journals, 15 memories, 100 queries, validator and privacy rules. |
 | RAG P1.2 - Retrieval baseline | Complete | FTS/vector/hybrid metrics, per-category report, memory and consent diagnostics. |
-| RAG P1.3 - Generation baseline | Engineering complete | 100-case judge rubric, failure taxonomy, blind XLSX reviewer packet; calibration pending. |
+| RAG P1.3 - Generation baseline | Engineering complete | Human calibration accepted as-is; Gate 1 not passed on initial targets. |
 | RAG P2.1 - Vector index benchmark | Complete | HNSW/IVFFlat measured; no global index selected by latency/recall evidence. |
 | RAG P2.2 - Context precision | Complete | Chunk excerpts, dedupe before limit, token budget, ablation, gate decision, consent decision. |
 | RAG P2.3 - Memory and fusion | Complete | Memory embeddings, hybrid SQL ranking, temporal filters, query understanding, fusion/prefix/reranker ablations. |
 | RAG P3.1 - Observability and SLOs | Complete | Metrics, trace correlation, SLOs, dashboard/alerts, simulated failure tests, runbooks. |
 | RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
 | RAG P3.3 - Deployment readiness | Engineering complete | Parity compose, migration gate, healthcheck, backup/restore, rollback, scans, incident ownership; hosted dashboard external. |
+| RAG P4.1 - Product depth | Complete | Citations, feedback, conversation memory; deterministic coverage and staging backfill done. |
+| RAG P4.2 - Advanced research | In progress | Long-conversation model-quality evaluation complete; summary/recall ablation and graph/personalization experiments pending. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -351,7 +364,7 @@ Remaining:
 
 The backend contract is ready for the next Flutter phase:
 
-- OpenAPI `1.8.0`, schema `24`; Neon staging is migrated to `24`.
+- OpenAPI `1.8.0`, schema `25`; Neon staging is migrated to `25`.
 - Auth, journal sync, Companion, memory, insights, schedules, consent, export,
   entitlements, journal analysis, privacy preferences, and unified search are
   implemented.
@@ -377,8 +390,8 @@ Workstreams from `docs/backend/11-focus-phase.md`:
    and Ollama embeddings pass. Vertex and manual live quality evaluation remain.
 2. Scheduled insights MVP addendum — backend and local scheduler implemented;
    mobile controls pending.
-3. Staging deployment - Neon schema `21` is applied; migrations `22` and `23` are pending
-   in staging. Local staging is verified at `21`; GCP deployment is blocked on
+3. Staging deployment - Neon schema `25` is applied; no migrations are pending
+   in staging. Local staging is verified at `25`; GCP deployment is blocked on
    billing and disabled APIs.
 4. Mobile MVP, including memory, insights, schedule controls, and editable
    profile preferences — Phase 1 code complete; remaining flows not started.
@@ -588,13 +601,13 @@ Required local staging values:
 
 ## Next steps
 
-1. Begin P4.1 citations, feedback, and conversation memory from
-   `docs/backend/22-rag-production-readiness-roadmap.md`, and complete human
-   calibration of the P1.3 15-case sample in parallel. Deploy the hosted
-   staging dashboard and complete external legal/privacy/security review before
-   public beta. Add a long-journal generation dataset before claiming an
-   answer-quality gain from P2.2/P2.3. No prompt or retrieval optimization
-   should be evaluated as an improvement without the P1 baselines.
+1. Continue P4.2 from `docs/backend/22-rag-production-readiness-roadmap.md`:
+   add a summary-only vs recall-only long-conversation ablation, then run the
+   graph go/no-go diagnostic on cross-entry failures. Deploy the hosted staging
+   dashboard and complete external legal/privacy/security review before public
+   beta. Add a long-journal generation dataset before claiming an answer-quality
+   gain from P2.2/P2.3. No prompt or retrieval optimization should be evaluated
+   as an improvement without the P1 baselines.
 2. Start local staging:
    `.\scripts\staging-local.ps1 up`
 3. Run the smoke test:
@@ -671,6 +684,7 @@ Required local staging values:
 - `docs/backend/18-prepublic.md`
 - `docs/backend/19-journal-analysis.md`
 - `docs/backend/20-phase-4b.md`
+- `docs/backend/36-long-conversation-quality-evaluation.md`
 - `scripts/staging-preflight.ps1`
 - `docs/backend/09-safety-evaluation-cost.md`
 - `docs/shared/openapi.yaml`
