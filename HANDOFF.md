@@ -5,10 +5,11 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 30 local commits ahead of `origin/main` after the final VPS
-  provider decision; not pushed.
-- Latest commit: final VPS provider decision (see `git log -1`).
-- Working tree: clean after the final VPS provider decision.
+- Branch: `main`, 31 local commits ahead of `origin/main` after the NAT/waiting
+  list VPS decision; not pushed.
+- Latest commit: NAT, dedicated-IP, and waiting-list VPS decision (see
+  `git log -1`).
+- Working tree: clean after the NAT/waiting-list decision.
 - Backend is **frozen for launch** at this commit. **Backend API code for free
   closed beta is complete**; hosted deployment and external gates remain open.
   P4 research is paused. See `docs/backend/39-launch-readiness.md`.
@@ -17,12 +18,14 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
   to weekly/monthly insights. An APK download page and "buy me coffee" support
   link will be separate from the app. Recorded in
   `docs/shared/10-product-vision-decisions.md`.
-- VPS hosting (2026-12-01): VPSMurah.co.id confirmed a free public IPv4 and free
-  custom-domain feature; SSL/reverse proxy runs inside the VPS. Final choice:
-  2 vCPU / 4 GB / 20 GB SSD, Indonesia, Ubuntu 24.04, 1 month, about
-  Rp 36,500/month, no dedicated-IP add-on. Caddy provides TLS and proxies to the
-  API. Deployment artifacts are in `deploy/vps/`; no VPS has been purchased yet.
-  See `docs/backend/40-vps-hosting-decision.md`.
+- VPS hosting (2026-12-01): VPSMurah's configurator now distinguishes **NAT**
+  and **IP Dedicated**. Direct Caddy TLS requires IP Dedicated; NAT needs a
+  Cloudflare Tunnel. New VPS orders were closed with a waiting list. Do not buy
+  NAT for the direct setup. Target remains 2 vCPU / 4 GB / 20 GB SSD, Indonesia,
+  Ubuntu 24.04, 1 month, about Rp 36,500/month plus the dedicated-IP add-on if
+  required. Oracle Always Free is the zero-cost parallel attempt; OVH VPS-1 is
+  the paid fallback. No VPS has been purchased. Deployment artifacts are in
+  `deploy/vps/`; see `docs/backend/40-vps-hosting-decision.md`.
 - Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
   registration sessions are locked to `GET /me`, resend, logout, and session
   routes until the email is confirmed. Mobile routes unverified users to a

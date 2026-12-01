@@ -119,7 +119,36 @@ Decision:
 - The provider is new/reseller; keep Postgres on Neon, take off-box backups,
   and be ready to move the compose stack to OVH if stability disappoints.
 
-### Final checkout settings
+### NAT vs dedicated IP and stock status (2026-12-01)
+
+The VPSMurah configurator has two IP types:
+
+- **NAT**: shared IPv4 with allocated ports; cheaper, but inbound 80/443 are not
+  guaranteed. Caddy cannot complete a normal HTTP-01 challenge on standard
+  ports. It would require a Cloudflare Tunnel or provider-managed proxy.
+- **IP Dedicated**: full public IPv4 with all ports; required for the direct
+  Caddy + custom-domain setup. The provider quoted this as a +Rp 20,000/month
+  add-on, which pushes 2c/4GB/20GB SSD to about Rp 60,500/month and exceeds the
+  50k ceiling.
+
+At the time of the screenshot, VPSMurah showed **"Server Penuh - Masuk Daftar
+Tunggu"** and "Pemesanan VPS baru ditutup sementara". No order can be placed
+right now.
+
+Decision:
+
+- Do **not** order NAT for the direct Caddy setup.
+- Join the waiting list for **IP Dedicated**, not NAT.
+- Do not add Auto Backup (+Rp 10,000/month); use Neon point-in-time recovery
+  plus off-box `pg_dump` backups.
+- In parallel, try Oracle Always Free (Singapore, 2 OCPU / 12 GB ARM). It is
+  free and has enough RAM, but A1 capacity is often unavailable.
+- If an immediate paid server is required, OVHcloud VPS-1 at €4.49/month
+  includes a public IPv4 but is roughly Rp 80–90k, above the 50k target.
+- A NAT + Cloudflare Tunnel deployment can stay near Rp 40,500, but it adds a
+  Cloudflare dependency and is a fallback, not the preferred path.
+
+### Final checkout settings (when IP Dedicated is in stock)
 
 | Setting | Value |
 |---|---|
@@ -129,8 +158,9 @@ Decision:
 | RAM | 4 GB |
 | Disk | 20 GB SSD (NVMe optional) |
 | Term | 1 month |
-| Dedicated IP | No |
+| IP type | **IP Dedicated** (not NAT) |
 | Domain feature | Yes; add `api.<domain>` after purchase |
+| Auto Backup add-on | No |
 
 Caveats:
 
