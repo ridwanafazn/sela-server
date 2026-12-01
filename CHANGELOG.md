@@ -2,6 +2,16 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Backend launch freeze — 2026-12-01
+
+### Changed
+
+- P4 research is paused and the backend is frozen for launch at `c08dc7d`.
+- P0–P3 remain the production-ready gate; P4.1 is complete and P4.2 is partial.
+- Launch readiness, external gates, mobile validation, and non-goals are tracked
+  in `docs/backend/39-launch-readiness.md`.
+- No new RAG research should start until the launch gates are resolved.
+
 ## Unreleased — RAG P4.2 long-conversation quality evaluation — 2026-12-01
 
 ### Added

@@ -13,6 +13,8 @@ repository keeps read-only snapshots for development; see
 | Backend Phase 2 | frozen at `v0.2.0` |
 | Phase 4A | per-entry journal analysis backend complete |
 | Phase 4B | privacy center and unified search backend complete |
+| RAG P0–P3 | production-ready engineering gate complete |
+| RAG P4 | paused for launch freeze; P4.1 complete, P4.2 partial |
 | Verified staging | local Docker + Neon + OpenRouter + Ollama |
 | GCP | deferred until billing and APIs are enabled |
 
@@ -81,6 +83,10 @@ Use this order when documents disagree:
 | `backend/33-companion-citations.md` | Current | P4.1a journal citations, API shape, privacy, metrics, and limitations |
 | `backend/34-companion-feedback.md` | Current | P4.1b feedback API, storage, privacy, export, and limitations |
 | `backend/35-conversation-memory.md` | Current | P4.1c rolling summary, message embeddings, privacy, and evaluation |
+| `backend/36-long-conversation-quality-evaluation.md` | Current | P4.2 model-level old-fact recall and ablation |
+| `backend/37-graph-go-no-go.md` | Current | P4.2 graph diagnostic and no-go decision |
+| `backend/38-cross-entry-retrieval-expansion.md` | Current | P4.2 cross-entry addendum, coverage, and synthesis depth 12 |
+| `backend/39-launch-readiness.md` | Current | Backend freeze, launch gates, and P4 pause |
 
 ## Sync to the mobile repository
 

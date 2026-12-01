@@ -1,0 +1,99 @@
+# Backend Launch Readiness and Freeze
+
+Date: 2026-12-01
+Status: Backend frozen for launch. P4 research paused.
+Freeze commit: `c08dc7d` (branch `main`, local only; not pushed).
+Contract: OpenAPI `1.8.0`, database schema `25`.
+
+## 1. What is frozen
+
+- No new P4 research or synthetic evaluation tuning.
+- P0–P3 remain the production-ready gate; they are complete at the engineering
+  level.
+- P4.1 is complete.
+- P4.2 is paused. Completed pieces: long-conversation evaluation, summary/recall
+  ablation, graph go/no-go (no-go), cross-entry expansion and synthesis depth 12.
+  Open pieces: Q052 ranking, personalization, fine-tuning, theory/source cards,
+  multimodal. These are not launch blockers.
+- Only launch-blocking fixes, security fixes, and mobile integration fixes
+  should change the backend during the freeze.
+
+## 2. Launch gates
+
+| Area | Status | Evidence / blocker | Next action |
+|---|---|---|---|
+| Safe RAG (P0) | ✅ Done | Privacy fail-closed, versioned embeddings, injection hardening, log audit | Keep regression tests green |
+| Quality measurement (P1) | ⚠️ Accepted risk | Baselines and judge calibration exist; Gate 1 not met on initial targets (accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207) | Do not chase synthetic targets; record risk and review after beta |
+| Retrieval/context (P2) | ✅ Done | Hybrid retrieval, memory, temporal filters, context budget, fusion/prefix/reranker decisions | — |
+| Operations (P3) | ✅ Engineering | Circuit breaker, retry budget, cache, load test, backup/restore, rollback, runbooks | Hosted dashboard/alerts |
+| Hosted staging | ❌ Blocked | Current verified path is local Docker + Neon + ngrok; GCP deferred | Choose hosting and deploy API/worker/scheduler |
+| Hosted observability | ❌ Blocked | Grafana/Prometheus artifacts exist; no hosted instance | Deploy dashboard and alert routing |
+| External security | ❌ Blocked | No penetration test; no CGO race run | Schedule both before public beta |
+| Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
+| Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
+| Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
+| Mobile Android validation | ❌ Pending | Phase 2–4 code complete; signed APK built; browser validated | Install on Galaxy A35, test offline/sync/conflict/reminders |
+| Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
+| Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
+| English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
+
+## 3. Launch tiers
+
+### Closed internal beta (synthetic or consented test data only)
+
+Can proceed with:
+
+- local/staging backend,
+- signed Android APK on a controlled device,
+- no payment or free-only entitlement,
+- documented unreviewed crisis resources,
+- manual monitoring,
+- test journals only, not real user mental-health content.
+
+### Public beta (real user journal data)
+
+Requires every item in section 2 except optional push/English/localization. In
+particular: clinical crisis review, legal/privacy sign-off, hosted staging and
+monitoring, penetration test, and payment/premium decision.
+
+## 4. Recommended order
+
+1. Clinical crisis-resource review (safety, real data blocker).
+2. Legal/privacy/terms and deletion disclosure sign-off.
+3. Hosted staging deployment plus dashboard/alerts.
+4. Android device validation and offline/conflict testing.
+5. Payment/premium decision: implement or explicitly launch free-only.
+6. External penetration test and CGO race run.
+7. Play Console internal/closed testing.
+8. Beta feedback review; only then revisit P4.2 items that have evidence.
+
+## 5. Mobile status
+
+- Phase 2–4 on-device scope is code-complete.
+- Companion now displays journal citations and submits helpful/source-correct
+  feedback against the P4.1 backend contract.
+- `flutter analyze` clean; `flutter test` 34 passing.
+- Remaining external gates: Android device validation, Play Console, remote
+  push, English localization, legal review.
+
+## 6. Non-goals during freeze
+
+Do not start:
+
+- Q052 ranking/query expansion experiments,
+- personalization or fine-tuning,
+- theory/source cards,
+- multimodal journaling,
+- memory graph or graph RAG,
+- GCP/Vertex migration unless hosting requires it.
+
+These remain documented, evidence-gated options. They are not production-ready
+gates.
+
+## 7. Decision record
+
+- P4 research is paused to protect launch focus.
+- Gate 1 is accepted as a documented risk, not silently marked complete.
+- P0–P3 remain the production-ready definition.
+- Backend changes during freeze require a launch, security, or mobile-integration
+  justification.

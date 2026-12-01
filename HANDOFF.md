@@ -1,15 +1,17 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (P4.2 cross-entry expansion and synthesis depth)
+Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 22 local commits ahead of `origin/main` after the P4.2
-  cross-entry expansion commit; not pushed.
-- Latest commit: P4.2 cross-entry expansion and synthesis depth (see
-  `git log -1`).
-- Working tree: clean after the P4.2 cross-entry expansion commit.
+- Branch: `main`, 23 local commits ahead of `origin/main` after the launch
+  freeze commit; not pushed.
+- Latest commit: backend launch freeze (see `git log -1`).
+- Working tree: clean after the launch freeze commit.
+- Backend is **frozen for launch** at this commit. P4 research is paused; only
+  launch-blocking, security, and mobile-integration fixes should change the
+  backend. See `docs/backend/39-launch-readiness.md`.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -139,10 +141,11 @@ Last updated: 2026-12-01 (P4.2 cross-entry expansion and synthesis depth)
   Q052 remains `1/4` expected sources at depth 12. The depth-20 report is
   archived as `test/eval/reports/cross-entry-fix-depth20.md`. Decision:
   `docs/backend/38-cross-entry-retrieval-expansion.md`.
-- Next backend implementation task: improve Q052-style aggregation ranking
-  without raising the global source count, then run the P4.2 personalization
-  experiment. Do not build a graph unless a larger cross-entry set shows
-  relational coverage misses and sub-0.80 relational accuracy.
+- Next backend implementation task: **none in P4**. Backend is frozen for
+  launch. Launch gates: clinical crisis review, legal/privacy, hosted staging
+  and observability, Android device validation, payment/premium decision,
+  external security review. Mobile integration continues in
+  `C:\Users\Ridwan\Git-v2\sela-mobile`.
 
 ## Phase progression
 
@@ -166,7 +169,7 @@ Last updated: 2026-12-01 (P4.2 cross-entry expansion and synthesis depth)
 | RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
 | RAG P3.3 - Deployment readiness | Engineering complete | Parity compose, migration gate, healthcheck, backup/restore, rollback, scans, incident ownership; hosted dashboard external. |
 | RAG P4.1 - Product depth | Complete | Citations, feedback, conversation memory; deterministic coverage and staging backfill done. |
-| RAG P4.2 - Advanced research | In progress | Long-conversation evaluation, ablation, graph diagnostic, and cross-entry depth fix complete; Q052 ranking and personalization/fine-tuning pending. |
+| RAG P4.2 - Advanced research | Paused | Long-conversation evaluation, ablation, graph no-go, and cross-entry depth fix complete; Q052 ranking, personalization, and fine-tuning deferred until after launch. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -625,14 +628,11 @@ Required local staging values:
 
 ## Next steps
 
-1. Continue P4.2 from `docs/backend/22-rag-production-readiness-roadmap.md`:
-   improve Q052-style aggregation ranking, then run the personalization
-   experiment. Do not build a graph; the diagnostic is a documented no-go.
-   Deploy the hosted staging
-   dashboard and complete external legal/privacy/security review before public
-   beta. Add a long-journal generation dataset before claiming an answer-quality
-   gain from P2.2/P2.3. No prompt or retrieval optimization should be evaluated
-   as an improvement without the P1 baselines.
+1. Follow `docs/backend/39-launch-readiness.md`: clinical crisis review,
+   legal/privacy sign-off, hosted staging plus observability, Android device
+   validation, payment/premium decision, and external security review. Do not
+   start new P4 research. P4.2 is paused; the graph diagnostic is a documented
+   no-go.
 2. Start local staging:
    `.\scripts\staging-local.ps1 up`
 3. Run the smoke test:
@@ -712,6 +712,7 @@ Required local staging values:
 - `docs/backend/36-long-conversation-quality-evaluation.md`
 - `docs/backend/37-graph-go-no-go.md`
 - `docs/backend/38-cross-entry-retrieval-expansion.md`
+- `docs/backend/39-launch-readiness.md`
 - `scripts/staging-preflight.ps1`
 - `docs/backend/09-safety-evaluation-cost.md`
 - `docs/shared/openapi.yaml`

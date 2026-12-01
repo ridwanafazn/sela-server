@@ -8,8 +8,9 @@ P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented.
 The P4.2 long-conversation evaluation, summary/recall ablation, graph
 go/no-go diagnostic, and cross-entry expansion are complete on small synthetic
 sets. The graph decision is no-go; synthesis-query depth 12 is adopted for
-coverage. Other P4.2 experiments remain. Hosted staging/external review gates
-remain open.
+coverage. **P4.2 is paused for the launch freeze.** Remaining P4.2 experiments
+are not production-ready gates. Hosted staging/external review gates remain
+open; see `docs/backend/39-launch-readiness.md`.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -1386,3 +1387,4 @@ without the P1 baselines.
 | 2026-12-01 | P4.2 four-arm ablation completed: recent-only `0/16`, summary-only `15/16`, recall-only `14/16`, summary/recall `16/16`; combined was the only arm with zero observed misses and zero hallucination. Report: `test/eval/reports/long-conversation-ablation.md`. |
 | 2026-12-01 | P4.2 graph go/no-go diagnostic completed: no-go. Coverage `7/12`, mean source recall `0.806`, relational coverage misses `3/8`, relational accuracy `1.000`. One relational hallucination (Q048) and one aggregation accuracy failure (Q052). See `docs/backend/37-graph-go-no-go.md`. |
 | 2026-12-01 | P4.2 cross-entry expansion completed: 16 additive queries (8 dev, 8 test), synthesis depth 12 adopted, depth 20 rejected on test hallucination. Coverage test `5/8 -> 6/8`; Q052 remains `1/4` sources. See `docs/backend/38-cross-entry-retrieval-expansion.md`. |
+| 2026-12-01 | P4 research paused and backend frozen for launch at `c08dc7d`. P0–P3 remain the production-ready gate; remaining P4.2 work moved behind launch gates. See `docs/backend/39-launch-readiness.md`. |
