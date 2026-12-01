@@ -5,13 +5,13 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 25 local commits ahead of `origin/main` after the auth
-  hardening commit; not pushed.
-- Latest commit: auth verification hardening (see `git log -1`).
-- Working tree: clean after the auth hardening commit.
-- Backend is **frozen for launch** at this commit. P4 research is paused; only
-  launch-blocking, security, and mobile-integration fixes should change the
-  backend. See `docs/backend/39-launch-readiness.md`.
+- Branch: `main`, 26 local commits ahead of `origin/main` after the backend
+  completion-status docs commit; not pushed.
+- Latest commit: backend completion status and docs sync (see `git log -1`).
+- Working tree: clean after the docs commit.
+- Backend is **frozen for launch** at this commit. **Backend API code for free
+  closed beta is complete**; hosted deployment and external gates remain open.
+  P4 research is paused. See `docs/backend/39-launch-readiness.md`.
 - Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
   registration sessions are locked to `GET /me`, resend, logout, and session
   routes until the email is confirmed. Mobile routes unverified users to a

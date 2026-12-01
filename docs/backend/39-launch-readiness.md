@@ -1,8 +1,10 @@
 # Backend Launch Readiness and Freeze
 
 Date: 2026-12-01
-Status: Backend frozen for launch. P4 research paused.
-Freeze commit: `c08dc7d` (branch `main`, local only; not pushed).
+Status: **Backend API code complete for free closed beta.** Hosted deployment
+and external gates remain open. P4 research paused.
+Freeze commit: `c08dc7d`; auth hardening added after the freeze (branch `main`,
+local only; not pushed).
 Contract: OpenAPI `1.8.0`, database schema `25`.
 
 ## 1. What is frozen
@@ -17,6 +19,16 @@ Contract: OpenAPI `1.8.0`, database schema `25`.
   multimodal. These are not launch blockers.
 - Only launch-blocking fixes, security fixes, and mobile integration fixes
   should change the backend during the freeze.
+
+### 1.1 Completion status
+
+- **Free closed beta:** backend API code is complete. Auth verification lock,
+  OpenAPI contract, staging verification, backup/restore, and mobile contract
+  sync are done.
+- **Paid public launch:** not complete. Payment, premium enforcement, and
+  admin/support API remain deferred product work.
+- **Public real-data beta:** not complete until hosted staging, clinical review,
+  legal/privacy sign-off, penetration test, and race run are done.
 
 ## 2. Launch gates
 
