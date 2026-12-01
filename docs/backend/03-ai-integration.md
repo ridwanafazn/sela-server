@@ -189,6 +189,24 @@ Check:
 
 Store the assistant message and usage metadata.
 
+### Companion Citations
+
+P4.1a adds approved journal citations to the assistant message:
+
+- journal ID;
+- entry date;
+- title;
+- bounded snippet (maximum 240 runes);
+- maximum five unique journals per response.
+
+Citations are stored in message metadata and returned by the message history
+endpoint. Retrieval scores, full journal content, memory content, and prompt
+internals are never exposed. Journal citations are not gated by memory consent;
+`ai_context_mode` still controls retrieval.
+
+Sources are retrieved context, not proof that the answer used every source.
+Actual citation-use attribution remains a later evaluation step.
+
 ## 6. Hybrid RAG Implementation
 
 SELA uses PostgreSQL full-text search and pgvector.

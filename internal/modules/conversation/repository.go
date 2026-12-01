@@ -129,7 +129,7 @@ func (r *Repository) FindMessageByIdempotencyKey(tx *gorm.DB, conversationID, ke
 
 // ListMessages returns up to limit+1 messages in descending order.
 func (r *Repository) ListMessages(ctx context.Context, conversationID string, before *time.Time, beforeID string, limit int) ([]Message, error) {
-	query := `SELECT id, conversation_id, user_id, role, content, created_at
+	query := `SELECT id, conversation_id, user_id, role, content, metadata, created_at
 	          FROM messages
 	          WHERE conversation_id = ?`
 	args := []any{conversationID}

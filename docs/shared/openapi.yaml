@@ -2097,6 +2097,24 @@ components:
       type: string
       enum: [user, assistant]
 
+    CompanionSource:
+      type: object
+      description: Approved journal citation metadata for a Companion answer.
+      required: [journal_id, date, title, snippet]
+      properties:
+        journal_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        title:
+          type: [string, "null"]
+        snippet:
+          type: string
+          maxLength: 240
+          description: Bounded query-centered journal excerpt.
+
     Message:
       type: object
       required: [id, role, content, created_at]
@@ -2111,6 +2129,12 @@ components:
         created_at:
           type: string
           format: date-time
+        sources:
+          type: array
+          description: Journal sources for an assistant message; omitted when none.
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/CompanionSource"
 
     MessageListResponse:
       type: object

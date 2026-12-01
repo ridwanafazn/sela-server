@@ -34,10 +34,12 @@ const (
 	historyTokenBudget    = 1500
 	// Reasoning-capable models spend tokens on hidden reasoning before the
 	// visible answer, so the output budget must cover both.
-	maxOutputTokens       = 3000
-	conversationPageLimit = 100
-	defaultPageLimit      = 20
-	companionRateLimitKey = "companion.message"
+	maxOutputTokens          = 3000
+	conversationPageLimit    = 100
+	defaultPageLimit         = 20
+	companionRateLimitKey    = "companion.message"
+	maxCompanionSources      = 5
+	maxCompanionSnippetRunes = 240
 )
 
 // Limits holds Companion rate limits.
@@ -505,6 +507,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		slog.String("intent", string(intent)),
 		slog.Bool("resolved_query", retrievalQuery != content),
 	)
+	sources := companionSources(retrieved)
 	s.recordContextMetrics(len(retrieved), len(memoriesUsed))
 
 	systemPrompt, err := BuildSystemPrompt(language, style, retrieved, memoriesUsed, safetyNote)
@@ -584,6 +587,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		"journals_used":  len(retrieved),
 		"memories_used":  len(memoriesUsed),
 	}
+	if len(sources) > 0 {
+		metadataValues["sources"] = sources
+	}
 	if assessment.Level != safety.LevelNone {
 		metadataValues["safety_level"] = assessment.Level
 		metadataValues["safety_category"] = assessment.Category
@@ -639,6 +645,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		return nil, err
 	}
 
+	s.recordCitationMetrics(len(sources))
 	s.log.InfoContext(ctx, "companion message completed",
 		slog.String("conversation_id", conversationID),
 		slog.String("user_id", userID),
@@ -719,6 +726,45 @@ func (s *Service) sendSafetyResponse(
 	return payload, nil
 }
 
+// companionSources returns a bounded, de-duplicated journal source list.
+// Retrieval may contain multiple chunks from one journal; citations should
+// expose one entry per journal. Only journal metadata and a short excerpt are
+// exposed, never retrieval scores or memory content.
+func companionSources(journals []journal.RetrievedJournal) []SourceView {
+	sources := make([]SourceView, 0, min(len(journals), maxCompanionSources))
+	seen := make(map[string]struct{}, len(journals))
+	for _, item := range journals {
+		if _, exists := seen[item.JournalID]; exists {
+			continue
+		}
+		seen[item.JournalID] = struct{}{}
+
+		text := item.Excerpt
+		if strings.TrimSpace(text) == "" {
+			text = item.Content
+		}
+		sources = append(sources, SourceView{
+			JournalID: item.JournalID,
+			Date:      item.EntryDate.Format("2006-01-02"),
+			Title:     item.Title,
+			Snippet:   companionSnippet(text),
+		})
+		if len(sources) >= maxCompanionSources {
+			break
+		}
+	}
+	return sources
+}
+
+func companionSnippet(text string) string {
+	text = strings.Join(strings.Fields(text), " ")
+	runes := []rune(text)
+	if len(runes) <= maxCompanionSnippetRunes {
+		return text
+	}
+	return strings.TrimSpace(string(runes[:maxCompanionSnippetRunes-1])) + "…"
+}
+
 func (s *Service) recordContextMetrics(journals, memories int) {
 	if s.metrics == nil {
 		return
@@ -732,12 +778,24 @@ func (s *Service) recordContextMetrics(journals, memories int) {
 		"operation": "companion",
 		"covered":   covered,
 	}, 1)
-	// This is a proxy until P4.1 adds explicit Companion citations.
+	s.metrics.ObserveHistogram("generation_sources", observability.Labels{
+		"operation": "companion",
+	}, float64(sources), observability.CountBuckets)
+}
+
+func (s *Service) recordCitationMetrics(sources int) {
+	if s.metrics == nil {
+		return
+	}
+	covered := "false"
+	if sources > 0 {
+		covered = "true"
+	}
 	s.metrics.IncCounter("generation_citation_coverage_total", observability.Labels{
 		"operation": "companion",
 		"covered":   covered,
 	}, 1)
-	s.metrics.ObserveHistogram("generation_sources", observability.Labels{
+	s.metrics.ObserveHistogram("generation_citation_sources", observability.Labels{
 		"operation": "companion",
 	}, float64(sources), observability.CountBuckets)
 }

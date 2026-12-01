@@ -1,14 +1,13 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (log audit, staging migration, memory backfill)
+Last updated: 2026-12-01 (P4.1a Companion citations)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: log audit, staging migration, memory backfill (see
-  `git log -1`).
-- Working tree: clean after the operations commit.
+- Latest commit: P4.1a Companion citations (see `git log -1`).
+- Working tree: clean after the citations commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -90,8 +89,13 @@ Last updated: 2026-12-01 (log audit, staging migration, memory backfill)
   dimensions); 0 missing/stale, 0 pending jobs. A separate scheduler warning
   remains (`due_schedules=1`). Report:
   `docs/backend/32-staging-migration-and-backfill.md`.
-- Next backend implementation task: P4.1 citations, feedback, and conversation
-  memory.
+- RAG P4.1a Companion citations: complete (2026-12-01). Assistant messages
+  return up to five journal sources with journal ID, date, title, and a bounded
+  snippet; sources are persisted in message metadata and returned in history.
+  Citation coverage/source-count metrics are instrumented. See
+  `docs/backend/33-companion-citations.md`.
+- Next backend implementation task: P4.1b feedback loop, then P4.1c
+  conversation memory.
 
 ## Phase progression
 

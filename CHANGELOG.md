@@ -529,6 +529,35 @@ parse error (Q079); the main run has none.
 - `go test ./...` and `go vet ./...` pass.
 - Remaining staging health warning: one scheduled insight is due.
 
+## Unreleased — P4.1a Companion citations — 2026-12-01
+
+### Added
+
+- Assistant messages can include up to five journal sources with journal ID,
+  date, title, and a bounded 240-rune snippet.
+- Sources are stored in message metadata and returned by the message history
+  endpoint.
+- `generation_citation_sources` histogram and actual
+  `generation_citation_coverage_total` coverage.
+- OpenAPI `CompanionSource` schema and `Message.sources`.
+- Unit and integration coverage for source assembly, idempotent replay, and
+  history retrieval.
+
+### Security
+
+- Only approved journal metadata is exposed.
+- Retrieval scores, full journal content, memory content, and prompt internals
+  remain private.
+- Journal citations are not gated by memory consent.
+
+### Verified
+
+- `go test ./internal/modules/conversation`
+- `go test ./internal/platform/httpx`
+- `go test ./...`
+- Full integration suite, including `TestCompanionIncludesJournalSources`
+- OpenAPI valid via Redocly (pre-existing warnings only).
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

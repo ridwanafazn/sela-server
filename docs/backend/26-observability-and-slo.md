@@ -41,7 +41,8 @@ second line of defense, not a replacement for network policy.
 | `generation_errors_total` | counter | operation, error_category | Generation failures |
 | `generation_sources` | histogram | operation | Journal + memory sources supplied |
 | `generation_context_coverage_total` | counter | operation, covered | Whether any source was supplied |
-| `generation_citation_coverage_total` | counter | operation, covered | Citation coverage proxy until P4.1 |
+| `generation_citation_coverage_total` | counter | operation, covered | Whether the Companion response contains at least one journal source |
+| `generation_citation_sources` | histogram | operation | Number of journal sources attached to a Companion response |
 | `ai_usage_events_total` | counter | operation, success | AI usage events |
 | `ai_tokens_total` | counter | operation, type | Input/output tokens |
 | `ai_cost_usd_total` | counter | operation | Estimated cost |

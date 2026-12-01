@@ -78,6 +78,7 @@ Use this order when documents disagree:
 | `backend/30-langchain-assessment.md` | Current | LangChain/LangGraph fit assessment and decision not to adopt in production |
 | `backend/31-log-audit.md` | Current | Gate 0 log privacy audit, evidence, test, and residual risks |
 | `backend/32-staging-migration-and-backfill.md` | Current | Staging schema `21 → 23`, nomic memory backfill, and verification |
+| `backend/33-companion-citations.md` | Current | P4.1a journal citations, API shape, privacy, metrics, and limitations |
 
 ## Sync to the mobile repository
 

@@ -3,8 +3,10 @@
 Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
 P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
-delivered on 2026-11-24; human labels remain pending. P4.1 is next, with hosted
-staging/external review gates still open. Scope: backend `sela-server`.
+delivered on 2026-11-24; human labels were accepted as-is on 2026-12-01.
+P4.1a Companion citations are implemented; P4.1b feedback and P4.1c
+conversation memory are next. Hosted staging/external review gates remain open.
+Scope: backend `sela-server`.
 
 ## 1. Purpose
 
@@ -1071,35 +1073,45 @@ Decision document: `docs/backend/28-deployment-readiness.md`.
 
 ### P4.1 - Citations, Feedback, and Conversation Memory
 
+Status: P4.1a citations implemented (2026-12-01). P4.1b feedback and P4.1c
+conversation memory remain pending.
+
 **Objective:** Make Companion answers inspectable and improve them over time.
 
 **Deliverables:**
 
-- Companion response includes sources:
+- [x] Companion response includes approved journal sources:
   - journal ID,
   - date,
   - title,
-  - snippet.
-- User feedback:
+  - bounded snippet.
+- [ ] User feedback:
   - helpful / not helpful,
   - source correct / incorrect.
-- Feedback stored and usable for retrieval evaluation.
-- Rolling conversation summary.
-- Message embeddings for long conversations.
+- [ ] Feedback stored and usable for retrieval evaluation.
+- [ ] Rolling conversation summary.
+- [ ] Message embeddings for long conversations.
 
 **Definition of Done:**
 
-- Citation coverage is measured.
-- Feedback is stored without leaking content into logs.
-- Long-conversation evaluation improves.
-- Users can inspect why an answer was produced.
+- [x] Citation coverage is instrumented (`generation_citation_coverage_total`
+  and `generation_citation_sources`).
+- [ ] Feedback is stored without leaking content into logs.
+- [ ] Long-conversation evaluation improves.
+- [x] Users can inspect the retrieved journal sources behind an answer.
+
+Decision/design document: `docs/backend/33-companion-citations.md`.
 
 **Key files:**
 
 - `internal/modules/conversation/model.go`
 - `internal/modules/conversation/service.go`
 - `internal/modules/conversation/prompt.go`
+- `internal/modules/conversation/repository.go`
+- `internal/modules/conversation/citations_test.go`
+- `test/integration/companion_test.go`
 - `docs/shared/openapi.yaml`
+- `docs/backend/33-companion-citations.md`
 
 **Depends on:** P3.
 
@@ -1229,7 +1241,7 @@ Parallelization notes:
 
 ### Gate 4 - Research and differentiation
 
-- [ ] Citations are visible to users.
+- [x] Citations are visible to users (journal ID, date, title, snippet).
 - [ ] Feedback loop is active.
 - [ ] Conversation memory is evaluated.
 - [ ] Advanced experiments have go/no-go results.
@@ -1307,3 +1319,4 @@ without the P1 baselines.
 | 2026-11-30 | Complete workbook returned (60/60). Metrics: accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; Q011/Q014/Q031 documented as ambiguities. |
 | 2026-12-01 | Submission accepted as-is without further reviewer requests; human labels transcribed into `generation-review.csv`; Gate 1 not passed on initial targets. |
 | 2026-12-01 | Log privacy audit completed and tested; Gate 0 log item checked. Staging migrated from schema 21 to 23; 87 memory embeddings backfilled with nomic-embed-text. See `docs/backend/31-log-audit.md` and `docs/backend/32-staging-migration-and-backfill.md`. |
+| 2026-12-01 | P4.1a Companion journal citations implemented: bounded source payload, persisted metadata, history exposure, and citation metrics. See `docs/backend/33-companion-citations.md`. |

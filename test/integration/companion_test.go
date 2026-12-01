@@ -3,6 +3,7 @@
 package integration_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"testing"
@@ -33,11 +34,19 @@ type conversationListEnvelope struct {
 	Error errorPayload `json:"error"`
 }
 
+type companionSourcePayload struct {
+	JournalID string  `json:"journal_id"`
+	Date      string  `json:"date"`
+	Title     *string `json:"title"`
+	Snippet   string  `json:"snippet"`
+}
+
 type messagePayload struct {
-	ID        string    `json:"id"`
-	Role      string    `json:"role"`
-	Content   string    `json:"content"`
-	CreatedAt time.Time `json:"created_at"`
+	ID        string                   `json:"id"`
+	Role      string                   `json:"role"`
+	Content   string                   `json:"content"`
+	CreatedAt time.Time                `json:"created_at"`
+	Sources   []companionSourcePayload `json:"sources"`
 }
 
 type messageEnvelope struct {
@@ -98,6 +107,76 @@ func mustCreateConversation(t *testing.T, router *gin.Engine, token, title strin
 		t.Fatalf("create conversation = %d: %s", result.Status, result.Body)
 	}
 	return decodeJSON[conversationEnvelope](t, result.Body).Data
+}
+
+func TestCompanionIncludesJournalSources(t *testing.T) {
+	router, db := newAPI(t, testConfig())
+	user := newTestUser(t, router)
+
+	journal := mustCreateJournal(t, router, user.AccessToken, map[string]any{
+		"title":      "Jalan pagi",
+		"content":    "Aku berjalan pagi selama dua puluh menit. Pikiran terasa lebih tenang dan fokusku membaik.",
+		"entry_date": "2026-01-19",
+	})
+
+	conversation := mustCreateConversation(t, router, user.AccessToken, "Citations")
+	key := uuid.NewString()
+	sent := sendMessageAPI(t, router, user.AccessToken, conversation.ID, key, "jalan pagi membuat pikiran lebih tenang")
+	if sent.Status != http.StatusOK {
+		t.Fatalf("send message = %d: %s", sent.Status, sent.Body)
+	}
+	payload := decodeJSON[sendEnvelope](t, sent.Body).Data
+	if len(payload.AssistantMessage.Sources) == 0 {
+		t.Fatalf("assistant sources are empty: %s", sent.Body)
+	}
+	if len(payload.AssistantMessage.Sources) > 5 {
+		t.Errorf("sources = %d, want at most 5", len(payload.AssistantMessage.Sources))
+	}
+	source := payload.AssistantMessage.Sources[0]
+	if source.JournalID != journal.ID {
+		t.Errorf("journal_id = %q, want %q", source.JournalID, journal.ID)
+	}
+	if source.Date != "2026-01-19" {
+		t.Errorf("date = %q, want 2026-01-19", source.Date)
+	}
+	if source.Title == nil || *source.Title != "Jalan pagi" {
+		t.Errorf("title = %v, want Jalan pagi", source.Title)
+	}
+	if source.Snippet == "" {
+		t.Error("snippet is empty")
+	}
+
+	replay := sendMessageAPI(t, router, user.AccessToken, conversation.ID, key, "jalan pagi membuat pikiran lebih tenang")
+	if replay.Status != http.StatusOK {
+		t.Fatalf("replay = %d: %s", replay.Status, replay.Body)
+	}
+	replayed := decodeJSON[sendEnvelope](t, replay.Body).Data
+	if len(replayed.AssistantMessage.Sources) != len(payload.AssistantMessage.Sources) {
+		t.Errorf("replay sources = %d, want %d", len(replayed.AssistantMessage.Sources), len(payload.AssistantMessage.Sources))
+	}
+
+	messages := decodeJSON[messageListEnvelope](t, do(t, router, http.MethodGet,
+		"/api/v1/conversations/"+conversation.ID+"/messages", requestOptions{token: user.AccessToken}).Body)
+	if len(messages.Data) != 2 {
+		t.Fatalf("messages = %d, want 2", len(messages.Data))
+	}
+	if len(messages.Data[1].Sources) == 0 {
+		t.Error("stored assistant message is missing sources")
+	}
+
+	var metadata []byte
+	if err := db.SQL.QueryRowContext(t.Context(),
+		`SELECT metadata FROM messages WHERE id = $1`, payload.AssistantMessage.ID,
+	).Scan(&metadata); err != nil {
+		t.Fatalf("load assistant metadata: %v", err)
+	}
+	var parsed map[string]any
+	if err := json.Unmarshal(metadata, &parsed); err != nil {
+		t.Fatalf("decode metadata: %v", err)
+	}
+	if _, ok := parsed["sources"]; !ok {
+		t.Error("assistant metadata is missing sources")
+	}
 }
 
 func TestCompanionFlow(t *testing.T) {

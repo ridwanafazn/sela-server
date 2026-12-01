@@ -258,6 +258,16 @@ The response MUST NOT expose:
 - Provider request or response payloads.
 - Token-level provider metadata beyond approved usage fields.
 
+Companion citations MAY expose only approved journal metadata:
+
+- journal ID;
+- entry date;
+- title;
+- a bounded snippet.
+
+Retrieval scores, full journal content, memory content, and internal prompt
+assembly MUST NOT be exposed.
+
 ### Insight Generation
 
 Insight generation is asynchronous.

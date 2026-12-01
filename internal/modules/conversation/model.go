@@ -1,6 +1,9 @@
 package conversation
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 // Message roles.
 const (
@@ -67,12 +70,23 @@ type ConversationView struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// SourceView is the API representation of one Companion source. Only journal
+// metadata and a bounded excerpt are exposed; retrieval scores and internal
+// ranking data stay private.
+type SourceView struct {
+	JournalID string  `json:"journal_id"`
+	Date      string  `json:"date"`
+	Title     *string `json:"title"`
+	Snippet   string  `json:"snippet"`
+}
+
 // MessageView is the API representation of a message.
 type MessageView struct {
-	ID        string    `json:"id"`
-	Role      string    `json:"role"`
-	Content   string    `json:"content"`
-	CreatedAt time.Time `json:"created_at"`
+	ID        string       `json:"id"`
+	Role      string       `json:"role"`
+	Content   string       `json:"content"`
+	CreatedAt time.Time    `json:"created_at"`
+	Sources   []SourceView `json:"sources,omitempty"`
 }
 
 // SendPayload is the response for a Companion message exchange.
@@ -105,10 +119,20 @@ func newConversationView(conversation *Conversation) ConversationView {
 }
 
 func newMessageView(message *Message) MessageView {
-	return MessageView{
+	view := MessageView{
 		ID:        message.ID,
 		Role:      message.Role,
 		Content:   message.Content,
 		CreatedAt: message.CreatedAt,
 	}
+	if len(message.Metadata) == 0 {
+		return view
+	}
+	var metadata struct {
+		Sources []SourceView `json:"sources"`
+	}
+	if err := json.Unmarshal(message.Metadata, &metadata); err == nil {
+		view.Sources = metadata.Sources
+	}
+	return view
 }

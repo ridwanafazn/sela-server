@@ -285,7 +285,7 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Ranking / fusion | Present | Weighted score; RRF measured and retained as an option; reranker rejected |
 | Context assembly | Present | Query-centered chunk excerpts, 450 tokens per source, 4,000 total; whole-journal mode kept for ablation |
 | Prompt and LLM | Present | Versioned prompts; provider abstraction |
-| Grounding | Partial | Insight evidence validated; Companion citations absent |
+| Grounding | Partial | Insight evidence validated; Companion journal citations present; memory citations and source-use attribution pending |
 | Evaluation | Measured baseline | Dataset v1, retrieval and generation reports; human judge calibration pending |
 
 ### 6.2 Production RAG components
@@ -295,7 +295,7 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Query understanding | Present | Intent, bilingual expansion, temporal ranges, follow-up resolution |
 | Reranker | Rejected | LLM reranker lowered nDCG and added 5.7s latency |
 | Tokenizer-based budget | Calibrated estimate | ASCII/non-ASCII token estimate; provider tokenizer not adopted |
-| Citations | Partial | Insights have evidence; Companion does not expose sources |
+| Citations | Partial | Insights have evidence; Companion exposes bounded journal sources; memory citations and source-correct feedback pending |
 | Prompt-injection defense | Present | Shared escaping across Companion, insight, extraction, and analysis |
 | Access control and consent | Present | Fail-closed on preference lookup error after P0.1 |
 | Observability | Present | HTTP/retrieval/generation/provider metrics, trace IDs, SLOs, dashboard/alert artifacts, load test, and cost controls |
@@ -336,7 +336,7 @@ Scale:
 | Ingestion and indexing | 15% | L2 | Implemented and tested; P2.1 benchmarked HNSW and IVFFlat and deferred a global index |
 | Retrieval quality | 15% | L3 | Hybrid Recall@8 0.832, MRR@10 0.733; memory Recall@8 1.000; temporal 0.938; cross-language 0.500 |
 | Context and token management | 10% | L2 | Bounded query-centered excerpts and calibrated token estimate; long-journal coverage measured; v1 has no multi-chunk journals |
-| Grounding and citations | 15% | L2 | Insight evidence validated; Companion sources absent; shared prompt escaping implemented |
+| Grounding and citations | 15% | L2 | Insight evidence validated; Companion journal citations present; source-use attribution and memory citations pending; shared prompt escaping implemented |
 | Evaluation | 15% | L2 | Golden dataset, retrieval/generation baselines, and ablations; human judge calibration and regression gates pending |
 | Observability and operations | 10% | L3 | HTTP, retrieval, generation, provider, and cost metrics; trace correlation, SLOs, dashboard, and tested alerts |
 | Privacy and security | 15% | L2 | Fail-closed preference handling, consent, and cross-user isolation tested |
@@ -389,7 +389,8 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 - No single abstention threshold separates answerable from unanswerable queries;
   the generation prompt remains the abstention mechanism.
 - RRF improved recall but not MRR/nDCG; weighted fusion remains the default.
-- No Companion citations.
+- Companion journal citations exist (P4.1a), but actual source-use attribution,
+  memory citations, and source-correct feedback are still pending.
 - No conversation summarization or message embedding.
 - Unified search is full-text only.
 
