@@ -4,9 +4,15 @@ This directory contains a provider-agnostic Docker Compose deployment for a
 single VPS. Postgres stays on Neon; text generation stays on OpenRouter; the
 embedding model can run in the optional Ollama container.
 
-Recommended VPS: OVHcloud VPS-1 2027 in Singapore (2 vCPU, 4 GB RAM, 40 GB
-NVMe, about €4.49/month before tax). See
-`docs/backend/40-vps-hosting-decision.md` for the price comparison.
+Recommended budget VPS: VPSMurah.co.id 2 vCPU / 4 GB / 20 GB SSD in Indonesia
+at about Rp 36,500/month, if it includes a public IPv4. The reliable paid
+fallback is OVHcloud VPS-1 2027 in Singapore (2 vCPU, 4 GB RAM, 40 GB NVMe,
+about €4.49/month before tax). See `docs/backend/40-vps-hosting-decision.md` for
+the price comparison and caveats.
+
+If the provider only offers NAT instead of a public IPv4, use a Cloudflare
+Tunnel or add the dedicated-IP add-on. Do not expose the API through a shared
+NAT address without a tunnel.
 
 ## 1. Before you buy
 
@@ -69,6 +75,10 @@ openssl rand -hex 32
 cd /opt/sela-server/deploy/vps
 docker compose -f compose.vps.yml up -d --build
 ```
+
+On a 20 GB disk, build the image on your laptop/CI and pull it from a registry
+instead of rebuilding on the VPS. If you must build on the VPS, run
+`docker builder prune -f` afterward to avoid filling the disk.
 
 The `migrate` service runs first; API/worker/scheduler start only after it
 completes successfully. Caddy obtains a TLS certificate automatically.

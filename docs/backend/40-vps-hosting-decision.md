@@ -30,6 +30,9 @@ stock before paying.
 | UpCloud Starter | 1 vCPU, 1 GB RAM, 10 GB | €3.00/mo | Too small for API + worker + scheduler + Ollama |
 | IDCloudHost Cloud VPS | 2 vCPU, 2 GB RAM, 20 GB NVMe | Rp 87.000/mo | Local QRIS/e-wallet payment; 2 GB is tight with Ollama |
 | Rumahweb VPS L | 2 vCPU, 4 GB RAM, 80 GB | Rp 245.000/mo (promo may apply) | Local payment and support; higher monthly cost |
+| VPSMurah.co.id custom | 2 vCPU, 4 GB, 20 GB SSD | ~Rp 36.500/mo | QRIS; Indonesia region; new reseller, confirm public IPv4 and stability |
+| VPSMurah.co.id custom | 2 vCPU, 2 GB, 20 GB SSD | ~Rp 26.500/mo | Fits the 30k target, but 2 GB is too tight for Ollama |
+| VPSMurah.co.id custom | 2 vCPU, 4 GB, 30 GB SSD | ~Rp 48.500/mo | The screenshot configuration; still under 50k |
 
 ## 3. Recommendation
 
@@ -60,6 +63,43 @@ stock before paying.
 If an international card or PayPal is not available, use IDCloudHost or
 Rumahweb. Expect either less RAM (2 GB) or a higher monthly price (4 GB). The
 local payment methods (QRIS, GoPay, OVO, bank transfer) may be worth the cost.
+
+### Budget local option: VPSMurah.co.id
+
+VPSMurah uses component pricing:
+
+- vCPU: Rp 2,500/core/month
+- RAM: Rp 5,000/GB/month
+- SSD: Rp 1,200/GB/month
+- base discount: -Rp 12,500
+
+Useful combinations:
+
+| Config | Calculation | Monthly |
+|---|---|---:|
+| 2 vCPU / 2 GB / 20 GB | 5,000 + 10,000 + 24,000 - 12,500 | **Rp 26,500** |
+| 2 vCPU / 4 GB / 20 GB | 5,000 + 20,000 + 24,000 - 12,500 | **Rp 36,500** |
+| 2 vCPU / 4 GB / 30 GB | 5,000 + 20,000 + 36,000 - 12,500 | **Rp 48,500** |
+
+Recommendation: **2 vCPU / 4 GB / 20 GB at about Rp 36,500/month** is the best
+budget fit. It is close to the 30k target and has enough RAM for API, worker,
+scheduler, and the small Ollama model. 20 GB disk is enough if the image is
+built in CI or another machine and pulled, not built repeatedly on the VPS.
+
+Caveats:
+
+- The domain is new and the forum reports it as a Dewabiz reseller. It is a
+  reasonable closed-beta/staging choice with mandatory off-box backups, not a
+  proven long-term production provider.
+- The site says both "1 public IPv4 per VPS" and "dedicated IP optional
+  Rp 20,000/month". Confirm with support that the chosen plan includes a public
+  IPv4 with inbound ports 80/443 before paying. If only NAT is included, either
+  add the dedicated IP (pushes 2c/4GB/30GB to Rp 68,500) or use a Cloudflare
+  Tunnel and keep the lower price.
+- Keep Postgres on Neon and take logical dumps. A VPS loss should not lose user
+  data.
+- 2 GB RAM at Rp 26,500 fits the 30k target but is not recommended with Ollama;
+  it would require an external 768-dimensional embedding endpoint.
 
 ## 4. Monthly cost expectation
 

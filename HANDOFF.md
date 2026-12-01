@@ -5,11 +5,10 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 27 local commits ahead of `origin/main` after the VPS
-  deployment artifacts commit; not pushed.
-- Latest commit: VPS deployment artifacts and free-beta direction (see
-  `git log -1`).
-- Working tree: clean after the VPS artifacts commit.
+- Branch: `main`, 28 local commits ahead of `origin/main` after the VPS
+  budget-option update; not pushed.
+- Latest commit: VPS budget option and deployment notes (see `git log -1`).
+- Working tree: clean after the VPS budget-option update.
 - Backend is **frozen for launch** at this commit. **Backend API code for free
   closed beta is complete**; hosted deployment and external gates remain open.
   P4 research is paused. See `docs/backend/39-launch-readiness.md`.
@@ -18,10 +17,11 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
   to weekly/monthly insights. An APK download page and "buy me coffee" support
   link will be separate from the app. Recorded in
   `docs/shared/10-product-vision-decisions.md`.
-- VPS hosting (2026-12-01): recommendation is Oracle Always Free (if capacity
-  is available) or OVHcloud VPS-1 Singapore at about €4.49/month. Deployment
-  artifacts are in `deploy/vps/`; no VPS has been purchased. See
-  `docs/backend/40-vps-hosting-decision.md`.
+- VPS hosting (2026-12-01): budget option is VPSMurah.co.id 2 vCPU / 4 GB /
+  20 GB SSD at about Rp 36,500/month if it includes a public IPv4; reliable
+  fallback is OVHcloud VPS-1 Singapore at about €4.49/month, and Oracle Always
+  Free if capacity is available. Deployment artifacts are in `deploy/vps/`; no
+  VPS has been purchased. See `docs/backend/40-vps-hosting-decision.md`.
 - Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
   registration sessions are locked to `GET /me`, resend, logout, and session
   routes until the email is confirmed. Mobile routes unverified users to a
