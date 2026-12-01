@@ -19,8 +19,10 @@ const (
 const (
 	TypeJournalEmbedding        = "journal.embedding"
 	TypeMemoryEmbedding         = "memory.embedding"
+	TypeMessageEmbedding        = "message.embedding"
 	TypeJournalMemoryExtraction = "journal.memory_extraction"
 	TypeMessageMemoryExtraction = "message.memory_extraction"
+	TypeConversationSummary     = "conversation.summary"
 	TypeInsightGenerate         = "insight.generate"
 	TypeJournalAnalysis         = "journal.analysis"
 	TypeAccountDelete           = "account.delete"

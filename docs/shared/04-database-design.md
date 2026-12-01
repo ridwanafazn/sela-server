@@ -1,9 +1,10 @@
 # SELA Database Design
 
-Version: 1.8
+Version: 1.9
 
 Status: P0 schema decisions locked, with 2026-11-21 product vision, pre-public,
-Phase 4A, Phase 4B, and 2026-12-01 Companion feedback decisions
+Phase 4A, Phase 4B, Companion feedback, and 2026-12-01 conversation-memory
+decisions
 
 ## 1. Database Strategy
 
@@ -22,6 +23,7 @@ PostgreSQL is the source of truth for:
 - Memories.
 - Insights.
 - Message feedback.
+- Conversation summaries.
 - Insight feedback.
 - Background jobs.
 - Idempotency records.
@@ -313,6 +315,53 @@ Rules:
 - Feedback is append-only; the latest record is used for reporting.
 - Feedback MUST NOT store prompt or journal content.
 - Deleting a message or user cascades the feedback.
+
+### conversation_summaries
+
+Stores append-only rolling summaries of long conversations.
+
+Fields:
+
+- id.
+- conversation_id.
+- user_id.
+- summary.
+- through_message_id.
+- through_created_at.
+- message_count.
+- prompt_version.
+- model.
+- created_at.
+
+Rules:
+
+- The newest row is active.
+- A summary covers only messages older than the recent 20-message window.
+- Summaries are derived conversation content and cascade with the conversation
+  or user.
+- Summaries are included in account export.
+
+### message_embeddings
+
+Stores derived vectors for conversation messages.
+
+Fields:
+
+- id.
+- user_id.
+- conversation_id.
+- message_id.
+- embedding_model.
+- content_hash.
+- embedding `vector(768)`.
+- created_at.
+
+Rules:
+
+- Unique `(message_id, embedding_model)`.
+- A content hash prevents stale vectors from being used.
+- Embeddings are derived data and are not exported.
+- Deleting a message, conversation, or user cascades the vectors.
 
 ### personal_memories
 
@@ -746,6 +795,10 @@ Recommended indexes:
 - `insight_evidence(insight_id)`.
 - `message_feedback(message_id, created_at DESC)`.
 - `message_feedback(user_id, created_at DESC)`.
+- `conversation_summaries(conversation_id, created_at DESC)`.
+- `conversation_summaries(user_id, created_at DESC)`.
+- `message_embeddings(user_id, conversation_id, embedding_model)`.
+- `message_embeddings(message_id, embedding_model)` unique.
 - `insight_feedback(insight_id, created_at)`.
 - `scheduled_jobs(status, run_at)` partial index for claimable jobs.
 - `ai_usage_events(user_id, created_at DESC)`.
@@ -846,6 +899,7 @@ Account deletion must cover:
 - Memories.
 - Insights.
 - Message feedback.
+- Conversation summaries.
 - Insight feedback.
 - Embeddings.
 - Sessions.

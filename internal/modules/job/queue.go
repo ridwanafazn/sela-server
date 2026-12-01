@@ -60,6 +60,29 @@ func (q *Queue) EnqueueMemoryEmbedding(ctx context.Context, tx *gorm.DB, userID,
 	)
 }
 
+// EnqueueMessageEmbedding adds an idempotent message embedding job inside a
+// transaction.
+func (q *Queue) EnqueueMessageEmbedding(ctx context.Context, tx *gorm.DB, userID, conversationID, messageID, contentHash, model string, runAt time.Time) error {
+	return q.enqueueJob(
+		ctx, tx, userID, TypeMessageEmbedding,
+		map[string]string{"message_id": messageID, "conversation_id": conversationID},
+		[]string{TypeMessageEmbedding, messageID, contentHash, model},
+		runAt,
+	)
+}
+
+// EnqueueConversationSummary adds a rolling-summary job for the newest
+// message. A new message creates a new job; the worker no-ops until enough new
+// old messages exist.
+func (q *Queue) EnqueueConversationSummary(ctx context.Context, tx *gorm.DB, userID, conversationID, messageID string, runAt time.Time) error {
+	return q.enqueueJob(
+		ctx, tx, userID, TypeConversationSummary,
+		map[string]string{"conversation_id": conversationID},
+		[]string{TypeConversationSummary, conversationID, messageID},
+		runAt,
+	)
+}
+
 // EnqueueJournalMemoryExtraction adds an idempotent memory extraction job
 // inside a transaction.
 func (q *Queue) EnqueueJournalMemoryExtraction(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error {

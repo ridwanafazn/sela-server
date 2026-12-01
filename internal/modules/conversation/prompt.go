@@ -2,6 +2,7 @@ package conversation
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"text/template"
 
@@ -157,6 +158,52 @@ func BuildMessages(recent []Message, budgetTokens int) []ai.Message {
 		messages = append(messages, ai.Message{Role: role, Content: message.Content})
 	}
 	return messages
+}
+
+// BuildConversationContext returns an optional system-prompt block with the
+// rolling summary and semantically recalled older messages. The block is
+// bounded and escaped; it is separate from the recent-message history.
+func BuildConversationContext(summary string, recalled []Message) string {
+	const maxTokens = 900
+	remaining := maxTokens
+	var builder strings.Builder
+
+	if strings.TrimSpace(summary) != "" {
+		body := prompttext.Escape(tokenbudget.TruncateToTokens(strings.TrimSpace(summary), 550))
+		builder.WriteString("<conversation_summary>\n")
+		builder.WriteString(body)
+		builder.WriteString("\n</conversation_summary>\n")
+		remaining -= tokenbudget.Estimate(body) + 8
+	}
+
+	sorted := append([]Message(nil), recalled...)
+	sort.Slice(sorted, func(i, j int) bool {
+		if sorted[i].CreatedAt.Equal(sorted[j].CreatedAt) {
+			return sorted[i].ID < sorted[j].ID
+		}
+		return sorted[i].CreatedAt.Before(sorted[j].CreatedAt)
+	})
+	for _, message := range sorted {
+		if message.Role != RoleUser && message.Role != RoleAssistant {
+			continue
+		}
+		body := prompttext.Escape(tokenbudget.TruncateToTokens(message.Content, 220))
+		if strings.TrimSpace(body) == "" {
+			continue
+		}
+		overhead := 12
+		if remaining <= overhead+tokenbudget.Estimate(body) {
+			break
+		}
+		builder.WriteString("<conversation_message role=")
+		builder.WriteString(fmt.Sprintf("%q", message.Role))
+		builder.WriteString(">\n")
+		builder.WriteString(body)
+		builder.WriteString("\n</conversation_message>\n")
+		remaining -= overhead + tokenbudget.Estimate(body)
+	}
+
+	return strings.TrimSpace(builder.String())
 }
 
 func truncateToRunes(text string, maxRunes int) string {

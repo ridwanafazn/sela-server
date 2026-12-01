@@ -4,8 +4,8 @@ Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
 P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
 delivered on 2026-11-24; human labels were accepted as-is on 2026-12-01.
-P4.1a Companion citations and P4.1b feedback are implemented; P4.1c
-conversation memory is next. Hosted staging/external review gates remain open.
+P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented;
+P4.2 research is next. Hosted staging/external review gates remain open.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -1074,8 +1074,9 @@ Decision document: `docs/backend/28-deployment-readiness.md`.
 
 ### P4.1 - Citations, Feedback, and Conversation Memory
 
-Status: P4.1a citations and P4.1b feedback implemented (2026-12-01). P4.1c
-conversation memory remains pending.
+Status: P4.1a citations, P4.1b feedback, and P4.1c conversation memory
+implemented (2026-12-01). Model-level long-conversation quality evaluation
+remains pending.
 
 **Objective:** Make Companion answers inspectable and improve them over time.
 
@@ -1091,15 +1092,16 @@ conversation memory remains pending.
   - source correct / incorrect.
 - [x] Feedback stored and usable for retrieval evaluation
   (`sela-ops feedback`).
-- [ ] Rolling conversation summary.
-- [ ] Message embeddings for long conversations.
+- [x] Rolling conversation summary.
+- [x] Message embeddings for long conversations.
 
 **Definition of Done:**
 
 - [x] Citation coverage is instrumented (`generation_citation_coverage_total`
   and `generation_citation_sources`).
 - [x] Feedback is stored without leaking content into logs.
-- [ ] Long-conversation evaluation improves.
+- [x] Long-conversation coverage is evaluated (summary + message recall).
+  Model-level answer-quality evaluation remains pending.
 - [x] Users can inspect the retrieved journal sources behind an answer.
 
 Decision/design documents: `docs/backend/33-companion-citations.md` and
@@ -1254,7 +1256,8 @@ Parallelization notes:
 
 - [x] Citations are visible to users (journal ID, date, title, snippet).
 - [x] Feedback loop is active (helpful and source-correct feedback).
-- [ ] Conversation memory is evaluated.
+- [x] Conversation memory is evaluated at coverage/plumbing level; model-level
+  long-conversation quality remains pending.
 - [ ] Advanced experiments have go/no-go results.
 
 ## 12. Non-Goals and Anti-Patterns
@@ -1287,21 +1290,21 @@ availability, provider access, and privacy/security review.
 
 These are planning estimates, not commitments.
 
-## 14. Next Task: P4.1
+## 14. Next Task: P4.2
 
 P0, P1, P2.1, P2.2, P2.3, P3.1, P3.2, and P3.3 engineering checks are complete.
-Human judge calibration remains an external gate. The hosted staging dashboard,
-external legal/privacy/security review, and CGO-enabled race run remain
-environment gates. P4.1 (citations, feedback, and conversation memory) is the
-next product-depth task. Its first pull request SHOULD contain:
+P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented.
+Human judge calibration was accepted as-is but missed its initial targets. The
+hosted staging dashboard, external legal/privacy/security review, and
+CGO-enabled race run remain environment gates. P4.2 (advanced RAG research) is
+the next product-depth task. It SHOULD contain:
 
-- [ ] Companion response sources: journal ID, date, title, snippet.
-- [ ] Helpful / not-helpful and source-correct feedback.
-- [ ] Feedback storage without prompt/journal content in logs.
-- [ ] Retrieval evaluation use of feedback.
-- [ ] Rolling conversation summary.
-- [ ] Message embeddings for long conversations.
-- [ ] Citation-coverage measurement.
+- [ ] Temporal/memory graph experiment with a hypothesis and metric.
+- [ ] Personalization experiment using memory hybrid and recency.
+- [ ] Fine-tuning vs prompt v2 experiment.
+- [ ] Long-conversation model-quality evaluation.
+- [ ] Theory/source-card experiment with licensing and clinical review.
+- [ ] Relationship persona pack as a separate dataset, if pursued.
 
 No prompt or retrieval quality change should be evaluated as an improvement
 without the P1 baselines.
@@ -1332,3 +1335,4 @@ without the P1 baselines.
 | 2026-12-01 | Log privacy audit completed and tested; Gate 0 log item checked. Staging migrated from schema 21 to 24; 87 memory embeddings backfilled with nomic-embed-text. See `docs/backend/31-log-audit.md` and `docs/backend/32-staging-migration-and-backfill.md`. |
 | 2026-12-01 | P4.1a Companion journal citations implemented: bounded source payload, persisted metadata, history exposure, and citation metrics. See `docs/backend/33-companion-citations.md`. |
 | 2026-12-01 | P4.1b Companion feedback implemented: helpful/source-correct feedback, migration 24, append-only storage, export CLI, metrics, and integration tests. See `docs/backend/34-companion-feedback.md`. |
+| 2026-12-01 | P4.1c conversation memory implemented: rolling summary, message embeddings, async jobs, bounded prompt context, staging backfill, and deterministic coverage evaluation. See `docs/backend/35-conversation-memory.md`. |

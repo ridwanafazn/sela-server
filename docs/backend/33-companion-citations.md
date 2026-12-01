@@ -130,5 +130,5 @@ Result:
 ## 8. Next
 
 - P4.1b: completed in `docs/backend/34-companion-feedback.md`.
-- P4.1c: rolling conversation summary and message embeddings.
+- P4.1c: completed in `docs/backend/35-conversation-memory.md`.
 - Later: memory citations and actual citation-use attribution.

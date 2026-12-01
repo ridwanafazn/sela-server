@@ -17,6 +17,14 @@ var CompanionV2 string
 // CompanionVersion is stored with generated assistant messages and jobs.
 const CompanionVersion = "companion/v2"
 
+// ConversationSummaryV1 is the rolling conversation summary prompt.
+//
+//go:embed conversation_summary/v1.md
+var ConversationSummaryV1 string
+
+// ConversationSummaryVersion is stored with generated summaries.
+const ConversationSummaryVersion = "conversation_summary/v1"
+
 // MemoryExtractionV1 is the version 1 memory extraction system prompt.
 //
 //go:embed memory_extraction/v1.md

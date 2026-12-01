@@ -1,22 +1,22 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (P4.1b Companion feedback)
+Last updated: 2026-12-01 (P4.1c conversation memory)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: P4.1b Companion feedback (see `git log -1`).
-- Working tree: clean after the feedback commit.
+- Latest commit: P4.1c conversation memory (see `git log -1`).
+- Working tree: clean after the conversation-memory commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
 - API contract: OpenAPI `1.8.0`
-- Database schema: migration version `24` in code (pre-beta, pre-public,
-  Phase 4A, Phase 4B, RAG P0, P2.3 memory embeddings, and P4.1b message
-  feedback; `v0.2.0` shipped at 16). Neon staging is migrated to `24` as of
-  2026-12-01.
+- Database schema: migration version `25` in code (pre-beta, pre-public,
+  Phase 4A, Phase 4B, RAG P0, P2.3 memory embeddings, P4.1b message feedback,
+  and P4.1c conversation memory; `v0.2.0` shipped at 16). Neon staging is
+  migrated to `25` as of 2026-12-01.
 - Backend Phase 2: complete and frozen (`10/10` internal stages)
 - Phase 4A journal analysis backend: complete
 - Phase 4B privacy center and advanced search backend: complete
@@ -101,7 +101,13 @@ Last updated: 2026-12-01 (P4.1b Companion feedback)
   messages without sources for source-correct labels, and exports latest
   feedback via `sela-ops feedback`. See
   `docs/backend/34-companion-feedback.md`.
-- Next backend implementation task: P4.1c conversation memory.
+- RAG P4.1c conversation memory: engineering complete (2026-12-01). Migration
+  25 adds rolling summaries and message embeddings; long conversations use a
+  bounded summary/recall block; 10 staging messages backfilled with
+  `nomic-embed-text` (768d). Deterministic coverage evaluation passed; a
+  model-level long-conversation quality evaluation is still pending. See
+  `docs/backend/35-conversation-memory.md`.
+- Next backend implementation task: P4.2 advanced RAG research.
 
 ## Phase progression
 

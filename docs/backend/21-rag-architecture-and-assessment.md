@@ -304,7 +304,7 @@ Crisis resources are static safety configuration, not retrieved knowledge.
 | Feedback loop | Partial | Memory, insight, and Companion feedback captured; retrieval tuning pending |
 | Async jobs and backfill | Present | Durable, idempotent, retry, stale-lock recovery |
 | Data lifecycle | Present | Version-aware embeddings and cascade deletion after P0.2 |
-| Conversation summarization | Missing | Recent 20 messages / 1,500-token window |
+| Conversation summarization | Present | Rolling summary plus 1,500-token recent window and message-embedding recall |
 
 ### 6.3 Domain-specific components
 
@@ -392,7 +392,8 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
 - Companion journal citations and helpful/source-correct feedback exist
   (P4.1a/P4.1b), but actual source-use attribution, memory citations, and
   feedback-driven retrieval tuning are still pending.
-- No conversation summarization or message embedding.
+- Conversation summary and message embeddings exist (P4.1c); model-level
+  long-conversation quality evaluation is still pending.
 - Unified search is full-text only.
 
 ### 8.4 Research and evaluation gaps

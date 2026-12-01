@@ -16,6 +16,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/config"
 	"github.com/ridwanafazn/sela-server/internal/modules/account"
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
+	"github.com/ridwanafazn/sela-server/internal/modules/conversation"
 	"github.com/ridwanafazn/sela-server/internal/modules/insight"
 	"github.com/ridwanafazn/sela-server/internal/modules/job"
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
@@ -41,6 +42,7 @@ func run() error {
 	once := flag.Bool("once", false, "process the currently available jobs and exit")
 	backfill := flag.Bool("backfill", false, "enqueue embedding and memory extraction jobs for all active journals, then exit")
 	backfillMemory := flag.Bool("backfill-memory", false, "enqueue embedding jobs for all active and candidate memories, then exit")
+	backfillMessages := flag.Bool("backfill-messages", false, "enqueue embedding jobs for all messages in active conversations, then exit")
 	schedules := flag.Bool("schedules", false, "enqueue due weekly and monthly insight jobs, then exit")
 	flag.Parse()
 
@@ -67,6 +69,9 @@ func run() error {
 	}
 	if *backfillMemory {
 		return runMemoryBackfill(ctx, cfg, db, log)
+	}
+	if *backfillMessages {
+		return runMessageBackfill(ctx, cfg, db, log)
 	}
 
 	usageService := aiusage.NewService(
@@ -159,6 +164,22 @@ func run() error {
 		cfg.AI.EmbeddingDimension,
 		log,
 	)
+	conversationRepo := conversation.NewRepository(db.Gorm)
+	messageEmbeddingService := conversation.NewMessageEmbeddingService(
+		conversationRepo,
+		embeddings,
+		embeddingModel,
+		cfg.AI.EmbeddingDimension,
+		log,
+	)
+	summaryService := conversation.NewSummaryService(
+		conversationRepo,
+		llm,
+		cfg.AI.Model,
+		cfg.AI.Provider,
+		usageService,
+		log,
+	)
 	extractionService.WithEmbeddingJobs(queue, embeddingModel)
 	handlers := map[string]job.Handler{
 		job.TypeJournalEmbedding: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
@@ -184,6 +205,33 @@ func run() error {
 				return fmt.Errorf("%w: memory embedding payload is missing memory_id", ai.ErrInvalidRequest)
 			}
 			return memoryEmbeddingService.ProcessMemory(ctx, payload.MemoryID)
+		}),
+		job.TypeMessageEmbedding: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
+			var payload struct {
+				MessageID string `json:"message_id"`
+			}
+			if err := json.Unmarshal(claimed.Payload, &payload); err != nil {
+				return fmt.Errorf("%w: decode message embedding payload: %v", ai.ErrInvalidRequest, err)
+			}
+			if payload.MessageID == "" {
+				return fmt.Errorf("%w: message embedding payload is missing message_id", ai.ErrInvalidRequest)
+			}
+			return messageEmbeddingService.ProcessMessage(ctx, payload.MessageID)
+		}),
+		job.TypeConversationSummary: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
+			if claimed.UserID == nil || *claimed.UserID == "" {
+				return fmt.Errorf("%w: conversation summary job is missing user_id", ai.ErrInvalidRequest)
+			}
+			var payload struct {
+				ConversationID string `json:"conversation_id"`
+			}
+			if err := json.Unmarshal(claimed.Payload, &payload); err != nil {
+				return fmt.Errorf("%w: decode conversation summary payload: %v", ai.ErrInvalidRequest, err)
+			}
+			if payload.ConversationID == "" {
+				return fmt.Errorf("%w: conversation summary payload is missing conversation_id", ai.ErrInvalidRequest)
+			}
+			return summaryService.Process(ctx, *claimed.UserID, payload.ConversationID)
 		}),
 		job.TypeJournalMemoryExtraction: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
 			var payload struct {
@@ -265,6 +313,7 @@ func run() error {
 		slog.String("memory_prompt_version", prompts.MemoryExtractionVersion),
 		slog.String("insight_prompt_version", prompts.InsightVersion),
 		slog.String("journal_analysis_prompt_version", prompts.JournalAnalysisVersion),
+		slog.String("conversation_summary_prompt_version", prompts.ConversationSummaryVersion),
 	)
 
 	if *once {
@@ -309,6 +358,41 @@ func runMemoryBackfill(ctx context.Context, cfg *config.Config, db *database.DB,
 
 	log.Info("memory backfill jobs enqueued",
 		slog.Int("memories", memories),
+		slog.String("embedding_model", embeddingModel),
+	)
+	return nil
+}
+
+func runMessageBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *slog.Logger) error {
+	repository := conversation.NewRepository(db.Gorm)
+	queue := job.NewQueue(db.Gorm)
+	embeddingModel := cfg.AI.EmbeddingModelName()
+	now := time.Now().UTC()
+
+	var afterID string
+	var messages int
+	for {
+		targets, err := repository.MessageBackfillTargets(ctx, afterID, backfillPageSize)
+		if err != nil {
+			return err
+		}
+		if len(targets) == 0 {
+			break
+		}
+		for _, target := range targets {
+			if err := queue.EnqueueMessageEmbedding(
+				ctx, nil, target.UserID, target.ConversationID, target.ID,
+				conversation.MessageContentHash(target.Content), embeddingModel, now,
+			); err != nil {
+				return err
+			}
+			messages++
+		}
+		afterID = targets[len(targets)-1].ID
+	}
+
+	log.Info("message backfill jobs enqueued",
+		slog.Int("messages", messages),
 		slog.String("embedding_model", embeddingModel),
 	)
 	return nil

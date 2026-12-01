@@ -232,7 +232,9 @@ The harness writes:
   nomination, metadata; no judge scores);
 - `expert-validation/SELA-Expert-Validation-Brief.pdf`: one-page reviewer
   brief;
-- `judge-human-agreement.md`: accepted reviewer run; Gate 1 not met.
+- `judge-human-agreement.md`: accepted reviewer run; Gate 1 not met;
+- `conversation-memory.md`: deterministic long-conversation summary/embedding
+  coverage evaluation.
 
 The 100-case P2.3 re-run with `deepseek-v4.1-flash` and judge rubric v2 produced
 accuracy `0.900`, faithfulness `0.931`, citation precision `0.912`,

@@ -205,7 +205,9 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		conversation.Limits{CompanionPerMinute: cfg.RateLimit.CompanionPerMinute},
 		cfg.AI.Model,
 		log,
-	).WithPrivacy(privacyService).WithMetrics(metricsRegistry)
+	).WithPrivacy(privacyService).
+		WithMetrics(metricsRegistry).
+		WithMessageEmbeddings(embeddings, cfg.AI.EmbeddingModelName(), cfg.AI.EmbeddingDimension)
 	conversationHandler := conversation.NewHandler(conversationService)
 
 	return httpx.NewRouter(httpx.RouterOptions{

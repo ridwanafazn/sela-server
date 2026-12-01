@@ -260,6 +260,200 @@ func (r *Repository) AddMessageFeedback(ctx context.Context, feedback *MessageFe
 	).Error
 }
 
+// LatestSummary returns the newest rolling summary, or nil when none exists.
+func (r *Repository) LatestSummary(ctx context.Context, conversationID string) (*ConversationSummary, error) {
+	var summary ConversationSummary
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT id, conversation_id, user_id, summary, through_message_id,
+		        through_created_at, message_count, prompt_version, model, created_at
+		 FROM conversation_summaries
+		 WHERE conversation_id = ?
+		 ORDER BY created_at DESC, id DESC
+		 LIMIT 1`,
+		conversationID,
+	).Scan(&summary).Error; err != nil {
+		return nil, fmt.Errorf("load latest conversation summary: %w", err)
+	}
+	if summary.ID == "" {
+		return nil, nil
+	}
+	return &summary, nil
+}
+
+// MessagesAfter returns messages after a summary boundary in chronological
+// order. An empty boundary starts from the beginning.
+func (r *Repository) MessagesAfter(ctx context.Context, conversationID string, after time.Time, afterID string, limit int) ([]Message, error) {
+	query := `SELECT id, conversation_id, user_id, role, content, created_at
+	          FROM messages
+	          WHERE conversation_id = ?`
+	args := []any{conversationID}
+	if !after.IsZero() || afterID != "" {
+		query += ` AND (created_at, id) > (?, ?::uuid)`
+		args = append(args, after, afterID)
+	}
+	query += ` ORDER BY created_at ASC, id ASC LIMIT ?`
+	args = append(args, limit)
+
+	var messages []Message
+	if err := r.db.WithContext(ctx).Raw(query, args...).Scan(&messages).Error; err != nil {
+		return nil, fmt.Errorf("load messages for summary: %w", err)
+	}
+	return messages, nil
+}
+
+// InsertSummary stores one rolling summary version.
+func (r *Repository) InsertSummary(ctx context.Context, summary *ConversationSummary) error {
+	return r.db.WithContext(ctx).Exec(
+		`INSERT INTO conversation_summaries
+		 (id, conversation_id, user_id, summary, through_message_id,
+		  through_created_at, message_count, prompt_version, model, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		summary.ID,
+		summary.ConversationID,
+		summary.UserID,
+		summary.Summary,
+		summary.ThroughMessageID,
+		summary.ThroughCreatedAt,
+		summary.MessageCount,
+		summary.PromptVersion,
+		summary.Model,
+		summary.CreatedAt,
+	).Error
+}
+
+// MessageCount returns the number of messages in a conversation.
+func (r *Repository) MessageCount(ctx context.Context, conversationID string) (int, error) {
+	var count int
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT count(*) FROM messages WHERE conversation_id = ?`,
+		conversationID,
+	).Scan(&count).Error; err != nil {
+		return 0, fmt.Errorf("count conversation messages: %w", err)
+	}
+	return count, nil
+}
+
+// MessageForEmbedding returns one message in a non-deleted conversation.
+func (r *Repository) MessageForEmbedding(ctx context.Context, messageID string) (*Message, error) {
+	var message Message
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT m.id, m.conversation_id, m.user_id, m.role, m.content, m.created_at
+		 FROM messages m
+		 JOIN conversations c ON c.id = m.conversation_id
+		 WHERE m.id = ? AND c.deleted_at IS NULL`,
+		messageID,
+	).Scan(&message).Error; err != nil {
+		return nil, fmt.Errorf("load message for embedding: %w", err)
+	}
+	if message.ID == "" {
+		return nil, gorm.ErrRecordNotFound
+	}
+	return &message, nil
+}
+
+// MessageBackfillTarget is one message eligible for embedding backfill.
+type MessageBackfillTarget struct {
+	ID             string `gorm:"column:id"`
+	UserID         string `gorm:"column:user_id"`
+	ConversationID string `gorm:"column:conversation_id"`
+	Content        string `gorm:"column:content"`
+}
+
+// MessageBackfillTargets lists messages in non-deleted conversations for
+// embedding backfill.
+func (r *Repository) MessageBackfillTargets(ctx context.Context, afterID string, limit int) ([]MessageBackfillTarget, error) {
+	query := `SELECT m.id, m.user_id, m.conversation_id, m.content
+	          FROM messages m
+	          JOIN conversations c ON c.id = m.conversation_id
+	          WHERE c.deleted_at IS NULL`
+	args := []any{}
+	if afterID != "" {
+		query += ` AND m.id > ?::uuid`
+		args = append(args, afterID)
+	}
+	query += ` ORDER BY m.id LIMIT ?`
+	args = append(args, limit)
+
+	var targets []MessageBackfillTarget
+	if err := r.db.WithContext(ctx).Raw(query, args...).Scan(&targets).Error; err != nil {
+		return nil, fmt.Errorf("list message backfill targets: %w", err)
+	}
+	return targets, nil
+}
+
+// UpsertMessageEmbedding stores one message vector keyed by model.
+func (r *Repository) UpsertMessageEmbedding(
+	ctx context.Context,
+	message *Message,
+	model, contentHash, vector string,
+) error {
+	id, err := ids.New()
+	if err != nil {
+		return err
+	}
+	if err := r.db.WithContext(ctx).Exec(
+		`INSERT INTO message_embeddings
+		 (id, user_id, conversation_id, message_id, embedding_model,
+		  content_hash, embedding, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?::vector, now())
+		 ON CONFLICT (message_id, embedding_model) DO UPDATE
+		 SET embedding = EXCLUDED.embedding,
+		     content_hash = EXCLUDED.content_hash,
+		     created_at = EXCLUDED.created_at
+		 WHERE message_embeddings.content_hash IS DISTINCT FROM EXCLUDED.content_hash`,
+		id,
+		message.UserID,
+		message.ConversationID,
+		message.ID,
+		model,
+		contentHash,
+		vector,
+	).Error; err != nil {
+		return fmt.Errorf("upsert message embedding: %w", err)
+	}
+	return nil
+}
+
+// RecallMessages returns older messages in one conversation ranked by vector
+// similarity. Recent messages are excluded by the before boundary. Only
+// messages with a current content hash and the configured model are eligible.
+func (r *Repository) RecallMessages(
+	ctx context.Context,
+	userID, conversationID, vector, model string,
+	before time.Time,
+	beforeID string,
+	limit int,
+) ([]Message, error) {
+	var messages []Message
+	if err := r.db.WithContext(ctx).Raw(
+		`WITH q AS (SELECT ?::vector AS v)
+		 SELECT m.id, m.conversation_id, m.user_id, m.role, m.content, m.created_at
+		 FROM messages m
+		 JOIN message_embeddings me
+		   ON me.message_id = m.id
+		  AND me.embedding_model = ?
+		  AND me.content_hash = md5(m.content)
+		 CROSS JOIN q
+		 WHERE m.user_id = ?
+		   AND m.conversation_id = ?
+		   AND m.role IN ('user', 'assistant')
+		   AND (m.created_at, m.id) < (?, ?::uuid)
+		   AND 1 - (me.embedding <=> q.v) >= 0.25
+		 ORDER BY me.embedding <=> q.v
+		 LIMIT ?`,
+		vector,
+		model,
+		userID,
+		conversationID,
+		before,
+		beforeID,
+		limit,
+	).Scan(&messages).Error; err != nil {
+		return nil, fmt.Errorf("recall conversation messages: %w", err)
+	}
+	return messages, nil
+}
+
 // NewID is a small helper used by the service.
 func NewID() (string, error) {
 	return ids.New()

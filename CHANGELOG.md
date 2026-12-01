@@ -586,6 +586,38 @@ parse error (Q079); the main run has none.
   invalid targets, source-correct validation, and cross-user isolation.
 - Staging migrated to schema `24`; `sela-ops feedback -json` returns `[]`.
 
+## Unreleased — P4.1c conversation memory — 2026-12-01
+
+### Added
+
+- Migration `25`: `conversation_summaries` and `message_embeddings`.
+- Rolling conversation summary job and prompt
+  (`conversation_summary/v1`).
+- Message embedding jobs with `sela-worker -backfill-messages`.
+- Bounded conversation-context block in the Companion system prompt:
+  summary plus up to four semantically recalled older messages.
+- `generation_conversation_summary_total` and
+  `generation_recalled_messages` metrics.
+- Deterministic long-conversation coverage evaluation
+  (`test/eval/reports/conversation-memory.md`).
+
+### Privacy
+
+- Summary/recall context is active-conversation content, never journal/memory
+  content.
+- No message or summary content is logged.
+- Summaries are included in account export; embedding vectors are derived and
+  cascade on deletion.
+
+### Verified
+
+- `go test ./...`, `go vet ./...`, full integration suite.
+- `TestConversationSummaryAndMessageEmbeddings` passes.
+- Staging schema `25`; 10/10 existing messages embedded with
+  `nomic-embed-text` (768d); 0 pending jobs.
+- Old-fact coverage: recent-only `0/1`, summary/recall `1/1`; exact old message
+  recalled top-1.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

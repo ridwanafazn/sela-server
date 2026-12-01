@@ -23,6 +23,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/internal/shared/apierrors"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
+	"github.com/ridwanafazn/sela-server/internal/shared/pgvector"
 	"github.com/ridwanafazn/sela-server/internal/shared/queryunderstanding"
 	"github.com/ridwanafazn/sela-server/internal/shared/requestid"
 	"github.com/ridwanafazn/sela-server/prompts"
@@ -61,9 +62,14 @@ type Service struct {
 	limiter   *ratelimit.Limiter
 	limits    Limits
 	model     string
-	metrics   *observability.Registry
-	log       *slog.Logger
-	now       func() time.Time
+
+	messageEmbeddings         ai.EmbeddingProvider
+	messageEmbeddingModel     string
+	messageEmbeddingDimension int
+
+	metrics *observability.Registry
+	log     *slog.Logger
+	now     func() time.Time
 }
 
 // MemoryRetriever returns confirmed and candidate memories relevant to a
@@ -75,6 +81,8 @@ type MemoryRetriever interface {
 // JobEnqueuer schedules derived work in the same transaction as a message.
 type JobEnqueuer interface {
 	EnqueueMessageMemoryExtraction(ctx context.Context, tx *gorm.DB, userID, messageID, contentHash string, runAt time.Time) error
+	EnqueueMessageEmbedding(ctx context.Context, tx *gorm.DB, userID, conversationID, messageID, contentHash, model string, runAt time.Time) error
+	EnqueueConversationSummary(ctx context.Context, tx *gorm.DB, userID, conversationID, messageID string, runAt time.Time) error
 }
 
 // PrivacyReader reports which personal context categories are allowed.
@@ -120,6 +128,18 @@ func NewService(
 // WithPrivacy configures personal-context enforcement.
 func (s *Service) WithPrivacy(reader PrivacyReader) *Service {
 	s.privacy = reader
+	return s
+}
+
+// WithMessageEmbeddings enables semantic recall of older conversation
+// messages for long conversations.
+func (s *Service) WithMessageEmbeddings(provider ai.EmbeddingProvider, model string, dimension int) *Service {
+	if dimension <= 0 {
+		dimension = 768
+	}
+	s.messageEmbeddings = provider
+	s.messageEmbeddingModel = model
+	s.messageEmbeddingDimension = dimension
 	return s
 }
 
@@ -510,9 +530,54 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	sources := companionSources(retrieved)
 	s.recordContextMetrics(len(retrieved), len(memoriesUsed))
 
+	var (
+		summaryText string
+		recalled    []Message
+	)
+	if summary, err := s.repo.LatestSummary(ctx, conversationID); err != nil {
+		s.log.WarnContext(ctx, "conversation summary load failed",
+			slog.String("conversation_id", conversationID),
+			slog.String("error", err.Error()),
+		)
+	} else if summary != nil {
+		summaryText = summary.Summary
+	}
+	if s.messageEmbeddings != nil && len(recent) >= 20 {
+		response, err := s.messageEmbeddings.Embed(ctx, ai.EmbeddingRequest{
+			Model: s.messageEmbeddingModel,
+			Texts: []string{retrievalQuery},
+		})
+		if err != nil {
+			s.log.WarnContext(ctx, "conversation recall embedding failed",
+				slog.String("conversation_id", conversationID),
+				slog.String("error", err.Error()),
+			)
+		} else if len(response.Embeddings) == 1 {
+			recalled, err = s.repo.RecallMessages(
+				ctx,
+				userID,
+				conversationID,
+				pgvector.Format(response.Embeddings[0]),
+				s.messageEmbeddingModel,
+				recent[0].CreatedAt,
+				recent[0].ID,
+				messageRecallLimit,
+			)
+			if err != nil {
+				s.log.WarnContext(ctx, "conversation recall failed",
+					slog.String("conversation_id", conversationID),
+					slog.String("error", err.Error()),
+				)
+			}
+		}
+	}
+
 	systemPrompt, err := BuildSystemPrompt(language, style, retrieved, memoriesUsed, safetyNote)
 	if err != nil {
 		return nil, err
+	}
+	if conversationContext := BuildConversationContext(summaryText, recalled); conversationContext != "" {
+		systemPrompt += "\n\n" + conversationContext
 	}
 
 	history := BuildMessages(recent, historyTokenBudget)
@@ -580,12 +645,14 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	assistantTime := s.now().UTC()
 
 	metadataValues := map[string]any{
-		"model":          response.Model,
-		"prompt_version": prompts.CompanionVersion,
-		"input_tokens":   response.Usage.InputTokens,
-		"output_tokens":  response.Usage.OutputTokens,
-		"journals_used":  len(retrieved),
-		"memories_used":  len(memoriesUsed),
+		"model":                     response.Model,
+		"prompt_version":            prompts.CompanionVersion,
+		"input_tokens":              response.Usage.InputTokens,
+		"output_tokens":             response.Usage.OutputTokens,
+		"journals_used":             len(retrieved),
+		"memories_used":             len(memoriesUsed),
+		"conversation_summary_used": summaryText != "",
+		"recalled_messages":         len(recalled),
 	}
 	if len(sources) > 0 {
 		metadataValues["sources"] = sources
@@ -631,6 +698,20 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		if s.jobs == nil || assessment.Level != safety.LevelNone {
 			return nil
 		}
+		if s.messageEmbeddingModel != "" {
+			if err := s.jobs.EnqueueMessageEmbedding(
+				ctx, tx, userID, conversationID, persistedUser.ID,
+				messageContentHash(persistedUser.Content), s.messageEmbeddingModel, assistantTime,
+			); err != nil {
+				return err
+			}
+			if err := s.jobs.EnqueueMessageEmbedding(
+				ctx, tx, userID, conversationID, assistant.ID,
+				messageContentHash(assistantContent), s.messageEmbeddingModel, assistantTime,
+			); err != nil {
+				return err
+			}
+		}
 		return s.jobs.EnqueueMessageMemoryExtraction(
 			ctx,
 			tx,
@@ -645,7 +726,27 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		return nil, err
 	}
 
+	if s.jobs != nil && assessment.Level == safety.LevelNone {
+		count, countErr := s.repo.MessageCount(ctx, conversationID)
+		if countErr != nil {
+			s.log.WarnContext(ctx, "conversation message count failed",
+				slog.String("conversation_id", conversationID),
+				slog.String("error", countErr.Error()),
+			)
+		} else if count >= summaryTriggerMessages {
+			if err := s.jobs.EnqueueConversationSummary(
+				ctx, nil, userID, conversationID, assistant.ID, assistantTime,
+			); err != nil {
+				s.log.WarnContext(ctx, "conversation summary enqueue failed",
+					slog.String("conversation_id", conversationID),
+					slog.String("error", err.Error()),
+				)
+			}
+		}
+	}
+
 	s.recordCitationMetrics(len(sources))
+	s.recordConversationMemoryMetrics(summaryText != "", len(recalled))
 	s.log.InfoContext(ctx, "companion message completed",
 		slog.String("conversation_id", conversationID),
 		slog.String("user_id", userID),
@@ -848,6 +949,23 @@ func (s *Service) recordCitationMetrics(sources int) {
 	s.metrics.ObserveHistogram("generation_citation_sources", observability.Labels{
 		"operation": "companion",
 	}, float64(sources), observability.CountBuckets)
+}
+
+func (s *Service) recordConversationMemoryMetrics(summaryUsed bool, recalled int) {
+	if s.metrics == nil {
+		return
+	}
+	used := "false"
+	if summaryUsed {
+		used = "true"
+	}
+	s.metrics.IncCounter("generation_conversation_summary_total", observability.Labels{
+		"operation": "companion",
+		"used":      used,
+	}, 1)
+	s.metrics.ObserveHistogram("generation_recalled_messages", observability.Labels{
+		"operation": "companion",
+	}, float64(recalled), observability.CountBuckets)
 }
 
 func (s *Service) recordFeedbackMetrics(feedback *MessageFeedback) {

@@ -1,7 +1,7 @@
 # Staging Migration and Memory Backfill
 
 Date: 2026-12-01
-Status: Migration `21 → 24` complete. Memory backfill complete.
+Status: Migration `21 → 25` complete. Memory backfill complete.
 Scope: Neon staging (`sela` project) + local Ollama embeddings.
 
 ## 1. Result summary
@@ -9,7 +9,7 @@ Scope: Neon staging (`sela` project) + local Ollama embeddings.
 | Check | Result |
 |---|---|
 | Migration before | `version=21 dirty=false` |
-| Migration after | `version=24 dirty=false` |
+| Migration after | `version=25 dirty=false` |
 | Migration duration | ~2 seconds |
 | Eligible memories | 87 active/candidate |
 | Memory embeddings before | 0 |
@@ -27,12 +27,14 @@ Executed against the direct Neon URL from `.env.staging`:
 
 ```text
 go run ./cmd/migrate version   -> version=21 dirty=false
-go run ./cmd/migrate up        -> version=24 dirty=false
+go run ./cmd/migrate up        -> version=25 dirty=false
 ```
 
 The `migrate up` run applied migrations `22` (embedding versions), `23`
-(memory embeddings), and `24` (Companion message feedback). Migration `24` is
-schema-only and requires no backfill.
+(memory embeddings), `24` (Companion message feedback), and `25`
+(conversation summaries and message embeddings). Migrations `24` and `25` are
+schema-only and require no memory backfill; message embeddings are backfilled
+separately.
 
 Do not run `migrate down` against staging as a routine operation. A local
 disposable rollback drill already exists in
@@ -89,6 +91,19 @@ go run ./cmd/worker -once
   -> elapsed ~47 seconds
 ```
 
+After P4.1c, the same environment was used to backfill existing conversation
+messages:
+
+```text
+go run ./cmd/worker -backfill-messages
+  -> 10 message embedding jobs enqueued
+
+go run ./cmd/worker -once
+  -> 10 message.embedding jobs completed
+  -> 10 message embeddings stored
+  -> elapsed ~6 seconds
+```
+
 ## 5. Verification
 
 SQL checks:
@@ -100,16 +115,19 @@ SQL checks:
 | Current memory vectors (`content_hash = md5(content)`) | 87 |
 | Missing or stale memory vectors | 0 |
 | `scheduled_jobs` memory.embedding status | completed: 87 |
+| `message_embeddings` | `nomic-embed-text`: 10, 768 dimensions |
+| `scheduled_jobs` message.embedding status | completed: 10 |
+| Conversation summaries | 0 (no conversation has reached 30 messages) |
 | Pending/retry jobs | 0 |
-| Recent failed memory jobs | 0 |
+| Recent failed jobs | 0 |
 
 Health snapshot:
 
 ```json
 {
   "status": "fail",
-  "migration_version": 24,
-  "migration_expected": 24,
+  "migration_version": 25,
+  "migration_expected": 25,
   "migration_dirty": false,
   "pending_jobs": 0,
   "failed_jobs_24h": 0,
@@ -130,7 +148,8 @@ migration or memory backfill. It is a separate operational follow-up.
 
 - Migration files: `migrations/000022_embedding_versions.up.sql`,
   `migrations/000023_memory_embeddings.up.sql`,
-  `migrations/000024_message_feedback.up.sql`
+  `migrations/000024_message_feedback.up.sql`,
+  `migrations/000025_conversation_memory.up.sql`
 - Backfill code: `cmd/worker/main.go` (`runMemoryBackfill`)
 - Memory embedding repository:
   `internal/modules/memory/repository.go`

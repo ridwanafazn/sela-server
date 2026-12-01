@@ -44,6 +44,8 @@ second line of defense, not a replacement for network policy.
 | `generation_citation_coverage_total` | counter | operation, covered | Whether the Companion response contains at least one journal source |
 | `generation_citation_sources` | histogram | operation | Number of journal sources attached to a Companion response |
 | `message_feedback_total` | counter | helpful, source_correct | Companion feedback submissions; source_correct is true, false, or unset |
+| `generation_conversation_summary_total` | counter | operation, used | Whether a rolling conversation summary was included |
+| `generation_recalled_messages` | histogram | operation | Number of older messages recalled by message embedding |
 | `ai_usage_events_total` | counter | operation, success | AI usage events |
 | `ai_tokens_total` | counter | operation, type | Input/output tokens |
 | `ai_cost_usd_total` | counter | operation | Estimated cost |

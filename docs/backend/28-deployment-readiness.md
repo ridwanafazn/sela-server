@@ -62,7 +62,7 @@ Rollback rules:
 ## 4. Backup and restore drill
 
 Executed against a disposable local database with schema `23` (historical drill;
-current code is at schema `24`):
+current code is at schema `25`):
 
 ```powershell
 docker compose up -d postgres

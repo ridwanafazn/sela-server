@@ -62,6 +62,42 @@ func (IdempotencyRecord) TableName() string {
 	return "idempotency_keys"
 }
 
+// ConversationSummary is one rolling summary version for a conversation.
+type ConversationSummary struct {
+	ID               string    `gorm:"column:id;primaryKey;type:uuid"`
+	ConversationID   string    `gorm:"column:conversation_id;type:uuid"`
+	UserID           string    `gorm:"column:user_id;type:uuid"`
+	Summary          string    `gorm:"column:summary"`
+	ThroughMessageID string    `gorm:"column:through_message_id;type:uuid"`
+	ThroughCreatedAt time.Time `gorm:"column:through_created_at"`
+	MessageCount     int       `gorm:"column:message_count"`
+	PromptVersion    string    `gorm:"column:prompt_version"`
+	Model            string    `gorm:"column:model"`
+	CreatedAt        time.Time `gorm:"column:created_at"`
+}
+
+// TableName pins the table name.
+func (ConversationSummary) TableName() string {
+	return "conversation_summaries"
+}
+
+// MessageEmbedding is a stored vector for a conversation message.
+type MessageEmbedding struct {
+	ID             string    `gorm:"column:id;primaryKey;type:uuid"`
+	UserID         string    `gorm:"column:user_id;type:uuid"`
+	ConversationID string    `gorm:"column:conversation_id;type:uuid"`
+	MessageID      string    `gorm:"column:message_id;type:uuid"`
+	EmbeddingModel string    `gorm:"column:embedding_model"`
+	ContentHash    string    `gorm:"column:content_hash"`
+	Embedding      string    `gorm:"column:embedding"`
+	CreatedAt      time.Time `gorm:"column:created_at"`
+}
+
+// TableName pins the table name.
+func (MessageEmbedding) TableName() string {
+	return "message_embeddings"
+}
+
 // MessageFeedback is an append-only user assessment of one assistant message.
 type MessageFeedback struct {
 	ID            string    `gorm:"column:id;primaryKey;type:uuid"`

@@ -139,11 +139,10 @@ Result:
 - Unit tests, full integration suite, and OpenAPI validation pass.
 - `TestCompanionFeedbackFlow` covers valid feedback, append-only history,
   invalid targets, source-correct validation, and cross-user isolation.
-- Neon staging is at schema `24`.
+- Neon staging is at schema `25`.
 - `sela-ops feedback -days 30 -json` returns `[]` because no feedback has been
   submitted in staging yet; the export path is operational.
 
 ## 10. Next
 
-P4.1c: rolling conversation summary and message embeddings for long
-conversations.
+P4.1c is complete: see `docs/backend/35-conversation-memory.md`.
