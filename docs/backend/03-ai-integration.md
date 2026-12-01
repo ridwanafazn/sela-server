@@ -216,6 +216,16 @@ P4.1b adds append-only Companion feedback at
 - `sela-ops feedback` exports the latest feedback with source journal IDs for
   offline retrieval evaluation.
 
+P4.1c adds long-conversation memory:
+
+- a rolling summary of messages older than the recent 20-message window;
+- asynchronous message embeddings for semantic recall of older messages;
+- a bounded summary/recall block appended to the system prompt;
+- internal message metadata for summary use and recalled-message count.
+
+Summary and recalled-message content is active-conversation content, not
+journal or memory retrieval, and is never logged.
+
 ## 6. Hybrid RAG Implementation
 
 SELA uses PostgreSQL full-text search and pgvector.

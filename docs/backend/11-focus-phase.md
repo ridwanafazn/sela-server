@@ -21,9 +21,9 @@ complete. GCP deployment, mobile delivery, payment-provider work, legal review,
 and external security review remain. See `HANDOFF.md`.
 
 RAG production readiness is tracked in
-`docs/backend/22-rag-production-readiness-roadmap.md`. The active implementation
-order is P0.1 privacy fail-closed before any retrieval optimization, reranker,
-or vector-index work. The component audit is in
+`docs/backend/22-rag-production-readiness-roadmap.md`. P0–P3 engineering work
+and P4.1 (citations, feedback, conversation memory) are complete; P4.2 research
+is next. The component audit is in
 `docs/backend/21-rag-architecture-and-assessment.md`.
 
 The pre-beta sequence is updated by the 2026-11-21 product vision decisions:

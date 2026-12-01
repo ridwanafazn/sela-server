@@ -1,7 +1,8 @@
 # Companion Feedback (P4.1b)
 
 Date: 2026-12-01
-Status: P4.1b implemented. P4.1c conversation memory remains pending.
+Status: P4.1b implemented. P4.1c conversation memory is complete; see
+`docs/backend/35-conversation-memory.md`.
 Scope: backend `sela-server`.
 
 ## 1. Objective

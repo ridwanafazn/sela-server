@@ -1,8 +1,8 @@
 # Companion Citations (P4.1a)
 
 Date: 2026-12-01
-Status: P4.1a implemented. P4.1b feedback and P4.1c conversation memory
-remain pending.
+Status: P4.1a implemented. P4.1b feedback and P4.1c conversation memory are
+complete.
 Scope: backend `sela-server`.
 
 ## 1. Objective

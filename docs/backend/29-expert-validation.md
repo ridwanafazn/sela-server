@@ -1,7 +1,8 @@
 # Expert Validation and Human Calibration
 
 Date: 2026-11-24
-Status: Reviewer packet v1.2 delivered. Human labels pending.
+Status: Reviewer packet v1.2 delivered. Human calibration complete (workbook
+accepted as-is on 2026-12-01); Gate 1 not passed on the initial targets.
 Scope: `test/eval` generation calibration; not a clinical review.
 
 ## 1. Purpose
@@ -270,7 +271,8 @@ The analysis was completed on 2026-12-01:
    the team wants to remove the ambiguity.
 4. Run the separate expert consultation for response principles/theory
    nominations only if the reviewer offers it; it is not required.
-5. Continue P4.1 citations, feedback, and conversation memory in parallel.
+5. P4.1 citations, feedback, and conversation memory are complete; proceed to
+   P4.2 research while keeping Gate 1 open.
 
 ## 11. References
 

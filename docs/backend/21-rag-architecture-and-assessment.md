@@ -4,7 +4,7 @@ Date: 2026-11-23
 Status: Assessment complete. P0, P1.3 engineering, P2.1, P2.2, P2.3, P3.1,
 P3.2, and P3.3 engineering checks are complete. Human judge calibration was
 accepted as-is on 2026-12-01; initial agreement targets were not met. P4.1 is
-next.
+complete; P4.2 research is next.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
