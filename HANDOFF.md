@@ -32,7 +32,9 @@ Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
   Galaxy A35; profile, empty journal state, and Companion reply work. Companion
   citations and helpful/source-correct feedback were verified earlier. The
   release APK was rebuilt against the hosted HTTPS VPS and installed on the A35;
-  login against the VPS is pending device unlock.
+  session restore succeeded and `/journal-changes` returned `200` from the VPS.
+  The tightened icon is visible in the app drawer; explicit fresh login remains
+  pending.
 - Email delivery (2026-12-02): Brevo SMTP passes a direct send test from the
   VPS. `POST /auth/password-reset/request` returns `202` and creates a token;
   inbox delivery confirmation is still pending. `SMTP_FROM` must be a bare

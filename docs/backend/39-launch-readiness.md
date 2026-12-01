@@ -45,7 +45,7 @@ Contract: OpenAPI `1.8.0`, database schema `25`.
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
 | Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
 | Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
-| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35: install, launch, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified; APK rebuilt against the hosted VPS | Login against VPS, conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
+| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35: install, launch, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified; hosted APK restored session and `/journal-changes` returned `200` from the VPS | Explicit fresh login, conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
 | Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
 | Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
 | English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
@@ -91,8 +91,9 @@ monitoring, penetration test, and payment/premium decision.
 - A fresh verified account logged in on the Galaxy A35 on 2026-12-02; profile,
   empty journal state, and Companion reply pass.
 - The release APK now points to
-  `https://api.191.222.34.92.sslip.io/api/v1`; login against the hosted VPS is
-  pending device unlock.
+  `https://api.191.222.34.92.sslip.io/api/v1`; session restore succeeded and
+  `/journal-changes` returned `200` from the hosted VPS. Explicit fresh login
+  remains pending.
 - `flutter analyze` clean; `flutter test` 36 passing.
 - Remaining external gates: full Android device validation, Play Console, remote
   push, English localization, legal review.

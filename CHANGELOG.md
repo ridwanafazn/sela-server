@@ -25,7 +25,8 @@ All notable backend changes are recorded here.
 
 - `GET /api/v1/health/live` and `/ready` return `ok`; migrations are `25`.
 - Direct SMTP send from the VPS succeeds; password-reset request returns `202`.
-- A35 APK installed; login against the hosted URL remains pending device unlock.
+- A35 APK installed; session restore succeeded and `/journal-changes` returned
+  `200` from the hosted VPS. Explicit fresh login remains pending.
 
 ## Unreleased — Documentation and handoff sync — 2026-12-02
 
