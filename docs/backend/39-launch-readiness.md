@@ -32,7 +32,7 @@ Contract: OpenAPI `1.8.0`, database schema `25`.
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
 | Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
 | Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
-| Mobile Android validation | ❌ Pending | Phase 2–4 code complete; signed APK built; browser validated | Install on Galaxy A35, test offline/sync/conflict/reminders |
+| Mobile Android validation | ⚠️ Partial (2026-12-01) | Galaxy A35: install, launch, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified | Conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
 | Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
 | Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
 | English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
@@ -97,3 +97,31 @@ gates.
 - P0–P3 remain the production-ready definition.
 - Backend changes during freeze require a launch, security, or mobile-integration
   justification.
+
+## 8. Freeze verification — 2026-12-01
+
+Local staging was started from freeze commit `78054c2` and verified:
+
+| Check | Result |
+|---|---|
+| API health | `status=ok`; migration `25/25`; `dirty=false` |
+| Worker/job health | pending `0`; failed 24h `0`; due schedules `0` |
+| AI usage | monthly cost `$0.0000` at health check; one insight call `$0.000807` after smoke |
+| Smoke | register, schedules, consent, 3 journals, 2 memory candidates, Companion reply, insight completed, account delete, deleted-login block |
+| Backup | `0.58 MB` dump |
+| Restore | schema `25`, `28` public tables, restore container removed |
+
+Physical Galaxy A35 (`SM-A356E`, Android 16) partial validation:
+
+- release APK installed and launched with `adb reverse` to local staging;
+- session restore and journal list worked;
+- online and offline journal creation worked; offline notice appeared and
+  disappeared after reconnect; both entries remained;
+- Companion displayed three journal sources with title/date/snippet;
+- helpful and source-correct feedback recorded in `message_feedback`
+  (`helpful=true`, `source_correct=true`, 3 sources);
+- app remained running with no FATAL logcat entry.
+
+Still pending for full device sign-off: conflict UI, SQLCipher extraction test,
+notifications/reboot, account-deletion local cleanup, memory/insight/privacy/
+search/analysis flows, text scale/performance, and long offline queues.

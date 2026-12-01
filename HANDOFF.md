@@ -5,13 +5,18 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 23 local commits ahead of `origin/main` after the launch
-  freeze commit; not pushed.
-- Latest commit: backend launch freeze (see `git log -1`).
-- Working tree: clean after the launch freeze commit.
+- Branch: `main`, 24 local commits ahead of `origin/main` after the freeze
+  verification commit; not pushed.
+- Latest commit: launch freeze verification (see `git log -1`).
+- Working tree: clean after the freeze verification commit.
 - Backend is **frozen for launch** at this commit. P4 research is paused; only
   launch-blocking, security, and mobile-integration fixes should change the
   backend. See `docs/backend/39-launch-readiness.md`.
+- Freeze verification (2026-12-01): local staging health/migration `25` passed;
+  smoke passed; backup `0.58 MB`; restore schema `25` with `28` public tables.
+  Galaxy A35 partial device validation passed for install, online/offline
+  journal creation, sync, citations, and feedback. See
+  `docs/backend/39-launch-readiness.md`.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
