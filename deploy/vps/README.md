@@ -10,9 +10,11 @@ fallback is OVHcloud VPS-1 2027 in Singapore (2 vCPU, 4 GB RAM, 40 GB NVMe,
 about €4.49/month before tax). See `docs/backend/40-vps-hosting-decision.md` for
 the price comparison and caveats.
 
-If the provider only offers NAT instead of a public IPv4, use a Cloudflare
-Tunnel or add the dedicated-IP add-on. Do not expose the API through a shared
-NAT address without a tunnel.
+VPSMurah includes a public IPv4 but exposes ports 80/443 through its Domain
+feature rather than directly on the IP. Confirm that the feature supports a
+custom domain, automatic HTTPS, and arbitrary API paths. If it does not, use a
+Cloudflare Tunnel instead of buying the Rp 20,000/month dedicated-IP add-on.
+Do not expose the API through a shared NAT address without a tunnel.
 
 ## 1. Before you buy
 

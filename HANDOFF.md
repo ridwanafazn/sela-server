@@ -5,10 +5,11 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 28 local commits ahead of `origin/main` after the VPS
-  budget-option update; not pushed.
-- Latest commit: VPS budget option and deployment notes (see `git log -1`).
-- Working tree: clean after the VPS budget-option update.
+- Branch: `main`, 29 local commits ahead of `origin/main` after the VPS
+  provider-clarification update; not pushed.
+- Latest commit: VPS provider clarification and port exposure notes (see
+  `git log -1`).
+- Working tree: clean after the provider-clarification update.
 - Backend is **frozen for launch** at this commit. **Backend API code for free
   closed beta is complete**; hosted deployment and external gates remain open.
   P4 research is paused. See `docs/backend/39-launch-readiness.md`.

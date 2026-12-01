@@ -81,10 +81,34 @@ Useful combinations:
 | 2 vCPU / 4 GB / 20 GB | 5,000 + 20,000 + 24,000 - 12,500 | **Rp 36,500** |
 | 2 vCPU / 4 GB / 30 GB | 5,000 + 20,000 + 36,000 - 12,500 | **Rp 48,500** |
 
-Recommendation: **2 vCPU / 4 GB / 20 GB at about Rp 36,500/month** is the best
-budget fit. It is close to the 30k target and has enough RAM for API, worker,
-scheduler, and the small Ollama model. 20 GB disk is enough if the image is
-built in CI or another machine and pulled, not built repeatedly on the VPS.
+Recommendation: **2 vCPU / 4 GB / 20 GB SSD at about Rp 36,500/month** is the
+best budget fit. It is close to the 30k target and has enough RAM for API,
+worker, scheduler, and the small Ollama model. 20 GB disk is enough if the image
+is built in CI or another machine and pulled, not built repeatedly on the VPS.
+
+Provider clarification on 2026-12-01:
+
+- The public IPv4 is free.
+- Ports 80/443 are exposed through the provider's **Domain** feature, not
+  directly on the IP.
+- A dedicated IP with all inbound ports open is an optional **+Rp 20,000/month**
+  add-on.
+- Provider quote for 2 vCPU / 4 GB / 20 GB **NVMe** is **Rp 42,500/month**
+  (2,500 + 20,000 + 30,000 - 12,500). The SSD variant is about Rp 36,500.
+
+Decision:
+
+- Do **not** buy the dedicated IP add-on for the beta. It pushes the 20 GB NVMe
+  configuration to Rp 62,500/month and the SSD configuration to Rp 56,500/month,
+  both above the 50k ceiling.
+- Use the free Domain feature only if it supports a custom domain, automatic
+  HTTPS, and proxying arbitrary API paths (including `/api/v1` and health
+  endpoints). Confirm before paying.
+- If the Domain feature is only for websites or charges extra, use a Cloudflare
+  Tunnel from the VPS. That keeps the VPS at Rp 36,500–42,500 and avoids the
+  dedicated-IP add-on.
+- If neither works, OVHcloud VPS-1 at €4.49 (~Rp 80–90k) includes a public IPv4
+  and is the safer fallback, but exceeds this budget.
 
 Caveats:
 
