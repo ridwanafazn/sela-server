@@ -16,8 +16,24 @@ provider-managed proxy. Add `api.<your-domain>` in the Domain panel, point it at
 the VPS, and let Caddy obtain the Let's Encrypt certificate. Do not add Auto
 Backup (+Rp 10,000/month); use Neon and off-box dumps.
 
-At the time of writing, new VPS orders were closed with a waiting list. Join
-the waiting list for IP Dedicated, not NAT.
+Historical note: at the time of writing, new VPS orders were closed with a
+waiting list. The live instance is recorded in section 0.
+
+## 0. Live deployment (2026-12-02)
+
+- URL: `https://api.191.222.34.92.sslip.io/api/v1`.
+- Provider: VPSMurah, 2 vCPU / 4 GB / 20 GB NVMe, Ubuntu 26.04, Jakarta,
+  Rp 55,500/month. Public IPv4 `191.222.34.92`; all ports open.
+- Temporary host is `sslip.io`; replace it with a custom domain before public
+  beta.
+- SSH: `ssh -i ~/.ssh/sela_vps_ed25519 root@191.222.34.92`.
+- Repository: `/opt/sela-server`; Compose project `sela-vps`.
+- Services: API, worker, scheduler, Caddy, Ollama `nomic-embed-text`.
+- SMTP: Brevo. Authorize `191.222.34.92` in Brevo and keep `SMTP_FROM` as a
+  bare address.
+- Boot: `sela-vps.service` is enabled. UFW allows 22/80/443; 2 GB swap is active.
+- Build the image locally and load it on the VPS; do not rebuild on the 20 GB
+  disk.
 
 ## 1. Before you buy
 

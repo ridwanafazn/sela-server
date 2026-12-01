@@ -148,10 +148,11 @@ Exit gate:
 
 ### 2. Staging deployment
 
-Status: partially complete. Neon staging is provisioned and migrated to schema
-`25`. Local API/worker/scheduler are running and healthy. Cloud Run, Cloud
-Scheduler, Secret Manager, and Vertex are blocked by disabled billing and APIs.
-See `docs/backend/14-staging-validation.md`.
+Status: **hosted VPS staging is live** at
+`https://api.191.222.34.92.sslip.io/api/v1` (VPSMurah, Jakarta, Ubuntu 26.04,
+2c/4GB/20GB NVMe). Neon is migrated to schema `25`; API/worker/scheduler/Caddy/
+Ollama run under Docker Compose. GCP remains deferred. See
+`docs/backend/40-vps-hosting-decision.md`.
 
 A non-GCP local staging path is available and verified end to end in
 `docs/backend/15-staging-without-gcp.md`:
@@ -174,20 +175,18 @@ Completed:
   - sensitive memory consent and revocation,
   - account deletion and purge,
   - log redaction.
-- Container image built.
+- Container image built locally and loaded on the VPS.
 - Staging preflight script added.
+- VPS Docker Compose stack deployed with Caddy TLS, Ollama, Brevo SMTP, UFW,
+  swap, systemd boot service, and an off-box `pg_dump` backup.
 
 Remaining:
 
-- Activate billing for `sela-513807`.
-- Enable Cloud Run, Artifact Registry, Cloud Build, Secret Manager, Cloud
-  Scheduler, and Vertex AI APIs.
-- Fill `AI_API_KEY`. `VERTEX_PROJECT_ID` is set locally to `sela-513807` and
-  still must be provided to the deployed environment.
-- Provide reviewed crisis resources.
-- Deploy API, worker, migration job, and scheduler trigger.
-- Run staging smoke test with `-WorkerMode GCloud`.
-- Verify backup/restore, AI budgets, and live model evaluation.
+- Replace `sslip.io` with a custom domain before public beta.
+- Add external uptime monitoring and alert routing.
+- Run the full mobile device validation against the hosted URL.
+- Keep GCP as a deferred fallback; billing and the required APIs remain
+  disabled.
 
 Exit gate:
 

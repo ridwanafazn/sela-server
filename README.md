@@ -23,6 +23,9 @@ Backend Phase 2 is complete and frozen at `v0.2.0`. The pre-public backend and
 Phase 4A/4B depth work are complete on the backend.
 
 - API contract: OpenAPI `1.8.0`.
+- Hosted staging: `https://api.191.222.34.92.sslip.io/api/v1` on VPSMurah
+  (Jakarta, 2 vCPU / 4 GB / 20 GB NVMe, Ubuntu 26.04), with Caddy TLS, Neon,
+  OpenRouter, Ollama `nomic-embed-text`, and Brevo SMTP.
 - Database schema: migration version `25` (pre-beta, pre-public, Phase 4A,
   Phase 4B, RAG P0, P2.3 memory embeddings, P4.1b message feedback, and P4.1c
   conversation memory).
@@ -49,9 +52,9 @@ Phase 4A/4B depth work are complete on the backend.
 
 The 2026-11-21 product vision review added a post-freeze MVP scope addendum:
 
-- Weekly and monthly scheduled insights are MVP. The backend schedule API and
-  local Docker scheduler are implemented; a hosted scheduler trigger remains
-  pending with GCP.
+- Weekly and monthly scheduled insights are MVP. The backend schedule API,
+  local Docker scheduler, hosted VPS scheduler, and mobile controls/local
+  reminders are implemented; hosted metrics and alerts remain pending.
 - Per-entry journal analysis is implemented in Phase 4A and in mobile; device
   validation remains pending.
 - Sensitive memory requires explicit, revocable consent; the backend consent
@@ -67,8 +70,8 @@ See `docs/shared/10-product-vision-decisions.md`.
 
 GCP deployment, real Vertex embeddings, full Android device sign-off, live model
 quality evaluation, and external legal/security gates remain separate
-deliverables. The verified staging path is local Docker with Neon, OpenRouter,
-and Ollama.
+deliverables. The active staging path is the hosted VPS with Neon, OpenRouter,
+Ollama, and Brevo; local Docker remains a fallback.
 
 ## Repositories
 

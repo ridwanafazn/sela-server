@@ -1,6 +1,6 @@
 # Session Handoff
 
-Last updated: 2026-12-02 (docs/handoff sync; pushed to origin)
+Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
 
 ## Current state
 
@@ -9,30 +9,34 @@ Last updated: 2026-12-02 (docs/handoff sync; pushed to origin)
 - Latest commit: docs/handoff sync (see `git log -1`).
 - Working tree: clean after the docs/handoff commit.
 - Backend is **frozen for launch** at this commit. **Backend API code for free
-  closed beta is complete**; hosted deployment and external gates remain open.
-  P4 research is paused. See `docs/backend/39-launch-readiness.md`.
+  closed beta is complete**; hosted staging is live and external gates remain
+  open. P4 research is paused. See `docs/backend/39-launch-readiness.md`.
 - Product direction (2026-12-01): all accounts are free. Companion is gated
   behind a user request that only the owner can approve or ignore; the app opens
   to weekly/monthly insights. An APK download page and "buy me coffee" support
   link will be separate from the app. Recorded in
   `docs/shared/10-product-vision-decisions.md`.
-- VPS hosting (2026-12-01): VPSMurah's configurator now distinguishes **NAT**
-  and **IP Dedicated**. Direct Caddy TLS requires IP Dedicated; NAT needs a
-  Cloudflare Tunnel. New VPS orders were closed with a waiting list. Do not buy
-  NAT for the direct setup. Target remains 2 vCPU / 4 GB / 20 GB SSD, Indonesia,
-  Ubuntu 24.04, 1 month, about Rp 36,500/month plus the dedicated-IP add-on if
-  required. Oracle Always Free is the zero-cost parallel attempt; OVH VPS-1 is
-  the paid fallback. VPSMurah dedicated-IP stock is on a **3–7 day email waiting
-  list**; no VPS has been purchased. Final target remains 2 vCPU / 4 GB / 20 GB
-  SSD, Indonesia, 1 month. Deployment artifacts are in `deploy/vps/`; see
-  `docs/backend/40-vps-hosting-decision.md`.
+- Hosted VPS staging (2026-12-02): deployed on VPSMurah at `191.222.34.92`,
+  2 vCPU / 4 GB / 20 GB NVMe, Ubuntu 26.04, Indonesia (Jakarta), Rp 55,500/month.
+  Public HTTPS is `https://api.191.222.34.92.sslip.io/api/v1`; Caddy uses a
+  Let's Encrypt certificate. No custom domain yet; `sslip.io` is temporary.
+  Docker services: API, worker, scheduler, Caddy, Ollama `nomic-embed-text`.
+  SMTP uses Brevo; `SMTP_FROM` must be a bare address. Backups are off-box dumps
+  plus Neon recovery. See `docs/backend/40-vps-hosting-decision.md` and
+  `deploy/vps/README.md`.
 - Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
   registration sessions are locked to `GET /me`, resend, logout, and session
   routes until the email is confirmed. Mobile routes unverified users to a
   verification screen. OpenAPI documents `403` on protected operations.
 - Mobile/A35 validation (2026-12-02): fresh verified account logged in on the
   Galaxy A35; profile, empty journal state, and Companion reply work. Companion
-  citations and helpful/source-correct feedback were verified earlier.
+  citations and helpful/source-correct feedback were verified earlier. The
+  release APK was rebuilt against the hosted HTTPS VPS and installed on the A35;
+  login against the VPS is pending device unlock.
+- Email delivery (2026-12-02): Brevo SMTP passes a direct send test from the
+  VPS. `POST /auth/password-reset/request` returns `202` and creates a token;
+  inbox delivery confirmation is still pending. `SMTP_FROM` must be a bare
+  address because the mailer uses it as the SMTP envelope sender.
 - Mobile polish (2026-12-02): Inter Tight + Inter typography, an ivory/navy
   interval icon, and Companion markdown rendering (bold/italic/bullets) are in
   the mobile repo; 36 Flutter tests pass.
@@ -45,8 +49,9 @@ Last updated: 2026-12-02 (docs/handoff sync; pushed to origin)
   Galaxy A35 partial device validation passed for install, online/offline
   journal creation, sync, citations, and feedback. See
   `docs/backend/39-launch-readiness.md`.
-- Local staging containers: running; API/worker/scheduler healthy on
-  `http://127.0.0.1:18080/api/v1` (verified 2026-12-02).
+- Local staging containers: stopped after the hosted VPS was verified. The
+  hosted API/worker/scheduler are healthy at
+  `https://api.191.222.34.92.sslip.io/api/v1` (verified 2026-12-02).
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
@@ -176,9 +181,9 @@ Last updated: 2026-12-02 (docs/handoff sync; pushed to origin)
   archived as `test/eval/reports/cross-entry-fix-depth20.md`. Decision:
   `docs/backend/38-cross-entry-retrieval-expansion.md`.
 - Next backend implementation task: **none in P4**. Backend is frozen for
-  launch. Launch gates: clinical crisis review, legal/privacy, hosted staging
-  and observability, Android device validation, payment/premium decision,
-  external security review. Mobile integration continues in
+  launch. Launch gates: clinical crisis review, legal/privacy, hosted
+  observability and alerts, Android device validation, payment/premium decision,
+  and external security review. Mobile integration continues in
   `C:\Users\Ridwan\Git-v2\sela-mobile`.
 
 ## Phase progression
@@ -452,9 +457,10 @@ Workstreams from `docs/backend/11-focus-phase.md`:
    and Ollama embeddings pass. Vertex and manual live quality evaluation remain.
 2. Scheduled insights MVP addendum — backend, local scheduler, mobile controls,
    and local reminders implemented; hosted scheduler monitoring pending.
-3. Staging deployment - Neon schema `25` is applied; no migrations are pending
-   in staging. Local staging is running and verified at `25`; GCP deployment is
-   blocked on billing and disabled APIs.
+3. Staging deployment - Neon schema `25` is applied; no migrations are pending.
+   Hosted VPS staging is live at
+   `https://api.191.222.34.92.sslip.io/api/v1`; local staging is stopped. GCP
+   remains deferred on billing and disabled APIs.
 4. Mobile MVP, including memory, insights, schedule controls, privacy center,
    analysis, search, offline L1, and editable profile preferences — code
    complete with partial Galaxy A35 validation.
@@ -492,16 +498,23 @@ Historical snapshot. Current mobile state is in
 
 ## Environment status
 
-Local staging is running at handoff (verified 2026-12-02):
+Hosted VPS staging is running at handoff (verified 2026-12-02):
 
-- `sela-staging-local-api-1` healthy, `worker-1` and `scheduler-1` up.
+- URL: `https://api.191.222.34.92.sslip.io/api/v1`; Caddy has a valid Let's
+  Encrypt certificate.
 - `GET /api/v1/health/live` returns `{"status":"ok"}`; `/health/ready` returns
   `database: ok`, `migrations: ok`.
-- API is exposed at `http://127.0.0.1:18080/api/v1`; the A35 uses
-  `adb reverse tcp:18080`.
-- Ollama installed with `nomic-embed-text` (274 MB); no model loaded at handoff.
-- ngrok installed; no tunnel running.
-- PostgreSQL data volume retained: `sela-server_postgres-data`.
+- Docker Compose project `sela-vps` runs API, worker, scheduler, Caddy, and
+  Ollama `nomic-embed-text`.
+- `sela-vps.service` is active and enabled; UFW allows only 22/80/443; 2 GB swap
+  is active.
+- SMTP uses Brevo. A direct SMTP send from the VPS succeeds; `SMTP_FROM` must be
+  a bare address.
+- Repository on the VPS: `/opt/sela-server`; SSH:
+  `ssh -i ~/.ssh/sela_vps_ed25519 root@191.222.34.92`.
+- Latest off-box dump:
+  `C:\Users\Ridwan\sela-backups\vps\sela-20261201T222254Z.dump`.
+- Local staging containers `sela-staging-local-*` are stopped.
 
 To resume local staging:
 
@@ -669,24 +682,24 @@ Required local staging values:
 ## Next steps
 
 1. Follow `docs/backend/39-launch-readiness.md`: clinical crisis review,
-   legal/privacy sign-off, hosted staging plus observability, Android device
+   legal/privacy sign-off, hosted observability/alerts, Android device
    validation, payment/premium decision, and external security review. Do not
    start new P4 research. P4.2 is paused; the graph diagnostic is a documented
    no-go.
-2. Start local staging:
-   `.\scripts\staging-local.ps1 up`
-3. Run the smoke test:
-   `.\scripts\staging-local.ps1 smoke`
-4. Verify health, usage, backup, and restore:
-   `.\scripts\staging-local.ps1 health`
-   `.\scripts\staging-local.ps1 usage`
-   `.\scripts\staging-local.ps1 restore-check`
+2. Hosted VPS staging is active at
+   `https://api.191.222.34.92.sslip.io/api/v1`; local staging is stopped and is
+   only a fallback. Use `ssh -i ~/.ssh/sela_vps_ed25519 root@191.222.34.92` and
+   `docker compose -f compose.vps.yml ps` in `/opt/sela-server/deploy/vps`.
+3. Verify hosted health frequently:
+   `curl -fsS https://api.191.222.34.92.sslip.io/api/v1/health/ready`.
+4. Take a hosted backup and copy it off the VPS before schema changes:
+   `bash deploy/vps/backup.sh`.
 5. Review crisis resources before entering real journal data.
 6. Run the live model quality evaluation with DeepSeek and Ollama.
-7. Build the Android Flutter MVP against the ngrok URL, including memory review,
-   insight review, schedule controls, consent UI, and editable profile
-   preferences.
-8. Revive the GCP path only if public beta hosting requires it.
+7. Complete the A35 login against the hosted URL and the remaining device gates
+   in `sela-mobile/docs/testing/android-device-validation.md`.
+8. Keep the GCP path deferred unless hosted VPS capacity or reliability becomes
+   insufficient.
 9. Complete the external pre-public gates: payment provider, premium limits,
    legal policy review, privacy/terms, crisis review, and penetration test.
 
@@ -700,9 +713,9 @@ Required local staging values:
   consent, editable profile preferences, privacy center, analysis, unified
   search, and offline L1 are implemented. Remaining work is device validation,
   not feature implementation.
-- Scheduled insights are implemented in the backend and mobile. The local
-  Docker scheduler is running; hosted metrics/alerts and full device validation
-  are pending.
+- Scheduled insights are implemented in the backend and mobile. The hosted VPS
+  scheduler is running; hosted metrics/alerts and full device validation are
+  pending.
 - Per-entry journal analysis is implemented in the backend and mobile. Device
   validation of request, inspection, stale-state, and delete controls is
   pending.
@@ -717,17 +730,19 @@ Required local staging values:
 - Sensitive memory consent is implemented in the backend and mobile; device
   validation is pending.
 - Prompt v2 is active. Live model quality evaluation remains manual.
-- Local staging is running and verified. GCP deployment is deferred; billing
-  and the required GCP APIs are disabled.
+- Hosted VPS staging is live at
+  `https://api.191.222.34.92.sslip.io/api/v1`; local staging is stopped. GCP
+  deployment is deferred; billing and the required GCP APIs are disabled.
 - `.env.staging` has `AI_API_KEY`; `VERTEX_PROJECT_ID` is set locally.
 - `GET /journal-changes`, mobile encrypted storage/outbox, foreground sync, and
   conflict UI are implemented. Conflict resolution and deletion cleanup still
   need device validation.
-- Local health gates, AI usage report, backup/restore verification, and incident
-  runbook are implemented. Hosted dashboards/alerts are deferred with GCP.
+- Hosted dashboards and alert routing are pending. VPS health endpoints and
+  container logs are available.
 - Live model quality evaluation for tone, facts, and hallucination is manual.
 - Embedded crisis resources need local clinical review.
-- Real semantic retrieval works locally with Ollama `nomic-embed-text`.
+- Real semantic retrieval works with Ollama `nomic-embed-text` on the VPS and
+  locally.
 - OpenRouter handles text generation outside GCP. A Vertex Gemini LLM adapter is
   only required if all journal text must stay inside GCP.
 - Email verification, password reset, session inventory, data export,
@@ -735,7 +750,9 @@ Required local staging values:
 - Payment provider integration, signed webhooks, premium limit enforcement, and
   admin/support tooling are not implemented. The closed beta is free-only.
 - Companion access requests/owner approval are recorded but not implemented.
-- VPSMurah dedicated-IP stock is on a 3–7 day waiting list; no VPS is purchased.
+- Hosted VPS staging is deployed on VPSMurah (2c/4GB/20GB NVMe, Jakarta,
+  Ubuntu 26.04) at `https://api.191.222.34.92.sslip.io/api/v1`; the temporary
+  `sslip.io` host should be replaced with a custom domain before public beta.
 - Verification and reset emails contain raw tokens, not clickable links. Mobile
   has a verification screen that accepts the token, so deep links are an
   optional UX improvement.

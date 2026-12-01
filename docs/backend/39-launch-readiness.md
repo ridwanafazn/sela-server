@@ -1,8 +1,8 @@
 # Backend Launch Readiness and Freeze
 
 Date: 2026-12-01 (updated 2026-12-02)
-Status: **Backend API code complete for free closed beta.** Hosted deployment
-and external gates remain open. P4 research paused.
+Status: **Backend API code complete for free closed beta.** Hosted VPS staging
+is live; external gates remain open. P4 research paused.
 Freeze commit: `c08dc7d`; auth hardening and docs were added after the freeze.
 Branch `main` is pushed to `origin/main` as of 2026-12-02.
 Contract: OpenAPI `1.8.0`, database schema `25`.
@@ -39,13 +39,13 @@ Contract: OpenAPI `1.8.0`, database schema `25`.
 | Quality measurement (P1) | ⚠️ Accepted risk | Baselines and judge calibration exist; Gate 1 not met on initial targets (accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207) | Do not chase synthetic targets; record risk and review after beta |
 | Retrieval/context (P2) | ✅ Done | Hybrid retrieval, memory, temporal filters, context budget, fusion/prefix/reranker decisions | — |
 | Operations (P3) | ✅ Engineering | Circuit breaker, retry budget, cache, load test, backup/restore, rollback, runbooks | Hosted dashboard/alerts |
-| Hosted staging | ❌ Blocked | Current verified path is local Docker + Neon + ngrok; GCP deferred | Follow `docs/backend/40-vps-hosting-decision.md` and `deploy/vps/README.md` |
-| Hosted observability | ❌ Blocked | Grafana/Prometheus artifacts exist; no hosted instance | Deploy dashboard and alert routing |
+| Hosted staging | ✅ Done (2026-12-02) | VPSMurah 2c/4GB/20GB NVMe, Ubuntu 26.04, Jakarta; `https://api.191.222.34.92.sslip.io/api/v1` with Let's Encrypt TLS; API/worker/scheduler healthy, migrations `25` | Replace `sslip.io` with a custom domain before public beta |
+| Hosted observability | ⚠️ Partial | VPS health endpoints and container logs exist; no dashboard or alert routing | Deploy dashboard and alert routing |
 | External security | ❌ Blocked | No penetration test; no CGO race run | Schedule both before public beta |
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
 | Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
 | Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
-| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35: install, launch, fresh verified login, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified | Conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
+| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35: install, launch, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified; APK rebuilt against the hosted VPS | Login against VPS, conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
 | Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
 | Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
 | English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
@@ -73,7 +73,8 @@ monitoring, penetration test, and payment/premium decision.
 
 1. Clinical crisis-resource review (safety, real data blocker).
 2. Legal/privacy/terms and deletion disclosure sign-off.
-3. Hosted staging deployment plus dashboard/alerts.
+3. Hosted staging deployment plus dashboard/alerts. Hosted staging is live;
+   dashboard/alerts remain.
 4. Android device validation and offline/conflict testing.
 5. Payment/premium decision: implement or explicitly launch free-only.
 6. External penetration test and CGO race run.
@@ -89,6 +90,9 @@ monitoring, penetration test, and payment/premium decision.
   Companion markdown rendering are in the mobile repo.
 - A fresh verified account logged in on the Galaxy A35 on 2026-12-02; profile,
   empty journal state, and Companion reply pass.
+- The release APK now points to
+  `https://api.191.222.34.92.sslip.io/api/v1`; login against the hosted VPS is
+  pending device unlock.
 - `flutter analyze` clean; `flutter test` 36 passing.
 - Remaining external gates: full Android device validation, Play Console, remote
   push, English localization, legal review.

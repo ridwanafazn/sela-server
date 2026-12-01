@@ -2,6 +2,31 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Hosted VPS staging live — 2026-12-02
+
+### Added
+
+- Hosted staging at `https://api.191.222.34.92.sslip.io/api/v1` on VPSMurah
+  (2 vCPU / 4 GB / 20 GB NVMe, Ubuntu 26.04, Jakarta, Rp 55,500/month).
+- Docker Compose stack with API, worker, scheduler, Caddy TLS, and Ollama
+  `nomic-embed-text`; Neon remains the database.
+- Brevo SMTP delivery, UFW, 2 GB swap, `sela-vps.service`, and an off-box
+  `pg_dump` backup.
+- Mobile release APK rebuilt against the hosted HTTPS URL.
+
+### Fixed
+
+- `deploy/vps/systemd/sela-vps.service` used `RemainingAfterExit`; corrected to
+  `RemainAfterExit` so the service no longer stops the stack after starting it.
+- VPS SMTP now requires a bare `SMTP_FROM` address; a display name breaks the
+  SMTP envelope.
+
+### Verification
+
+- `GET /api/v1/health/live` and `/ready` return `ok`; migrations are `25`.
+- Direct SMTP send from the VPS succeeds; password-reset request returns `202`.
+- A35 APK installed; login against the hosted URL remains pending device unlock.
+
 ## Unreleased — Documentation and handoff sync — 2026-12-02
 
 ### Changed

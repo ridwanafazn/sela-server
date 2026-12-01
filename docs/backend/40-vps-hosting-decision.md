@@ -1,8 +1,26 @@
 # VPS Hosting Decision
 
 Date: 2026-12-01 (updated 2026-12-02)
-Status: Waiting list. No provider purchased.
+Status: **Deployed on VPSMurah.** Hosted staging is live.
 Scope: hosted staging for the free closed beta.
+
+## 0. Actual deployment (2026-12-02)
+
+- Provider: VPSMurah.co.id, `vps-ridwanafazn` (order `#18631`).
+- Spec: 2 vCPU / 4 GB RAM / 20 GB NVMe, Xeon shared, Indonesia (Jakarta).
+- OS: Ubuntu 26.04.1 LTS, x86_64.
+- Public IPv4: `191.222.34.92`; all ports open, no NAT.
+- Price: **Rp 55,500/month**, 1 month, active 2026-12-02 to 2027-01-02. This
+  exceeds the earlier Rp 50,000 ceiling; the purchase was approved.
+- Temporary HTTPS host: `api.191.222.34.92.sslip.io` (Let's Encrypt). Replace
+  with a custom domain before public beta.
+- Stack: Docker Compose `sela-vps` with API, worker, scheduler, Caddy, and Ollama
+  `nomic-embed-text`; Postgres remains on Neon; text generation on OpenRouter.
+- SMTP: Brevo. The VPS public IP must be authorized in Brevo; `SMTP_FROM` must
+  be a bare address.
+- Operations: UFW 22/80/443, 2 GB swap, `sela-vps.service` enabled, off-box
+  `pg_dump` backup copied to the operator laptop.
+- Health: `/api/v1/health/live` and `/ready` return `ok`; migrations `25`.
 
 ## 1. Requirements
 
@@ -181,17 +199,23 @@ Caveats:
 
 ## 4. Monthly cost expectation
 
+Actual: VPSMurah 2 vCPU / 4 GB / 20 GB NVMe at **Rp 55,500/month** (1 month,
+purchased 2026-12-02).
+
 | Item | Estimated cost |
 |---|---:|
-| VPSMurah 2c/4GB/20GB SSD (base) | ~Rp 36,500 |
-| VPSMurah IP Dedicated add-on | +Rp 20,000 (final total ~Rp 56,500–60,500; confirm before paying) |
-| OVHcloud VPS-1 Singapore | ~Rp 80–90k |
+| VPSMurah 2c/4GB/20GB NVMe (actual) | Rp 55,500 |
+| VPSMurah 2c/4GB/20GB SSD (earlier target) | ~Rp 36,500 |
+| VPSMurah IP Dedicated add-on (not needed on this order) | +Rp 20,000 |
+| OVHcloud VPS-1 Singapore (fallback) | ~Rp 80–90k |
 | Domain (optional, annualized) | ~Rp 10–20k |
 | Neon Postgres | Existing plan |
 | OpenRouter usage | Pay per token; beta budget should be capped |
 | Off-site backup / monitoring | Free tiers or existing Neon backups |
 
-## 5. Purchase checklist
+## 5. Purchase checklist (historical; completed 2026-12-02)
+
+The steps below were used for the actual order recorded in section 0.
 
 1. Join the IP Dedicated waiting list (estimated 3–7 days).
 2. Confirm the final quote is at or below Rp 50,000/month.
