@@ -1,13 +1,14 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (accepted human calibration)
+Last updated: 2026-12-01 (log audit, staging migration, memory backfill)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: accepted human calibration (see `git log -1`).
-- Working tree: clean after the calibration acceptance commit.
+- Latest commit: log audit, staging migration, memory backfill (see
+  `git log -1`).
+- Working tree: clean after the operations commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -15,8 +16,7 @@ Last updated: 2026-12-01 (accepted human calibration)
 - API contract: OpenAPI `1.7.0`
 - Database schema: migration version `23` in code (pre-beta, pre-public,
   Phase 4A, Phase 4B, RAG P0, and P2.3 memory-embedding addenda; `v0.2.0`
-  shipped at 16). Neon staging remains at `21` until migrations `22` and `23`
-  are applied.
+  shipped at 16). Neon staging is migrated to `23` as of 2026-12-01.
 - Backend Phase 2: complete and frozen (`10/10` internal stages)
 - Phase 4A journal analysis backend: complete
 - Phase 4B privacy center and advanced search backend: complete
@@ -81,6 +81,15 @@ Last updated: 2026-12-01 (accepted human calibration)
   backup/restore and migration rollback drills, security scans, and incident
   ownership. Hosted dashboard and external review remain gates. See
   `docs/backend/28-deployment-readiness.md`.
+- Log privacy audit: complete (2026-12-01). Gate 0 log item is green; access log
+  omits query strings and bodies; GORM SQL logging is silent. Regression test:
+  `internal/platform/httpx/log_privacy_test.go`. Report:
+  `docs/backend/31-log-audit.md`.
+- Staging migration and memory backfill: complete (2026-12-01). Neon schema
+  `21 → 23`; 87 memory embeddings backfilled with `nomic-embed-text` (768
+  dimensions); 0 missing/stale, 0 pending jobs. A separate scheduler warning
+  remains (`due_schedules=1`). Report:
+  `docs/backend/32-staging-migration-and-backfill.md`.
 - Next backend implementation task: P4.1 citations, feedback, and conversation
   memory.
 

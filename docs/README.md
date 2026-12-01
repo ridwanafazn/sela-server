@@ -76,6 +76,8 @@ Use this order when documents disagree:
 | `backend/28-deployment-readiness.md` | Current | P3.3 parity compose, migration, backup/restore, rollback, secrets/network, scans, incident ownership |
 | `backend/29-expert-validation.md` | Current | Blind reviewer packet, human-calibration status, decisions, and analysis plan |
 | `backend/30-langchain-assessment.md` | Current | LangChain/LangGraph fit assessment and decision not to adopt in production |
+| `backend/31-log-audit.md` | Current | Gate 0 log privacy audit, evidence, test, and residual risks |
+| `backend/32-staging-migration-and-backfill.md` | Current | Staging schema `21 → 23`, nomic memory backfill, and verification |
 
 ## Sync to the mobile repository
 

@@ -503,6 +503,32 @@ parse error (Q079); the main run has none.
 - Transcribed human labels into `generation-review.csv`; updated the agreement
   report, expert-validation record, roadmap, and handoff.
 
+## Unreleased — Log audit and staging backfill — 2026-12-01
+
+### Added
+
+- Access-log privacy regression test:
+  `internal/platform/httpx/log_privacy_test.go`.
+- `docs/backend/31-log-audit.md` and
+  `docs/backend/32-staging-migration-and-backfill.md`.
+
+### Changed
+
+- Gate 0 log item is green: no journal/message content in logging paths.
+- Neon staging migrated from schema `21` to `23`.
+- 87 memory embeddings backfilled with `nomic-embed-text` (768 dimensions),
+  matching the existing journal embedding model.
+- Staging configuration note: `.env.staging` describes Vertex, but current
+  staging data uses nomic; local/staging backfill uses local Ollama.
+
+### Verified
+
+- Migration `version=23 dirty=false`.
+- 87/87 eligible memories have current vectors; 0 missing/stale.
+- 0 pending/retry jobs; 0 failed memory jobs after cleanup.
+- `go test ./...` and `go vet ./...` pass.
+- Remaining staging health warning: one scheduled insight is due.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

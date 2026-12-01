@@ -1189,7 +1189,8 @@ Parallelization notes:
 - [x] Chunking changes trigger re-embedding.
 - [x] All prompt builders escape untrusted content.
 - [x] Injection tests pass across all AI paths.
-- [ ] No journal or message content appears in logs.
+- [x] No journal or message content appears in logs. Audit and access-log
+  regression test: `docs/backend/31-log-audit.md`.
 
 ### Gate 1 - Quality is measurable
 
@@ -1305,3 +1306,4 @@ without the P1 baselines.
 | 2026-11-30 | Reviewer asked whether evidence alignment uses journal, memory, or both; either channel is sufficient, conflicts are recorded, and sensitive memory still needs consent. |
 | 2026-11-30 | Complete workbook returned (60/60). Metrics: accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; Q011/Q014/Q031 documented as ambiguities. |
 | 2026-12-01 | Submission accepted as-is without further reviewer requests; human labels transcribed into `generation-review.csv`; Gate 1 not passed on initial targets. |
+| 2026-12-01 | Log privacy audit completed and tested; Gate 0 log item checked. Staging migrated from schema 21 to 23; 87 memory embeddings backfilled with nomic-embed-text. See `docs/backend/31-log-audit.md` and `docs/backend/32-staging-migration-and-backfill.md`. |
