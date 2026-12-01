@@ -6,9 +6,9 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-RemainingAfterExit=yes
+RemainAfterExit=yes
 WorkingDirectory=/opt/sela-server/deploy/vps
-ExecStart=/usr/bin/docker compose -f compose.vps.yml up -d
+ExecStart=/usr/bin/docker compose -f compose.vps.yml --profile ollama up -d
 ExecStop=/usr/bin/docker compose -f compose.vps.yml down
 TimeoutStartSec=0
 
