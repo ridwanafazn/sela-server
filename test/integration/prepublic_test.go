@@ -315,4 +315,7 @@ func TestConsentsEntitlementAndExport(t *testing.T) {
 	if _, ok := exported["auth_sessions"].([]any); !ok {
 		t.Errorf("export auth_sessions = %+v", exported["auth_sessions"])
 	}
+	if _, ok := exported["message_feedback"].([]any); !ok {
+		t.Errorf("export message_feedback = %+v", exported["message_feedback"])
+	}
 }

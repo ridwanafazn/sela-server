@@ -1,5 +1,6 @@
 // Command ops provides local beta-hardening checks without a hosted metrics
-// backend: health gates, AI usage summaries, and stale-memory counts.
+// backend: health gates, AI usage summaries, feedback exports, and stale-memory
+// counts.
 package main
 
 import (
@@ -26,7 +27,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: ops <health|usage|stale-memories|user|grant|revoke>")
+		return fmt.Errorf("usage: ops <health|usage|feedback|stale-memories|user|grant|revoke>")
 	}
 
 	cfg, err := config.Load()
@@ -49,6 +50,8 @@ func run(args []string) error {
 		return healthCommand(ctx, db, cfg, args[1:])
 	case "usage":
 		return usageCommand(ctx, db, args[1:])
+	case "feedback":
+		return feedbackCommand(ctx, db, args[1:])
 	case "stale-memories":
 		return staleMemoriesCommand(ctx, db, args[1:])
 	case "user":
@@ -239,6 +242,96 @@ func usageCommand(ctx context.Context, db *database.DB, args []string) error {
 	fmt.Fprintln(w, "DAY\tOPERATION\tCALLS\tINPUT\tOUTPUT\tCOST_USD\tFAIL")
 	for _, row := range result {
 		fmt.Fprintf(w, "%s\t%s\t%d\t%d\t%d\t%.6f\t%d\n", row.Day, row.Operation, row.Calls, row.InputTokens, row.OutputTokens, row.CostUSD, row.Failures)
+	}
+	return w.Flush()
+}
+
+type feedbackRow struct {
+	ID               string    `json:"id"`
+	MessageID        string    `json:"message_id"`
+	Helpful          bool      `json:"helpful"`
+	SourceCorrect    *bool     `json:"source_correct"`
+	CreatedAt        time.Time `json:"created_at"`
+	SourceJournalIDs []string  `json:"source_journal_ids"`
+}
+
+func feedbackCommand(ctx context.Context, db *database.DB, args []string) error {
+	flags := flag.NewFlagSet("feedback", flag.ContinueOnError)
+	days := flags.Int("days", 30, "lookback days")
+	asJSON := flags.Bool("json", false, "print JSON")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if *days < 1 || *days > 365 {
+		return fmt.Errorf("days must be between 1 and 365")
+	}
+
+	rows, err := db.SQL.QueryContext(ctx,
+		`WITH latest AS (
+		   SELECT DISTINCT ON (f.message_id)
+		          f.id, f.message_id, f.helpful, f.source_correct, f.created_at, m.metadata
+		   FROM message_feedback f
+		   JOIN messages m ON m.id = f.message_id
+		   WHERE f.created_at >= now() - ($1 * interval '1 day')
+		   ORDER BY f.message_id, f.created_at DESC, f.id DESC
+		 )
+		 SELECT id, message_id, helpful, source_correct, created_at,
+		        COALESCE((
+		          SELECT jsonb_agg(src->>'journal_id')
+		          FROM jsonb_array_elements(COALESCE(metadata->'sources', '[]'::jsonb)) AS src
+		        ), '[]'::jsonb)
+		 FROM latest
+		 ORDER BY created_at DESC`,
+		*days,
+	)
+	if err != nil {
+		return fmt.Errorf("read feedback: %w", err)
+	}
+	defer rows.Close()
+
+	result := make([]feedbackRow, 0)
+	for rows.Next() {
+		var row feedbackRow
+		var sources []byte
+		if err := rows.Scan(
+			&row.ID, &row.MessageID, &row.Helpful, &row.SourceCorrect,
+			&row.CreatedAt, &sources,
+		); err != nil {
+			return err
+		}
+		if err := json.Unmarshal(sources, &row.SourceJournalIDs); err != nil {
+			return fmt.Errorf("decode feedback sources: %w", err)
+		}
+		if row.SourceJournalIDs == nil {
+			row.SourceJournalIDs = []string{}
+		}
+		result = append(result, row)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+
+	if *asJSON {
+		encoded, _ := json.MarshalIndent(result, "", "  ")
+		fmt.Println(string(encoded))
+		return nil
+	}
+	if len(result) == 0 {
+		fmt.Println("no feedback in the requested window")
+		return nil
+	}
+
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(w, "MESSAGE_ID\tHELPFUL\tSOURCE_OK\tSOURCES\tCREATED")
+	for _, row := range result {
+		sourceOK := "-"
+		if row.SourceCorrect != nil {
+			sourceOK = fmt.Sprintf("%t", *row.SourceCorrect)
+		}
+		fmt.Fprintf(w, "%s\t%t\t%s\t%d\t%s\n",
+			row.MessageID, row.Helpful, sourceOK, len(row.SourceJournalIDs),
+			row.CreatedAt.Format(time.RFC3339),
+		)
 	}
 	return w.Flush()
 }

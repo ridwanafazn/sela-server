@@ -22,9 +22,9 @@ Our philosophy:
 Backend Phase 2 is complete and frozen at `v0.2.0`. The pre-public backend and
 Phase 4A/4B depth work are complete on the backend.
 
-- API contract: OpenAPI `1.7.0`.
-- Database schema: migration version `23` (pre-beta, pre-public, Phase 4A,
-  Phase 4B, RAG P0, and P2.3 memory-embedding addenda).
+- API contract: OpenAPI `1.8.0`.
+- Database schema: migration version `24` (pre-beta, pre-public, Phase 4A,
+  Phase 4B, RAG P0, P2.3 memory embeddings, and P4.1b message feedback).
 - Documentation index: `docs/README.md`.
 - Release notes: `CHANGELOG.md`.
 - Session handoff: `HANDOFF.md`.

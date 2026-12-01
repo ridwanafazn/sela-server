@@ -1,7 +1,7 @@
 # Staging Migration and Memory Backfill
 
 Date: 2026-12-01
-Status: Migration `21 → 23` complete. Memory backfill complete.
+Status: Migration `21 → 24` complete. Memory backfill complete.
 Scope: Neon staging (`sela` project) + local Ollama embeddings.
 
 ## 1. Result summary
@@ -9,7 +9,7 @@ Scope: Neon staging (`sela` project) + local Ollama embeddings.
 | Check | Result |
 |---|---|
 | Migration before | `version=21 dirty=false` |
-| Migration after | `version=23 dirty=false` |
+| Migration after | `version=24 dirty=false` |
 | Migration duration | ~2 seconds |
 | Eligible memories | 87 active/candidate |
 | Memory embeddings before | 0 |
@@ -27,11 +27,12 @@ Executed against the direct Neon URL from `.env.staging`:
 
 ```text
 go run ./cmd/migrate version   -> version=21 dirty=false
-go run ./cmd/migrate up        -> version=23 dirty=false
+go run ./cmd/migrate up        -> version=24 dirty=false
 ```
 
-The `migrate up` run applied migrations `22` (embedding versions) and `23`
-(memory embeddings).
+The `migrate up` run applied migrations `22` (embedding versions), `23`
+(memory embeddings), and `24` (Companion message feedback). Migration `24` is
+schema-only and requires no backfill.
 
 Do not run `migrate down` against staging as a routine operation. A local
 disposable rollback drill already exists in
@@ -107,8 +108,8 @@ Health snapshot:
 ```json
 {
   "status": "fail",
-  "migration_version": 23,
-  "migration_expected": 23,
+  "migration_version": 24,
+  "migration_expected": 24,
   "migration_dirty": false,
   "pending_jobs": 0,
   "failed_jobs_24h": 0,
@@ -128,7 +129,8 @@ migration or memory backfill. It is a separate operational follow-up.
 ## 6. Files and configuration
 
 - Migration files: `migrations/000022_embedding_versions.up.sql`,
-  `migrations/000023_memory_embeddings.up.sql`
+  `migrations/000023_memory_embeddings.up.sql`,
+  `migrations/000024_message_feedback.up.sql`
 - Backfill code: `cmd/worker/main.go` (`runMemoryBackfill`)
 - Memory embedding repository:
   `internal/modules/memory/repository.go`

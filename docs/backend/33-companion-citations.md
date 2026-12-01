@@ -129,7 +129,6 @@ Result:
 
 ## 8. Next
 
-- P4.1b: helpful/not-helpful and source-correct feedback, stored without
-  prompt/journal content in logs.
+- P4.1b: completed in `docs/backend/34-companion-feedback.md`.
 - P4.1c: rolling conversation summary and message embeddings.
 - Later: memory citations and actual citation-use attribution.

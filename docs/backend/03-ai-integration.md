@@ -207,6 +207,15 @@ internals are never exposed. Journal citations are not gated by memory consent;
 Sources are retrieved context, not proof that the answer used every source.
 Actual citation-use attribution remains a later evaluation step.
 
+P4.1b adds append-only Companion feedback at
+`POST /messages/{messageId}/feedback`:
+
+- `helpful` is required;
+- `source_correct` is optional and only valid when the message has sources;
+- no prompt or journal content is stored in the feedback row;
+- `sela-ops feedback` exports the latest feedback with source journal IDs for
+  offline retrieval evaluation.
+
 ## 6. Hybrid RAG Implementation
 
 SELA uses PostgreSQL full-text search and pgvector.

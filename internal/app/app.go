@@ -260,6 +260,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.DELETE("/conversations/:conversationId", conversationHandler.Delete)
 			protected.GET("/conversations/:conversationId/messages", conversationHandler.ListMessages)
 			protected.POST("/conversations/:conversationId/messages", conversationHandler.SendMessage)
+			protected.POST("/messages/:messageId/feedback", conversationHandler.Feedback)
 
 			protected.GET("/memories", memoryHandler.List)
 			protected.GET("/memories/:memoryId", memoryHandler.Get)

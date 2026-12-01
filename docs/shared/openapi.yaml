@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.7.0
+  version: 1.8.0
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -913,6 +913,44 @@ paths:
           $ref: "#/components/responses/BadGateway"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
+
+  /messages/{messageId}/feedback:
+    post:
+      tags: [Conversations]
+      operationId: submitMessageFeedback
+      summary: Submit feedback for an assistant message
+      description: |
+        Appends helpful/not-helpful feedback for an owned assistant message.
+        Source correctness is optional and only accepted when the message has
+        journal sources. Feedback never stores prompt or journal content.
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageFeedbackRequest"
+      responses:
+        "200":
+          description: Feedback recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageFeedbackResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
 
   /memories:
     get:
@@ -2155,6 +2193,41 @@ components:
           type: string
           minLength: 1
           maxLength: 20000
+
+    MessageFeedbackRequest:
+      type: object
+      required: [helpful]
+      properties:
+        helpful:
+          type: boolean
+        source_correct:
+          type: [boolean, "null"]
+          description: Optional; accepted only when the assistant message has sources.
+
+    MessageFeedback:
+      type: object
+      required: [id, message_id, helpful, source_correct, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        helpful:
+          type: boolean
+        source_correct:
+          type: [boolean, "null"]
+        created_at:
+          type: string
+          format: date-time
+
+    MessageFeedbackResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/MessageFeedback"
 
     SendMessageResponse:
       type: object

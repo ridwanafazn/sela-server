@@ -185,6 +185,11 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 			        FROM messages WHERE user_id = ? ORDER BY created_at, id`,
 		},
 		{
+			name: "message_feedback",
+			query: `SELECT id, message_id, helpful, source_correct, created_at
+			        FROM message_feedback WHERE user_id = ? ORDER BY created_at, id`,
+		},
+		{
 			name: "memories",
 			query: `SELECT id, content, category, sensitivity, status, confidence,
 			               source_count, supersedes_memory_id, last_confirmed_at,

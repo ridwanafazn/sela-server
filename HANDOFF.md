@@ -1,21 +1,22 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (P4.1a Companion citations)
+Last updated: 2026-12-01 (P4.1b Companion feedback)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: P4.1a Companion citations (see `git log -1`).
-- Working tree: clean after the citations commit.
+- Latest commit: P4.1b Companion feedback (see `git log -1`).
+- Working tree: clean after the feedback commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
-- API contract: OpenAPI `1.7.0`
-- Database schema: migration version `23` in code (pre-beta, pre-public,
-  Phase 4A, Phase 4B, RAG P0, and P2.3 memory-embedding addenda; `v0.2.0`
-  shipped at 16). Neon staging is migrated to `23` as of 2026-12-01.
+- API contract: OpenAPI `1.8.0`
+- Database schema: migration version `24` in code (pre-beta, pre-public,
+  Phase 4A, Phase 4B, RAG P0, P2.3 memory embeddings, and P4.1b message
+  feedback; `v0.2.0` shipped at 16). Neon staging is migrated to `24` as of
+  2026-12-01.
 - Backend Phase 2: complete and frozen (`10/10` internal stages)
 - Phase 4A journal analysis backend: complete
 - Phase 4B privacy center and advanced search backend: complete
@@ -94,8 +95,13 @@ Last updated: 2026-12-01 (P4.1a Companion citations)
   snippet; sources are persisted in message metadata and returned in history.
   Citation coverage/source-count metrics are instrumented. See
   `docs/backend/33-companion-citations.md`.
-- Next backend implementation task: P4.1b feedback loop, then P4.1c
-  conversation memory.
+- RAG P4.1b Companion feedback: complete (2026-12-01). `POST
+  /messages/{messageId}/feedback` stores append-only helpful/source-correct
+  feedback in `message_feedback` (migration 24), rejects user messages and
+  messages without sources for source-correct labels, and exports latest
+  feedback via `sela-ops feedback`. See
+  `docs/backend/34-companion-feedback.md`.
+- Next backend implementation task: P4.1c conversation memory.
 
 ## Phase progression
 
@@ -339,8 +345,7 @@ Remaining:
 
 The backend contract is ready for the next Flutter phase:
 
-- OpenAPI `1.7.0`, schema `23` in code; Neon staging remains at `21` until
-  migrations `22` and `23` are applied.
+- OpenAPI `1.8.0`, schema `24`; Neon staging is migrated to `24`.
 - Auth, journal sync, Companion, memory, insights, schedules, consent, export,
   entitlements, journal analysis, privacy preferences, and unified search are
   implemented.
@@ -398,7 +403,7 @@ privacy/legal work.
 - Authoritative mobile docs:
   `C:\Users\Ridwan\Documents\Default Project\sela-documentation\sela-mobile\docs\flutter`.
 - The mobile docs package predates the current backend contract. Use the
-  repository OpenAPI `1.7.0` until the documentation is reconciled.
+  repository OpenAPI `1.8.0` until the documentation is reconciled.
 
 ## Environment status
 

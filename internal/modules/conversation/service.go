@@ -657,6 +657,56 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	return payload, nil
 }
 
+// FeedbackInput is a validated Companion feedback request.
+type FeedbackInput struct {
+	Helpful       bool
+	SourceCorrect *bool
+}
+
+// Feedback appends a user assessment to an owned assistant message.
+func (s *Service) Feedback(ctx context.Context, userID, messageID string, input FeedbackInput) (*MessageFeedbackView, error) {
+	message, err := s.repo.GetAssistantMessage(ctx, userID, messageID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, messageNotFound()
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	if input.SourceCorrect != nil && len(messageSources(message.Metadata)) == 0 {
+		return nil, apierrors.Validation("The request is invalid.", apierrors.Detail{
+			Field:   "source_correct",
+			Code:    "SOURCE_UNAVAILABLE",
+			Message: "Source correctness can only be submitted for an answer with sources.",
+		})
+	}
+
+	id, err := ids.New()
+	if err != nil {
+		return nil, err
+	}
+	feedback := &MessageFeedback{
+		ID:            id,
+		MessageID:     message.ID,
+		UserID:        userID,
+		Helpful:       input.Helpful,
+		SourceCorrect: input.SourceCorrect,
+		CreatedAt:     s.now().UTC(),
+	}
+	if err := s.repo.AddMessageFeedback(ctx, feedback); err != nil {
+		return nil, err
+	}
+	s.recordFeedbackMetrics(feedback)
+
+	return &MessageFeedbackView{
+		ID:            feedback.ID,
+		MessageID:     feedback.MessageID,
+		Helpful:       feedback.Helpful,
+		SourceCorrect: feedback.SourceCorrect,
+		CreatedAt:     feedback.CreatedAt,
+	}, nil
+}
+
 func (s *Service) sendSafetyResponse(
 	ctx context.Context,
 	userID, conversationID string,
@@ -800,6 +850,27 @@ func (s *Service) recordCitationMetrics(sources int) {
 	}, float64(sources), observability.CountBuckets)
 }
 
+func (s *Service) recordFeedbackMetrics(feedback *MessageFeedback) {
+	if s.metrics == nil {
+		return
+	}
+	helpful := "false"
+	if feedback.Helpful {
+		helpful = "true"
+	}
+	sourceCorrect := "unset"
+	if feedback.SourceCorrect != nil {
+		sourceCorrect = "false"
+		if *feedback.SourceCorrect {
+			sourceCorrect = "true"
+		}
+	}
+	s.metrics.IncCounter("message_feedback_total", observability.Labels{
+		"helpful":        helpful,
+		"source_correct": sourceCorrect,
+	}, 1)
+}
+
 func (s *Service) recordGenerationLatency(latency time.Duration) {
 	if s.metrics == nil {
 		return
@@ -897,6 +968,10 @@ func reverseMessages(messages []Message) {
 
 func conversationNotFound() *apierrors.Error {
 	return apierrors.NotFound("The conversation was not found.")
+}
+
+func messageNotFound() *apierrors.Error {
+	return apierrors.NotFound("The message was not found.")
 }
 
 func invalidCursor(field string) *apierrors.Error {

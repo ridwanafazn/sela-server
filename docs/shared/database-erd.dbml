@@ -173,6 +173,22 @@ Table messages {
   Note: "role: user | assistant. System prompts are never stored in this table or exposed to the client."
 }
 
+Table message_feedback {
+  id uuid [pk]
+  message_id uuid [not null]
+  user_id uuid [not null]
+  helpful boolean [not null]
+  source_correct boolean
+  created_at timestamptz [not null]
+
+  indexes {
+    (message_id, created_at)
+    (user_id, created_at)
+  }
+
+  Note: "Append-only feedback for assistant messages. source_correct is optional and only meaningful when sources exist. Never stores prompt or journal content."
+}
+
 Table personal_memories {
   id uuid [pk]
   user_id uuid [not null]
@@ -371,6 +387,9 @@ Ref: conversations.user_id > users.id
 
 Ref: messages.conversation_id > conversations.id
 Ref: messages.user_id > users.id
+
+Ref: message_feedback.message_id > messages.id
+Ref: message_feedback.user_id > users.id
 
 Ref: personal_memories.user_id > users.id
 Ref: personal_memories.supersedes_memory_id > personal_memories.id

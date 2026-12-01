@@ -204,10 +204,51 @@ func (h *Handler) SendMessage(c *gin.Context) {
 	response.Data(c, http.StatusOK, payload)
 }
 
+// Feedback handles POST /messages/{messageId}/feedback.
+func (h *Handler) Feedback(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+
+	principal, ok := authn.From(c.Request.Context())
+	if !ok {
+		response.Error(c, apierrors.Unauthenticated("Authentication is required."))
+		return
+	}
+
+	messageID, ok := messageID(c)
+	if !ok {
+		return
+	}
+
+	var request feedbackRequest
+	if !httpx.BindJSON(c, &request) {
+		return
+	}
+
+	view, err := h.service.Feedback(c.Request.Context(), principal.UserID, messageID, FeedbackInput{
+		Helpful:       *request.Helpful,
+		SourceCorrect: request.SourceCorrect,
+	})
+	if err != nil {
+		response.Error(c, err)
+		return
+	}
+
+	response.Data(c, http.StatusOK, view)
+}
+
 func conversationID(c *gin.Context) (string, bool) {
 	value := c.Param("conversationId")
 	if _, err := uuid.Parse(value); err != nil {
 		response.Error(c, conversationNotFound())
+		return "", false
+	}
+	return value, true
+}
+
+func messageID(c *gin.Context) (string, bool) {
+	value := c.Param("messageId")
+	if _, err := uuid.Parse(value); err != nil {
+		response.Error(c, messageNotFound())
 		return "", false
 	}
 	return value, true

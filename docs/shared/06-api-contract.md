@@ -268,6 +268,21 @@ Companion citations MAY expose only approved journal metadata:
 Retrieval scores, full journal content, memory content, and internal prompt
 assembly MUST NOT be exposed.
 
+### Companion Feedback
+
+`POST /messages/{messageId}/feedback` appends an assessment for an owned
+assistant message.
+
+Rules:
+
+- `helpful` is required.
+- `source_correct` is optional and only accepted when the message has journal
+  sources.
+- Feedback is append-only; the newest record is used for reporting.
+- Feedback MUST NOT store prompt or journal content.
+- A user message, a deleted conversation, or another user's message returns
+  `404`.
+
 ### Insight Generation
 
 Insight generation is asynchronous.

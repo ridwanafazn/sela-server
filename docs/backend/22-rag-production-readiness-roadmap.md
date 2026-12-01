@@ -4,8 +4,8 @@ Date: 2026-11-23
 Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
 P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
 delivered on 2026-11-24; human labels were accepted as-is on 2026-12-01.
-P4.1a Companion citations are implemented; P4.1b feedback and P4.1c
-conversation memory are next. Hosted staging/external review gates remain open.
+P4.1a Companion citations and P4.1b feedback are implemented; P4.1c
+conversation memory is next. Hosted staging/external review gates remain open.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -217,8 +217,9 @@ and every derived record must have a deterministic lifecycle.
 - Full integration suite passed:
   `go test -count=1 -tags=integration ./test/integration`.
 
-**Staging note:** migration `22` is in the repository. Neon staging remains at
-schema `21` until `sela-migrate up` is run against the direct staging URL.
+**Staging note:** migrations `22`–`24` are applied. Neon staging is at schema
+`24` as of 2026-12-01; see
+`docs/backend/32-staging-migration-and-backfill.md`.
 
 **Key files:**
 
@@ -1073,8 +1074,8 @@ Decision document: `docs/backend/28-deployment-readiness.md`.
 
 ### P4.1 - Citations, Feedback, and Conversation Memory
 
-Status: P4.1a citations implemented (2026-12-01). P4.1b feedback and P4.1c
-conversation memory remain pending.
+Status: P4.1a citations and P4.1b feedback implemented (2026-12-01). P4.1c
+conversation memory remains pending.
 
 **Objective:** Make Companion answers inspectable and improve them over time.
 
@@ -1085,10 +1086,11 @@ conversation memory remain pending.
   - date,
   - title,
   - bounded snippet.
-- [ ] User feedback:
+- [x] User feedback:
   - helpful / not helpful,
   - source correct / incorrect.
-- [ ] Feedback stored and usable for retrieval evaluation.
+- [x] Feedback stored and usable for retrieval evaluation
+  (`sela-ops feedback`).
 - [ ] Rolling conversation summary.
 - [ ] Message embeddings for long conversations.
 
@@ -1096,11 +1098,12 @@ conversation memory remain pending.
 
 - [x] Citation coverage is instrumented (`generation_citation_coverage_total`
   and `generation_citation_sources`).
-- [ ] Feedback is stored without leaking content into logs.
+- [x] Feedback is stored without leaking content into logs.
 - [ ] Long-conversation evaluation improves.
 - [x] Users can inspect the retrieved journal sources behind an answer.
 
-Decision/design document: `docs/backend/33-companion-citations.md`.
+Decision/design documents: `docs/backend/33-companion-citations.md` and
+`docs/backend/34-companion-feedback.md`.
 
 **Key files:**
 
@@ -1109,9 +1112,17 @@ Decision/design document: `docs/backend/33-companion-citations.md`.
 - `internal/modules/conversation/prompt.go`
 - `internal/modules/conversation/repository.go`
 - `internal/modules/conversation/citations_test.go`
+- `internal/modules/conversation/dto.go`
+- `internal/modules/conversation/handler.go`
+- `internal/app/app.go`
+- `internal/modules/prepublic/repository.go`
+- `cmd/ops/main.go`
+- `migrations/000024_message_feedback.up.sql`
 - `test/integration/companion_test.go`
+- `test/integration/feedback_test.go`
 - `docs/shared/openapi.yaml`
 - `docs/backend/33-companion-citations.md`
+- `docs/backend/34-companion-feedback.md`
 
 **Depends on:** P3.
 
@@ -1242,7 +1253,7 @@ Parallelization notes:
 ### Gate 4 - Research and differentiation
 
 - [x] Citations are visible to users (journal ID, date, title, snippet).
-- [ ] Feedback loop is active.
+- [x] Feedback loop is active (helpful and source-correct feedback).
 - [ ] Conversation memory is evaluated.
 - [ ] Advanced experiments have go/no-go results.
 
@@ -1318,5 +1329,6 @@ without the P1 baselines.
 | 2026-11-30 | Reviewer asked whether evidence alignment uses journal, memory, or both; either channel is sufficient, conflicts are recorded, and sensitive memory still needs consent. |
 | 2026-11-30 | Complete workbook returned (60/60). Metrics: accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207; Q011/Q014/Q031 documented as ambiguities. |
 | 2026-12-01 | Submission accepted as-is without further reviewer requests; human labels transcribed into `generation-review.csv`; Gate 1 not passed on initial targets. |
-| 2026-12-01 | Log privacy audit completed and tested; Gate 0 log item checked. Staging migrated from schema 21 to 23; 87 memory embeddings backfilled with nomic-embed-text. See `docs/backend/31-log-audit.md` and `docs/backend/32-staging-migration-and-backfill.md`. |
+| 2026-12-01 | Log privacy audit completed and tested; Gate 0 log item checked. Staging migrated from schema 21 to 24; 87 memory embeddings backfilled with nomic-embed-text. See `docs/backend/31-log-audit.md` and `docs/backend/32-staging-migration-and-backfill.md`. |
 | 2026-12-01 | P4.1a Companion journal citations implemented: bounded source payload, persisted metadata, history exposure, and citation metrics. See `docs/backend/33-companion-citations.md`. |
+| 2026-12-01 | P4.1b Companion feedback implemented: helpful/source-correct feedback, migration 24, append-only storage, export CLI, metrics, and integration tests. See `docs/backend/34-companion-feedback.md`. |

@@ -1,9 +1,9 @@
 # SELA Database Design
 
-Version: 1.7
+Version: 1.8
 
 Status: P0 schema decisions locked, with 2026-11-21 product vision, pre-public,
-Phase 4A, and Phase 4B decisions
+Phase 4A, Phase 4B, and 2026-12-01 Companion feedback decisions
 
 ## 1. Database Strategy
 
@@ -21,6 +21,7 @@ PostgreSQL is the source of truth for:
 - Messages.
 - Memories.
 - Insights.
+- Message feedback.
 - Insight feedback.
 - Background jobs.
 - Idempotency records.
@@ -290,6 +291,28 @@ Rules:
 - `idempotency_key` is unique per conversation to prevent duplicate user messages.
 - `metadata` MAY contain approved provider usage metadata, never raw prompts or full private content.
 - Messages are ordered by `created_at` and `id`.
+
+### message_feedback
+
+Stores append-only feedback on Companion assistant messages.
+
+Fields:
+
+- id.
+- message_id.
+- user_id.
+- helpful: boolean.
+- source_correct, nullable boolean.
+- created_at.
+
+Rules:
+
+- Only assistant messages in an owned, non-deleted conversation can receive
+  feedback.
+- `source_correct` is only accepted when the message has journal sources.
+- Feedback is append-only; the latest record is used for reporting.
+- Feedback MUST NOT store prompt or journal content.
+- Deleting a message or user cascades the feedback.
 
 ### personal_memories
 
@@ -721,6 +744,8 @@ Recommended indexes:
 - `memory_conflicts(memory_id, conflicting_memory_id)` unique.
 - `memory_conflicts(conflicting_memory_id)`.
 - `insight_evidence(insight_id)`.
+- `message_feedback(message_id, created_at DESC)`.
+- `message_feedback(user_id, created_at DESC)`.
 - `insight_feedback(insight_id, created_at)`.
 - `scheduled_jobs(status, run_at)` partial index for claimable jobs.
 - `ai_usage_events(user_id, created_at DESC)`.
@@ -820,6 +845,7 @@ Account deletion must cover:
 - Messages.
 - Memories.
 - Insights.
+- Message feedback.
 - Insight feedback.
 - Embeddings.
 - Sessions.

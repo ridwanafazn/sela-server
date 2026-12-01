@@ -558,6 +558,34 @@ parse error (Q079); the main run has none.
 - Full integration suite, including `TestCompanionIncludesJournalSources`
 - OpenAPI valid via Redocly (pre-existing warnings only).
 
+## Unreleased — P4.1b Companion feedback — 2026-12-01
+
+### Added
+
+- `POST /messages/{messageId}/feedback` with required `helpful` and optional
+  `source_correct`.
+- Append-only `message_feedback` table (migration `24`), with cascade delete and
+  indexes for message/user history.
+- `sela-ops feedback -json` export of latest feedback plus source journal IDs,
+  without message or journal content.
+- `message_feedback_total` metric.
+- Account export includes message feedback.
+
+### Security
+
+- Only owned assistant messages in non-deleted conversations can receive
+  feedback.
+- `source_correct` is rejected for answers without journal sources.
+- Feedback stores no prompt, journal, memory, or answer content.
+- Feedback rows are content-free and safe for logs.
+
+### Verified
+
+- Unit tests, full integration suite, and OpenAPI lint.
+- `TestCompanionFeedbackFlow` covers valid feedback, append-only history,
+  invalid targets, source-correct validation, and cross-user isolation.
+- Staging migrated to schema `24`; `sela-ops feedback -json` returns `[]`.
+
 ## Unreleased — B1 backend addendum — 2026-11-21
 
 ### Added

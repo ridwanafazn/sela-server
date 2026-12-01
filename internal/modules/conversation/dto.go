@@ -7,3 +7,8 @@ type createConversationRequest struct {
 type sendMessageRequest struct {
 	Content string `json:"content" binding:"required,min=1,max=20000"`
 }
+
+type feedbackRequest struct {
+	Helpful       *bool `json:"helpful" binding:"required"`
+	SourceCorrect *bool `json:"source_correct"`
+}

@@ -8,8 +8,8 @@ repository keeps read-only snapshots for development; see
 
 | Item | Value |
 |---|---|
-| API contract | OpenAPI `1.7.0` |
-| Database schema | migration `23` |
+| API contract | OpenAPI `1.8.0` |
+| Database schema | migration `24` |
 | Backend Phase 2 | frozen at `v0.2.0` |
 | Phase 4A | per-entry journal analysis backend complete |
 | Phase 4B | privacy center and unified search backend complete |
@@ -77,8 +77,9 @@ Use this order when documents disagree:
 | `backend/29-expert-validation.md` | Current | Blind reviewer packet, human-calibration status, decisions, and analysis plan |
 | `backend/30-langchain-assessment.md` | Current | LangChain/LangGraph fit assessment and decision not to adopt in production |
 | `backend/31-log-audit.md` | Current | Gate 0 log privacy audit, evidence, test, and residual risks |
-| `backend/32-staging-migration-and-backfill.md` | Current | Staging schema `21 → 23`, nomic memory backfill, and verification |
+| `backend/32-staging-migration-and-backfill.md` | Current | Staging schema `21 → 24`, nomic memory backfill, and verification |
 | `backend/33-companion-citations.md` | Current | P4.1a journal citations, API shape, privacy, metrics, and limitations |
+| `backend/34-companion-feedback.md` | Current | P4.1b feedback API, storage, privacy, export, and limitations |
 
 ## Sync to the mobile repository
 

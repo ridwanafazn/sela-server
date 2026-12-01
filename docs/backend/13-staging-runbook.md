@@ -1,6 +1,6 @@
 # Staging Runbook — sela-513807
 
-Status: Neon staging is migrated to schema `23` (2026-12-01). The 87 eligible
+Status: Neon staging is migrated to schema `24` (2026-12-01). The 87 eligible
 memories now have `nomic-embed-text` vectors (768 dimensions), matching the
 existing journal embeddings. Migration and backfill evidence:
 `docs/backend/32-staging-migration-and-backfill.md`.

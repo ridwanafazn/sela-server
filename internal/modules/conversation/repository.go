@@ -230,6 +230,36 @@ func (r *Repository) CompleteIdempotency(tx *gorm.DB, id string, status int, bod
 	).Error
 }
 
+// GetAssistantMessage returns one owned assistant message in a non-deleted
+// conversation for feedback. User messages are intentionally excluded.
+func (r *Repository) GetAssistantMessage(ctx context.Context, userID, messageID string) (*Message, error) {
+	var message Message
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT m.id, m.conversation_id, m.user_id, m.role, m.content, m.metadata, m.created_at
+		 FROM messages m
+		 JOIN conversations c ON c.id = m.conversation_id
+		 WHERE m.id = ? AND m.user_id = ? AND m.role = ?
+		   AND c.deleted_at IS NULL`,
+		messageID, userID, RoleAssistant,
+	).Scan(&message).Error; err != nil {
+		return nil, err
+	}
+	if message.ID == "" {
+		return nil, gorm.ErrRecordNotFound
+	}
+	return &message, nil
+}
+
+// AddMessageFeedback appends a feedback record.
+func (r *Repository) AddMessageFeedback(ctx context.Context, feedback *MessageFeedback) error {
+	return r.db.WithContext(ctx).Exec(
+		`INSERT INTO message_feedback (id, message_id, user_id, helpful, source_correct, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?)`,
+		feedback.ID, feedback.MessageID, feedback.UserID,
+		feedback.Helpful, feedback.SourceCorrect, feedback.CreatedAt,
+	).Error
+}
+
 // NewID is a small helper used by the service.
 func NewID() (string, error) {
 	return ids.New()

@@ -62,6 +62,30 @@ func (IdempotencyRecord) TableName() string {
 	return "idempotency_keys"
 }
 
+// MessageFeedback is an append-only user assessment of one assistant message.
+type MessageFeedback struct {
+	ID            string    `gorm:"column:id;primaryKey;type:uuid"`
+	MessageID     string    `gorm:"column:message_id;type:uuid"`
+	UserID        string    `gorm:"column:user_id;type:uuid"`
+	Helpful       bool      `gorm:"column:helpful"`
+	SourceCorrect *bool     `gorm:"column:source_correct"`
+	CreatedAt     time.Time `gorm:"column:created_at"`
+}
+
+// TableName pins the table name.
+func (MessageFeedback) TableName() string {
+	return "message_feedback"
+}
+
+// MessageFeedbackView is the API representation of feedback.
+type MessageFeedbackView struct {
+	ID            string    `json:"id"`
+	MessageID     string    `json:"message_id"`
+	Helpful       bool      `json:"helpful"`
+	SourceCorrect *bool     `json:"source_correct"`
+	CreatedAt     time.Time `json:"created_at"`
+}
+
 // ConversationView is the API representation of a conversation.
 type ConversationView struct {
 	ID        string    `json:"id"`
@@ -118,21 +142,25 @@ func newConversationView(conversation *Conversation) ConversationView {
 	}
 }
 
+func messageSources(metadata []byte) []SourceView {
+	if len(metadata) == 0 {
+		return nil
+	}
+	var parsed struct {
+		Sources []SourceView `json:"sources"`
+	}
+	if err := json.Unmarshal(metadata, &parsed); err != nil {
+		return nil
+	}
+	return parsed.Sources
+}
+
 func newMessageView(message *Message) MessageView {
-	view := MessageView{
+	return MessageView{
 		ID:        message.ID,
 		Role:      message.Role,
 		Content:   message.Content,
 		CreatedAt: message.CreatedAt,
+		Sources:   messageSources(message.Metadata),
 	}
-	if len(message.Metadata) == 0 {
-		return view
-	}
-	var metadata struct {
-		Sources []SourceView `json:"sources"`
-	}
-	if err := json.Unmarshal(message.Metadata, &metadata); err == nil {
-		view.Sources = metadata.Sources
-	}
-	return view
 }
