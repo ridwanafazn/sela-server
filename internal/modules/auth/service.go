@@ -699,7 +699,11 @@ func (s *Service) Authenticate(ctx context.Context, claims *Claims) (authn.Princ
 		return authn.Principal{}, errUnauthenticated
 	}
 
-	return authn.Principal{UserID: principal.UserID, SessionID: principal.SessionID}, nil
+	return authn.Principal{
+		UserID:        principal.UserID,
+		SessionID:     principal.SessionID,
+		EmailVerified: principal.EmailVerifiedAt != nil,
+	}, nil
 }
 
 func (s *Service) checkLoginLimits(ctx context.Context, clientIP, email string) error {

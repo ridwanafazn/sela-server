@@ -74,6 +74,23 @@ func TestEmailVerificationAndPasswordResetFlow(t *testing.T) {
 		t.Fatal("new account is already email verified")
 	}
 
+	locked := do(t, router, http.MethodGet, "/api/v1/journals", requestOptions{
+		token: auth.AccessToken,
+	})
+	if locked.Status != http.StatusForbidden {
+		t.Fatalf("unverified session access = %d, want 403: %s", locked.Status, locked.Body)
+	}
+	if decodeJSON[errorEnvelope](t, locked.Body).Error.Code != "EMAIL_NOT_VERIFIED" {
+		t.Errorf("unverified session error = %s", locked.Body)
+	}
+
+	resend := do(t, router, http.MethodPost, "/api/v1/auth/email-verification/resend", requestOptions{
+		token: auth.AccessToken,
+	})
+	if resend.Status != http.StatusAccepted {
+		t.Fatalf("resend before verification = %d, want 202: %s", resend.Status, resend.Body)
+	}
+
 	blocked := login(t, router, email, testPassword, "203.0.113.250")
 	if blocked.Status != http.StatusForbidden {
 		t.Fatalf("login before verification = %d, want 403: %s", blocked.Status, blocked.Body)
@@ -88,6 +105,12 @@ func TestEmailVerificationAndPasswordResetFlow(t *testing.T) {
 	})
 	if confirmed.Status != http.StatusOK {
 		t.Fatalf("confirm verification = %d: %s", confirmed.Status, confirmed.Body)
+	}
+	unlocked := do(t, router, http.MethodGet, "/api/v1/journals", requestOptions{
+		token: auth.AccessToken,
+	})
+	if unlocked.Status != http.StatusOK {
+		t.Fatalf("verified session access = %d, want 200: %s", unlocked.Status, unlocked.Body)
 	}
 	if reused := do(t, router, http.MethodPost, "/api/v1/auth/email-verification/confirm", requestOptions{
 		body: map[string]any{"token": verifyToken},

@@ -87,6 +87,11 @@ paths:
       tags: [Authentication]
       operationId: register
       summary: Register a new account
+      description: |
+        Returns a session for the new account. When email verification is
+        required, that session can only access `GET /me`, verification resend,
+        logout, and session routes until the email is confirmed. Other
+        protected routes return `403 EMAIL_NOT_VERIFIED`.
       security: []
       requestBody:
         required: true
@@ -165,6 +170,8 @@ paths:
                 $ref: "#/components/schemas/AuthResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -178,6 +185,8 @@ paths:
           description: Session revoked
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /auth/email-verification/confirm:
     post:
@@ -215,6 +224,8 @@ paths:
           description: Verification email accepted for delivery
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -274,6 +285,8 @@ paths:
                 $ref: "#/components/schemas/SessionListResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     delete:
       tags: [Authentication]
       operationId: revokeOtherSessions
@@ -283,6 +296,8 @@ paths:
           description: Other sessions revoked
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /auth/sessions/{sessionId}:
     parameters:
@@ -296,6 +311,8 @@ paths:
           description: Session revoked
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -313,6 +330,8 @@ paths:
                 $ref: "#/components/schemas/MeResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     patch:
       tags: [Profile]
       operationId: updateMe
@@ -338,6 +357,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     delete:
       tags: [Profile]
       operationId: deleteMe
@@ -367,6 +388,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "409":
           $ref: "#/components/responses/Conflict"
         "429":
@@ -386,6 +409,8 @@ paths:
                 $ref: "#/components/schemas/ConsentResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     put:
       tags: [Profile]
       operationId: updateConsents
@@ -407,6 +432,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /me/privacy:
     get:
@@ -422,6 +449,8 @@ paths:
                 $ref: "#/components/schemas/PrivacyPreferencesResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     put:
       tags: [Profile]
       operationId: updatePrivacyPreferences
@@ -443,6 +472,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /me/entitlements:
     get:
@@ -458,6 +489,8 @@ paths:
                 $ref: "#/components/schemas/EntitlementResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /me/export:
     get:
@@ -477,6 +510,8 @@ paths:
                 $ref: "#/components/schemas/UserDataExport"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -524,6 +559,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     post:
       tags: [Journals]
       operationId: createJournal
@@ -554,6 +591,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "409":
           $ref: "#/components/responses/Conflict"
         "429":
@@ -575,6 +614,8 @@ paths:
                 $ref: "#/components/schemas/JournalResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
     patch:
@@ -604,6 +645,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -623,6 +666,8 @@ paths:
           description: Journal deleted
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -652,6 +697,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -671,6 +718,8 @@ paths:
                 $ref: "#/components/schemas/JournalAnalysisResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
     delete:
@@ -682,6 +731,8 @@ paths:
           description: Analysis deleted and pending jobs canceled
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -701,6 +752,8 @@ paths:
                 $ref: "#/components/schemas/JournalAnalysisJobResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -727,6 +780,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /search:
     get:
@@ -767,6 +822,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /conversations:
     get:
@@ -787,6 +844,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     post:
       tags: [Conversations]
       operationId: createConversation
@@ -812,6 +871,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /conversations/{conversationId}:
     parameters:
@@ -829,6 +890,8 @@ paths:
                 $ref: "#/components/schemas/ConversationResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
     delete:
@@ -840,6 +903,8 @@ paths:
           description: Conversation deleted
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -868,6 +933,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
     post:
@@ -903,6 +970,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -947,6 +1016,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
         "415":
@@ -982,6 +1053,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /memories/{memoryId}:
     parameters:
@@ -999,6 +1072,8 @@ paths:
                 $ref: "#/components/schemas/MemoryResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
     patch:
@@ -1026,6 +1101,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
     delete:
@@ -1037,6 +1114,8 @@ paths:
           description: Memory deleted
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -1071,6 +1150,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -1088,6 +1169,8 @@ paths:
                 $ref: "#/components/schemas/MemoryConsentResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     put:
       tags: [Memories]
       operationId: updateMemoryConsent
@@ -1113,6 +1196,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /insights:
     get:
@@ -1139,6 +1224,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     post:
       tags: [Insights]
       operationId: generateInsight
@@ -1172,6 +1259,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "409":
           $ref: "#/components/responses/Conflict"
         "429":
@@ -1196,6 +1285,8 @@ paths:
                 $ref: "#/components/schemas/InsightJobResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -1213,6 +1304,8 @@ paths:
                 $ref: "#/components/schemas/InsightScheduleResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     put:
       tags: [Insights]
       operationId: updateInsightSchedule
@@ -1238,6 +1331,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
     delete:
       tags: [Insights]
       operationId: disableInsightSchedule
@@ -1251,6 +1346,8 @@ paths:
                 $ref: "#/components/schemas/InsightScheduleResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
 
   /insights/{insightId}:
     parameters:
@@ -1268,6 +1365,8 @@ paths:
                 $ref: "#/components/schemas/InsightResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
     delete:
@@ -1279,6 +1378,8 @@ paths:
           description: Insight deleted
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -1314,6 +1415,8 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -1416,7 +1519,7 @@ components:
 
   responses:
     EmailNotVerified:
-      description: Email verification is required before signing in
+      description: Email verification is required before continuing
       content:
         application/json:
           schema:

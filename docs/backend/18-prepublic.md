@@ -1,8 +1,9 @@
 # Pre-public Backend
 
 Date: 2026-11-21
-Status: core pre-public backend implemented; payment provider and full admin
-console remain external gates.
+Status: core pre-public backend implemented; unverified sessions are now locked
+when verification is required. Payment provider and full admin console remain
+external gates.
 
 ## 1. Scope
 
@@ -42,6 +43,13 @@ implements the verification screen.
 `REQUIRE_EMAIL_VERIFICATION` controls whether login is blocked for unverified
 accounts. Default is `false` for local development. Set it to `true` in a
 pre-public environment.
+
+When enabled, an unverified session created by registration is also restricted.
+Only verification resend, logout, session management, and `GET /me` remain
+reachable; every other protected route returns `403 EMAIL_NOT_VERIFIED`.
+Confirmation unlocks the existing session immediately because the middleware
+checks the current `users.email_verified_at` value, so no token refresh is
+required.
 
 ## 3. Password Reset
 
@@ -184,7 +192,9 @@ These are local DB-operational commands, not an admin API.
 - Email outbox files contain tokens and must never be committed.
 - SMTP credentials belong in environment/secrets, never in source control.
 - Production must set `REQUIRE_EMAIL_VERIFICATION=true` after delivery is
-  verified.
+  verified; unverified sessions are locked by middleware.
+- Registration tokens can only reach account-recovery and verification routes
+  until the email is confirmed.
 
 ## 10. External Gates
 
@@ -206,6 +216,8 @@ Integration coverage:
 
 - registration email verification token,
 - unverified login blocked when required,
+- unverified session blocked from protected routes, with resend allowed,
+- verification confirmation unlocking the existing session,
 - verification token confirmation and reuse rejection,
 - password reset request and confirmation,
 - old password rejected and new password accepted,

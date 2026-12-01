@@ -74,10 +74,11 @@ type SessionView struct {
 // SessionPrincipal is the joined session and user state used by the
 // authentication middleware on every protected request.
 type SessionPrincipal struct {
-	SessionID string
-	UserID    string
-	Status    string
-	RevokedAt *time.Time
-	ExpiresAt time.Time
-	DeletedAt *time.Time
+	SessionID       string
+	UserID          string
+	Status          string
+	RevokedAt       *time.Time
+	ExpiresAt       time.Time
+	DeletedAt       *time.Time
+	EmailVerifiedAt *time.Time
 }

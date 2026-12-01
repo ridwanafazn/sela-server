@@ -5,8 +5,9 @@ import "context"
 
 // Principal identifies the authenticated user and session.
 type Principal struct {
-	UserID    string
-	SessionID string
+	UserID        string
+	SessionID     string
+	EmailVerified bool
 }
 
 type contextKey struct{}

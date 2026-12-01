@@ -5,13 +5,17 @@ Last updated: 2026-12-01 (backend freeze for launch; P4 paused)
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 24 local commits ahead of `origin/main` after the freeze
-  verification commit; not pushed.
-- Latest commit: launch freeze verification (see `git log -1`).
-- Working tree: clean after the freeze verification commit.
+- Branch: `main`, 25 local commits ahead of `origin/main` after the auth
+  hardening commit; not pushed.
+- Latest commit: auth verification hardening (see `git log -1`).
+- Working tree: clean after the auth hardening commit.
 - Backend is **frozen for launch** at this commit. P4 research is paused; only
   launch-blocking, security, and mobile-integration fixes should change the
   backend. See `docs/backend/39-launch-readiness.md`.
+- Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
+  registration sessions are locked to `GET /me`, resend, logout, and session
+  routes until the email is confirmed. Mobile routes unverified users to a
+  verification screen. OpenAPI documents `403` on protected operations.
 - Freeze verification (2026-12-01): local staging health/migration `25` passed;
   smoke passed; backup `0.58 MB`; restore schema `25` with `28` public tables.
   Galaxy A35 partial device validation passed for install, online/offline
@@ -692,11 +696,11 @@ Required local staging values:
   adult/legal consent, and entitlement state are implemented.
 - Payment provider integration, signed webhooks, premium limit enforcement, and
   admin/support tooling are not implemented.
-- Verification and reset emails contain raw tokens, not clickable links; client
-  routes and mobile screens remain pending.
-- The email-verification gate blocks login when enabled, but a session created
-  during registration remains usable. Full unverified-session restriction is a
-  later hardening decision.
+- Verification and reset emails contain raw tokens, not clickable links. Mobile
+  now has a verification screen that accepts the token, so deep links are an
+  optional UX improvement.
+- Unverified sessions are locked when `REQUIRE_EMAIL_VERIFICATION=true`; the
+  mobile router redirects unverified users to the verification screen.
 
 ## Useful docs
 

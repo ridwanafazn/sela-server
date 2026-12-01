@@ -22,6 +22,7 @@ Contract: OpenAPI `1.8.0`, database schema `25`.
 
 | Area | Status | Evidence / blocker | Next action |
 |---|---|---|---|
+| Unverified session lock | ✅ Done (2026-12-01) | Registration tokens can only reach me/resend/logout/sessions until email is verified; mobile routes to a verification screen | Keep `REQUIRE_EMAIL_VERIFICATION=true` in production |
 | Safe RAG (P0) | ✅ Done | Privacy fail-closed, versioned embeddings, injection hardening, log audit | Keep regression tests green |
 | Quality measurement (P1) | ⚠️ Accepted risk | Baselines and judge calibration exist; Gate 1 not met on initial targets (accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207) | Do not chase synthetic targets; record risk and review after beta |
 | Retrieval/context (P2) | ✅ Done | Hybrid retrieval, memory, temporal filters, context budget, fusion/prefix/reranker decisions | — |

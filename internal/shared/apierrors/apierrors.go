@@ -76,7 +76,7 @@ func Unauthenticated(message string) *Error {
 // EmailNotVerified creates a 403 error for an account that must verify its
 // email before signing in.
 func EmailNotVerified() *Error {
-	return New(http.StatusForbidden, CodeEmailNotVerified, "Verify your email before signing in.")
+	return New(http.StatusForbidden, CodeEmailNotVerified, "Verify your email to continue.")
 }
 
 // InvalidToken creates a 400 error for an expired or invalid single-use token.

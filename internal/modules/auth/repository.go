@@ -96,7 +96,8 @@ func (r *Repository) SessionPrincipal(ctx context.Context, sessionID string) (*S
 	var principal SessionPrincipal
 
 	row := r.db.WithContext(ctx).Raw(
-		`SELECT s.id, s.user_id, u.status, s.revoked_at, s.expires_at, u.deleted_at
+		`SELECT s.id, s.user_id, u.status, s.revoked_at, s.expires_at, u.deleted_at,
+		        u.email_verified_at
 		 FROM auth_sessions s
 		 JOIN users u ON u.id = s.user_id
 		 WHERE s.id = ?`,
@@ -110,6 +111,7 @@ func (r *Repository) SessionPrincipal(ctx context.Context, sessionID string) (*S
 		&principal.RevokedAt,
 		&principal.ExpiresAt,
 		&principal.DeletedAt,
+		&principal.EmailVerifiedAt,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, gorm.ErrRecordNotFound

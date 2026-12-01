@@ -2,6 +2,24 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Auth verification hardening — 2026-12-01
+
+### Changed
+
+- When `REQUIRE_EMAIL_VERIFICATION=true`, registration sessions are restricted
+  to `GET /me`, verification resend, logout, and session routes until the email
+  is confirmed.
+- Other protected routes return `403 EMAIL_NOT_VERIFIED`.
+- Confirmation unlocks the existing session immediately; no token refresh is
+  required.
+- OpenAPI documents `403` on protected operations and the registration behavior.
+
+### Verification
+
+- Integration test covers unverified-session lock, resend while locked, and
+  access after confirmation in `TestEmailVerificationAndPasswordResetFlow`.
+- `go test ./...`, `go vet ./...`, and the full integration suite pass.
+
 ## Unreleased — Backend launch freeze — 2026-12-01
 
 ### Changed
