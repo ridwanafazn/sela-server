@@ -1,0 +1,16 @@
+[Unit]
+Description=SELA VPS Compose
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainingAfterExit=yes
+WorkingDirectory=/opt/sela-server/deploy/vps
+ExecStart=/usr/bin/docker compose -f compose.vps.yml up -d
+ExecStop=/usr/bin/docker compose -f compose.vps.yml down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

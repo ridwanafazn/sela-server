@@ -2,6 +2,22 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — VPS deployment artifacts and free-beta direction — 2026-12-01
+
+### Added
+
+- Provider-agnostic VPS deployment under `deploy/vps/`: Docker Compose, Caddy
+  TLS, env template, systemd unit, backup script, and runbook.
+- VPS hosting shortlist and recommendation in
+  `docs/backend/40-vps-hosting-decision.md`.
+- Product decision record for free accounts, insights-first home, owner-approved
+  Companion unlocks, and the future APK download/support page.
+
+### Notes
+
+- No VPS was purchased and no production secrets were added.
+- Payment/premium checkout remains deferred; owner approval is manual.
+
 ## Unreleased — Auth verification hardening — 2026-12-01
 
 ### Changed

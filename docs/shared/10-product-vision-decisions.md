@@ -290,3 +290,37 @@ post-MVP. This preserves the product intent without expanding MVP scope.
 
 If a later decision changes the delivery timing, update this document first and
 then update the affected roadmap, contract, and implementation documents.
+
+## 8. Free Beta, Companion Gate, and Support Page - 2026-12-01
+
+Product direction for the first public build:
+
+- **All accounts are free.** No paid subscription, checkout, or premium
+  self-service purchase at launch.
+- **Companion is gated.** Opening the app does not start in Companion. The
+  default home is weekly and monthly insight content.
+- **Companion unlock is requested.** Any user can submit a request to unlock
+  Companion. Only the owner can approve or ignore the request; there is no
+  automatic approval.
+- **APK download and support page.** A small web page will host the Android APK
+  download and a "buy me coffee" support link. Neither is part of the mobile
+  app.
+- **Manual fulfillment.** The owner grants premium/Companion access manually
+  through an owner-only operation. This is not a payment integration.
+
+Backend implications, recorded but not implemented yet:
+
+- Reuse `user_entitlements` or add an explicit `companion_access` state; do not
+  overload the existing `plan` field without a migration decision.
+- A `companion_access_requests` record with status `pending`, `approved`, or
+  `ignored`, timestamps, user ID, and optional note.
+- Owner-only review path (API or `sela-ops`) with audit logging; no public
+  approval endpoint.
+- Rate limiting and abuse protection on request creation.
+- Mobile: insights-first home, locked Companion state, request form, and
+  approved-state refresh.
+- No payment provider, invoice, refund, or webhook work is required for this
+  launch.
+
+This supersedes the paid-public launch assumptions for the first release. A
+future paid launch requires a new decision and payment/premium design.

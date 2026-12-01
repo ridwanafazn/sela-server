@@ -1,0 +1,189 @@
+# SELA Backend on a VPS
+
+This directory contains a provider-agnostic Docker Compose deployment for a
+single VPS. Postgres stays on Neon; text generation stays on OpenRouter; the
+embedding model can run in the optional Ollama container.
+
+Recommended VPS: OVHcloud VPS-1 2027 in Singapore (2 vCPU, 4 GB RAM, 40 GB
+NVMe, about €4.49/month before tax). See
+`docs/backend/40-vps-hosting-decision.md` for the price comparison.
+
+## 1. Before you buy
+
+- Choose a Singapore region for Indonesian latency.
+- Minimum 2 vCPU / 4 GB RAM / 40 GB disk. 8 GB is safer if you also host
+  Grafana/Prometheus.
+- Ubuntu 24.04 LTS or Debian 12.
+- Add your SSH public key at provisioning time.
+- Point an `A` record such as `api.example.com` at the VPS IPv4 address.
+- Keep Neon and OpenRouter credentials out of Git.
+
+## 2. Install Docker
+
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl git ufw
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker "$USER"
+# log out and back in, then:
+docker compose version
+```
+
+## 3. Get the repository
+
+```bash
+sudo mkdir -p /opt/sela-server
+sudo chown "$USER":"$USER" /opt/sela-server
+git clone <your-repo-url> /opt/sela-server
+cd /opt/sela-server
+```
+
+## 4. Configure secrets
+
+```bash
+cd deploy/vps
+cp .env.vps.example .env.vps
+chmod 600 .env.vps
+```
+
+Fill every placeholder. Important values:
+
+- `DATABASE_URL`: Neon pooled URL.
+- `DATABASE_URL_UNPOOLED`: Neon direct URL for migrations.
+- `JWT_ACCESS_SECRET`, `RATE_LIMIT_SECRET`: independent random 32+ characters.
+- `AI_API_KEY`: OpenRouter key with a spend limit.
+- `EMBEDDING_BASE_URL`: `http://ollama:11434/v1` if using the Ollama profile.
+- `EMAIL_PROVIDER=smtp` and SMTP values for real verification emails.
+- `REQUIRE_EMAIL_VERIFICATION=true`.
+- `SELA_DOMAIN` and `ACME_EMAIL` for Caddy TLS.
+
+Generate secrets with:
+
+```bash
+openssl rand -hex 32
+```
+
+## 5. Start
+
+```bash
+cd /opt/sela-server/deploy/vps
+docker compose -f compose.vps.yml up -d --build
+```
+
+The `migrate` service runs first; API/worker/scheduler start only after it
+completes successfully. Caddy obtains a TLS certificate automatically.
+
+Check:
+
+```bash
+docker compose -f compose.vps.yml ps
+curl -fsS https://api.example.com/health/live
+curl -fsS https://api.example.com/health/ready
+docker compose -f compose.vps.yml logs --tail=100 api worker scheduler
+```
+
+The API is bound to `127.0.0.1:18080`; do not expose that port publicly.
+
+## 6. Ollama embeddings (optional profile)
+
+If `EMBEDDING_BASE_URL=http://ollama:11434/v1`:
+
+```bash
+docker compose -f compose.vps.yml --profile ollama up -d ollama
+docker compose -f compose.vps.yml exec ollama ollama pull nomic-embed-text
+docker compose -f compose.vps.yml restart api worker
+```
+
+The model is 768-dimensional. Do not change the dimension without a deliberate
+embedding migration. On a 4 GB VPS, monitor memory; if it is tight, use an
+external 768-dimensional embedding endpoint or move to an 8 GB VPS.
+
+## 7. Firewall
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+```
+
+Do not open `18080`, PostgreSQL, or Ollama ports.
+
+## 8. Start on boot
+
+```bash
+sudo cp systemd/sela-vps.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now sela-vps.service
+```
+
+Docker restart policies also bring containers back after a crash.
+
+## 9. Backups
+
+Neon provides point-in-time recovery on its plan. In addition, take periodic
+logical dumps:
+
+```bash
+cd /opt/sela-server
+./deploy/vps/backup.sh
+```
+
+Copy `deploy/vps/backups/` off the VPS (object storage or your laptop). Test a
+restore before relying on backups:
+
+```bash
+docker run --rm -i postgres:17-alpine \
+  pg_restore --clean --if-exists --no-owner \
+  -d "$DATABASE_URL_UNPOOLED" < backup.dump
+```
+
+Do not restore into production without a reviewed maintenance window.
+
+## 10. Monitoring
+
+Minimum for closed beta:
+
+- external uptime check on `https://api.example.com/health/ready`;
+- alert to email/Telegram when it fails;
+- `docker compose logs` retention (10 MB x 3 per container);
+- Neon dashboard for connections, storage, and slow queries;
+- OpenRouter spend limit and the in-app AI budget variables.
+
+The repository already has Prometheus/Grafana artifacts. A 4 GB VPS should not
+host them alongside Ollama; use a free hosted metrics tier or an 8 GB VPS if
+you need the full dashboard.
+
+## 11. Updates
+
+```bash
+cd /opt/sela-server
+git pull --ff-only
+cd deploy/vps
+docker compose -f compose.vps.yml up -d --build
+docker compose -f compose.vps.yml ps
+curl -fsS https://api.example.com/health/ready
+```
+
+Migrations are expand-and-contract; keep a rollback path and take a backup
+before schema changes.
+
+## 12. Rollback
+
+- Keep the previous image tag or a Git commit hash.
+- `docker compose -f compose.vps.yml down`
+- check out the previous commit and run `up -d --build`.
+- restore the database only if the previous release is incompatible with the
+  new schema.
+
+## 13. Mobile point
+
+Set the APK build to:
+
+```text
+https://api.example.com/api/v1
+```
+
+Do not ship the local LAN or emulator URL in a public APK.

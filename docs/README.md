@@ -87,6 +87,7 @@ Use this order when documents disagree:
 | `backend/37-graph-go-no-go.md` | Current | P4.2 graph diagnostic and no-go decision |
 | `backend/38-cross-entry-retrieval-expansion.md` | Current | P4.2 cross-entry addendum, coverage, and synthesis depth 12 |
 | `backend/39-launch-readiness.md` | Current | Backend freeze, launch gates, and P4 pause |
+| `backend/40-vps-hosting-decision.md` | Current | Cheap VPS shortlist, recommendation, and purchase checklist |
 
 ## Sync to the mobile repository
 

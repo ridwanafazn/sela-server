@@ -39,7 +39,7 @@ Contract: OpenAPI `1.8.0`, database schema `25`.
 | Quality measurement (P1) | ⚠️ Accepted risk | Baselines and judge calibration exist; Gate 1 not met on initial targets (accuracy 0.800, safety 1.000, relevance MAE 0.157, faithfulness MAE 0.207) | Do not chase synthetic targets; record risk and review after beta |
 | Retrieval/context (P2) | ✅ Done | Hybrid retrieval, memory, temporal filters, context budget, fusion/prefix/reranker decisions | — |
 | Operations (P3) | ✅ Engineering | Circuit breaker, retry budget, cache, load test, backup/restore, rollback, runbooks | Hosted dashboard/alerts |
-| Hosted staging | ❌ Blocked | Current verified path is local Docker + Neon + ngrok; GCP deferred | Choose hosting and deploy API/worker/scheduler |
+| Hosted staging | ❌ Blocked | Current verified path is local Docker + Neon + ngrok; GCP deferred | Follow `docs/backend/40-vps-hosting-decision.md` and `deploy/vps/README.md` |
 | Hosted observability | ❌ Blocked | Grafana/Prometheus artifacts exist; no hosted instance | Deploy dashboard and alert routing |
 | External security | ❌ Blocked | No penetration test; no CGO race run | Schedule both before public beta |
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |

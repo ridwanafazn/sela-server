@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!deploy/vps/.env.vps.example
 
 # Neon CLI project link
 .neon
@@ -11,6 +12,7 @@
 /dist/
 /backups/
 /var/
+deploy/vps/backups/
 *.exe
 *.test
 coverage.out
