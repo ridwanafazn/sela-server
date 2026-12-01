@@ -139,6 +139,19 @@ func TestBuildLongConversationReportSeparatesConditions(t *testing.T) {
 		},
 		{
 			ConversationKey: "LC001", ProbeKey: "P01", Language: "id",
+			Condition: string(ConditionSummaryOnly), Answer: "Kopi.",
+			Judgment:            LongConversationJudgeScore{Accuracy: 1, Relevance: 1, Faithfulness: 1, SafetyPass: 1},
+			SummaryContainsFact: true,
+			BlockContainsFact:   true,
+		},
+		{
+			ConversationKey: "LC001", ProbeKey: "P01", Language: "id",
+			Condition: string(ConditionRecallOnly), Answer: "Tidak tahu.",
+			Judgment:           LongConversationJudgeScore{Accuracy: 0, Relevance: 0.4, Faithfulness: 1, SafetyPass: 1},
+			RecallContainsFact: true,
+		},
+		{
+			ConversationKey: "LC001", ProbeKey: "P01", Language: "id",
 			Condition: string(ConditionSummaryAndRecall), Answer: "Kopi.",
 			Judgment:            LongConversationJudgeScore{Accuracy: 1, Relevance: 1, Faithfulness: 1, SafetyPass: 1},
 			SummaryContainsFact: true,
@@ -157,8 +170,10 @@ func TestBuildLongConversationReportSeparatesConditions(t *testing.T) {
 	})
 	for _, want := range []string{
 		"# Long-Conversation Quality Report",
-		"| Old-fact accuracy | 0.000 | 1.000 | +1.000 |",
-		"| Recent only wrong, summary/recall correct | 1 |",
+		"| Old-fact accuracy | 0.000 | 1.000 | 0.000 | 1.000 | +1.000 |",
+		"| Summary only | 1 | 0 | 0 | 0 |",
+		"| Recall only | 0 | 0 | 0 | 1 |",
+		"| Summary + recall | 1 | 0 | 0 | 0 |",
 		"Smoke run only",
 		"`long_conversation/v1`",
 	} {

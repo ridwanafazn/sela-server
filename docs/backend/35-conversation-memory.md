@@ -137,14 +137,15 @@ Report: `test/eval/reports/conversation-memory.md`.
 This is a coverage/plumbing evaluation, not proof of model-level answer quality.
 
 Model-level old-fact recall is measured in P4.2 with 8 synthetic conversations
-and 16 probes, comparing recent-only history with the production summary/recall
-block. Recent-only scored `0/16`; summary/recall scored `15/16` (literal
-fact-term containment `16/16`), with zero hallucination in both conditions. The
-rolling summary covered all 16 facts and message recall covered 14/16, so the
-run does not isolate recall's marginal value. The harness and method are
-documented in `docs/backend/36-long-conversation-quality-evaluation.md`. That
-result is a small synthetic, self-judged sample, not human-reviewed production
-proof.
+and 16 probes. The two-arm run scored recent-only `0/16` versus summary/recall
+`15/16`. The four-arm ablation scored summary-only `15/16`, recall-only `14/16`,
+and summary/recall `16/16`, with summary coverage `16/16` and recall coverage
+`14/16`. Both components carry signal; combined is the only arm with zero
+observed misses and zero hallucination. Summary-only's single miss is a candidate
+judge false negative, and recall-only's two misses are retrieval misses. The
+sample is small, stochastic, and self-judged, so the component ordering is
+directional. The harness and method are documented in
+`docs/backend/36-long-conversation-quality-evaluation.md`.
 
 ## 8. Limitations
 
@@ -197,7 +198,7 @@ Staging:
 ## 11. Next
 
 P4.1 is complete at the engineering level. P4.2 added the model-level
-long-conversation evaluation; see
+long-conversation evaluation and the four-arm summary/recall ablation; see
 `docs/backend/36-long-conversation-quality-evaluation.md`. The next experiment
-is a summary-only vs recall-only ablation to isolate the marginal value of
-message recall. The external beta gates remain separate.
+is the graph go/no-go diagnostic on cross-entry failures. The external beta
+gates remain separate.

@@ -11,6 +11,8 @@ All notable backend changes are recorded here.
   recent window.
 - Model-level harness comparing recent-only history with the production rolling
   summary and message-recall block.
+- Four-arm input ablation: recent-only, summary-only, recall-only, and
+  summary/recall.
 - Judge rubric `long_conversation/v1`, deterministic context coverage, literal
   fact-term containment, paired outcomes, and prompt-token accounting.
 
@@ -26,14 +28,18 @@ All notable backend changes are recorded here.
 - Full integration run with `deepseek-v4.1-flash` and `nomic-embed-text` (768d):
   recent-only old-fact accuracy `0/16`; summary/recall `15/16`; literal
   containment `16/16`; hallucination `0/16` in both conditions.
-- Report: `test/eval/reports/long-conversation-quality.md`.
+- Four-arm ablation: recent-only `0/16`, summary-only `15/16`, recall-only
+  `14/16`, summary/recall `16/16`; combined is the only arm with zero observed
+  misses and zero hallucination. Reports:
+  `test/eval/reports/long-conversation-quality.md` and
+  `test/eval/reports/long-conversation-ablation.md`.
 
 ### Limitations
 
-- Small synthetic, self-judged sample; one probe is a candidate judge false
+- Small synthetic, self-judged sample; LC004/P02 is a candidate judge false
   negative and is recorded as-is.
-- The rolling summary covered all 16 facts, so the run does not isolate the
-  marginal value of message recall.
+- One generation per ablation arm; the summary-only vs recall-only ordering is
+  directional.
 - Exact accuracy was unstable across repeated runs (`15/16` and `16/16`).
 
 ## Unreleased — RAG P0.1 privacy fail-closed — 2026-11-22

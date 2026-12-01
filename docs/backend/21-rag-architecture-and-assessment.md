@@ -393,10 +393,10 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
   (P4.1a/P4.1b), but actual source-use attribution, memory citations, and
   feedback-driven retrieval tuning are still pending.
 - Conversation summary and message embeddings exist (P4.1c). The P4.2
-  model-level evaluation measured old-fact recall `0/16` with recent-only
-  history versus `15/16` with the summary/recall block, with zero
-  hallucination. The synthetic set is small and self-judged, and the summary
-  covered all facts, so message recall's marginal value is not isolated.
+  model-level evaluation measured recent-only `0/16`, summary-only `15/16`,
+  recall-only `14/16`, and summary/recall `16/16`. Combined was the only arm
+  with zero observed misses and zero hallucination. The synthetic set is small
+  and self-judged, so the component ordering is directional.
 - Unified search is full-text only.
 
 ### 8.4 Research and evaluation gaps

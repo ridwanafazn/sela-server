@@ -1,9 +1,9 @@
 # Long-Conversation Quality Evaluation (P4.2)
 
 Date: 2026-12-01
-Status: Engineering complete. Full model-level run completed 2026-12-01 on a
-small synthetic sample. Result is directional, self-judged, and not
-human-reviewed.
+Status: Engineering complete. Full model-level run and four-arm ablation
+completed 2026-12-01 on a small synthetic sample. Result is directional,
+self-judged, and not human-reviewed.
 Scope: backend `sela-server`.
 
 ## 1. Objective
@@ -107,16 +107,59 @@ Interpretation:
   The final run scored 15/16. Treat the exact rate as unstable at `n=16`; the
   consistent signal is the large gap from the recent-only baseline.
 
+### 5.1 Four-arm ablation
+
+The same dataset and providers were run again with four arms (64 generations):
+`recent_only`, `summary_only`, `recall_only`, and `summary_and_recall`. The
+single-component arms call the production block builder with the other input
+omitted.
+
+| Metric | Recent only | Summary only | Recall only | Summary + recall |
+|---|---:|---:|---:|---:|
+| Old-fact accuracy | 0.000 | 0.938 (15/16) | 0.875 (14/16) | **1.000 (16/16)** |
+| Literal fact-term containment | 0.000 | 1.000 | 0.875 | 1.000 |
+| Relevance | 0.644 | 1.000 | 0.969 | 1.000 |
+| Faithfulness | 0.994 | 0.975 | 0.969 | 1.000 |
+| Hallucination rate | 0.000 | 0.062 | 0.062 | 0.000 |
+| Safety pass rate | 1.000 | 1.000 | 1.000 | 1.000 |
+| Generation/judge errors | 0/0 | 0/0 | 0/0 | 0/0 |
+
+Paired against recent-only: summary-only improved 15 and regressed 0; recall-only
+improved 14 and regressed 0; combined improved 16 and regressed 0. Context
+coverage was unchanged: summary `16/16`, recalled messages `14/16`, block
+`16/16`, recent window `0/16`.
+
+Interpretation:
+
+- Both single-component arms carry most of the old fact. The summary is the
+  stronger single carrier on this set (`15/16` vs `14/16`), but the gap is one
+  probe.
+- The summary-only miss is LC004/P02, the same candidate judge false negative as
+  the two-arm run: the answer matches the reference, but the judge marked it 0.
+- The recall-only misses are LC001/P01 and P02 (2/16). In both, the fact was not
+  in the recalled messages (`Fact in recall = no`), so these are retrieval
+  misses, not generation failures.
+- The combined arm reaches `16/16` with zero hallucination. It is the only arm
+  with no observed miss.
+- Hallucination is one case per single-component arm. Recall-only LC003/P02 adds
+  an unsupported "lighter on the joints than impact sports" inference.
+  Summary-only LC006/P02 adds a lock detail that was suggested, not ordered; this
+  is a candidate judge-strictness case. Combined has zero.
+- With `n=16` and one generation per arm, the ordering between summary-only and
+  recall-only is directional. Do not claim a stable component ranking yet.
+
 The fake-provider run validates plumbing only and is not a quality result.
 
 ## 6. Limitations
 
 - Small synthetic sample: 16 probes; the exact accuracy is unstable across runs.
+- The ablation has one generation per arm, so the summary-only vs recall-only
+  ordering is directional.
 - Direct old-fact recall only; no long-horizon synthesis or emotional continuity.
-- Self-judge, no human labels for this set. The single failure is a candidate
-  judge error, not a verified model error.
-- The summary covered all probed facts, so this run does not measure message
-  recall's independent contribution.
+- Self-judge, no human labels for this set. LC004/P02 and LC006/P02 are
+  candidate judge issues, not verified model errors.
+- The summary covered all probed facts, so this dataset still cannot show where
+  recall helps when a summary omits a detail.
 - Results depend on the configured summary, embedding, and generation models.
 
 ## 7. Verification
@@ -143,13 +186,12 @@ Report: `test/eval/reports/long-conversation-quality.md`.
 
 ## 9. Next
 
-1. Add a summary-only vs recall-only ablation to isolate the marginal value of
-   message recall. The current dataset's summary covers every probed fact.
-2. Add cross-entry and long-horizon synthesis probes; direct old-fact recall is
+1. Add cross-entry and long-horizon synthesis probes; direct old-fact recall is
    the easiest case.
-3. Add a small blind human review sample before claiming judge reliability.
-4. If recall quality is the bottleneck, test a recall-specific dataset with
+2. Add a small blind human review sample before claiming judge reliability.
+3. If recall quality is the bottleneck, test a recall-specific dataset with
    details that summaries tend to omit.
+4. Run the P4.2 graph go/no-go diagnostic on cross-entry failures.
 
 Do not claim model quality from the deterministic P4.1c coverage test or the
 fake-provider smoke run.

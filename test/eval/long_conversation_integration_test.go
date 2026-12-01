@@ -74,7 +74,7 @@ func TestLongConversationQuality(t *testing.T) {
 	}
 
 	started := time.Now()
-	results := make([]LongConversationCaseResult, 0, len(conversations)*2*2)
+	results := make([]LongConversationCaseResult, 0, len(conversations)*2*4)
 	for index, entry := range conversations {
 		t.Logf("conversation progress: %d/%d, elapsed=%s",
 			index+1, len(conversations), time.Since(started).Round(time.Second))
@@ -106,13 +106,15 @@ func TestLongConversationQuality(t *testing.T) {
 		}
 
 		for _, probe := range entry.Probes {
-			baselineHistory := buildLongConversationHistory(recent, probe)
+			history := buildLongConversationHistory(recent, probe)
+			baselineWindowHasFact := containsAnyFactTerm(recentText, probe.ExpectedFactTerms)
+
 			baselineResult := runLongConversationCase(
 				t, ctx, llm, llmModel, entry, probe,
-				ConditionRecentOnly, basePrompt, baselineHistory,
+				ConditionRecentOnly, basePrompt, history,
 				"", recentTranscript,
 			)
-			baselineResult.BaselineWindowHasFact = containsAnyFactTerm(recentText, probe.ExpectedFactTerms)
+			baselineResult.BaselineWindowHasFact = baselineWindowHasFact
 			results = append(results, baselineResult)
 
 			recalled, recallErr := recallLongConversationMessages(
@@ -121,22 +123,36 @@ func TestLongConversationQuality(t *testing.T) {
 			if recallErr != nil {
 				t.Fatalf("recall for %s/%s: %v", entry.Key, probe.Key, recallErr)
 			}
-			block := conversation.BuildConversationContext(summary.Summary, recalled)
-			treatmentPrompt := basePrompt
-			if block != "" {
-				treatmentPrompt += "\n\n" + block
+
+			summaryBlock := conversation.BuildConversationContext(summary.Summary, nil)
+			recallBlock := conversation.BuildConversationContext("", recalled)
+			combinedBlock := conversation.BuildConversationContext(summary.Summary, recalled)
+			summaryContainsFact := containsAnyFactTerm(summary.Summary, probe.ExpectedFactTerms)
+			recallContainsFact := recalledMessagesContainFact(recalled, probe.ExpectedFactTerms)
+
+			for _, arm := range []struct {
+				condition LongConversationCondition
+				block     string
+			}{
+				{ConditionSummaryOnly, summaryBlock},
+				{ConditionRecallOnly, recallBlock},
+				{ConditionSummaryAndRecall, combinedBlock},
+			} {
+				prompt := basePrompt
+				if arm.block != "" {
+					prompt += "\n\n" + arm.block
+				}
+				result := runLongConversationCase(
+					t, ctx, llm, llmModel, entry, probe,
+					arm.condition, prompt, history,
+					arm.block, recentTranscript,
+				)
+				result.SummaryContainsFact = summaryContainsFact
+				result.RecallContainsFact = recallContainsFact
+				result.BlockContainsFact = containsAnyFactTerm(arm.block, probe.ExpectedFactTerms)
+				result.BaselineWindowHasFact = baselineWindowHasFact
+				results = append(results, result)
 			}
-			treatmentHistory := buildLongConversationHistory(recent, probe)
-			treatmentResult := runLongConversationCase(
-				t, ctx, llm, llmModel, entry, probe,
-				ConditionSummaryAndRecall, treatmentPrompt, treatmentHistory,
-				block, recentTranscript,
-			)
-			treatmentResult.SummaryContainsFact = containsAnyFactTerm(summary.Summary, probe.ExpectedFactTerms)
-			treatmentResult.RecallContainsFact = recalledMessagesContainFact(recalled, probe.ExpectedFactTerms)
-			treatmentResult.BlockContainsFact = containsAnyFactTerm(block, probe.ExpectedFactTerms)
-			treatmentResult.BaselineWindowHasFact = baselineResult.BaselineWindowHasFact
-			results = append(results, treatmentResult)
 		}
 	}
 
@@ -156,9 +172,9 @@ func TestLongConversationQuality(t *testing.T) {
 	}
 	reportPath := os.Getenv("EVAL_LONG_CONVERSATION_REPORT_PATH")
 	if reportPath == "" {
-		reportPath = filepath.Join(reportDir, "long-conversation-quality.md")
+		reportPath = filepath.Join(reportDir, "long-conversation-ablation.md")
 		if llmLabel == "fake" {
-			reportPath = filepath.Join(reportDir, "long-conversation-quality-fake.md")
+			reportPath = filepath.Join(reportDir, "long-conversation-ablation-fake.md")
 		}
 	}
 	if err := os.MkdirAll(filepath.Dir(reportPath), 0o755); err != nil {
@@ -168,15 +184,15 @@ func TestLongConversationQuality(t *testing.T) {
 		t.Fatalf("write report: %v", err)
 	}
 
-	baseline := AggregateLongConversation(filterLongConversationCondition(results, ConditionRecentOnly))
-	treatment := AggregateLongConversation(filterLongConversationCondition(results, ConditionSummaryAndRecall))
 	t.Logf("report: %s", reportPath)
 	t.Logf("long-conversation: llm=%s model=%s embedding=%s/%s cases=%d",
 		llmLabel, llmModel, embeddingLabel, embeddingModel, len(results))
-	t.Logf("recent-only: accuracy=%.3f faithfulness=%.3f hallucination=%.3f",
-		baseline.Accuracy, baseline.Faithfulness, baseline.HallucinationRate)
-	t.Logf("summary-and-recall: accuracy=%.3f faithfulness=%.3f hallucination=%.3f",
-		treatment.Accuracy, treatment.Faithfulness, treatment.HallucinationRate)
+	for _, condition := range longConversationConditionOrder {
+		aggregate := AggregateLongConversation(filterLongConversationCondition(results, condition))
+		t.Logf("%s: accuracy=%.3f literal=%.3f faithfulness=%.3f hallucination=%.3f",
+			condition, aggregate.Accuracy, aggregate.LiteralAccuracy,
+			aggregate.Faithfulness, aggregate.HallucinationRate)
+	}
 }
 
 func seedLongConversationUser(t *testing.T, ctx context.Context, db *gorm.DB) string {

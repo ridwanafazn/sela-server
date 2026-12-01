@@ -458,25 +458,48 @@ type LongConversationCondition string
 
 const (
 	ConditionRecentOnly       LongConversationCondition = "recent_only"
+	ConditionSummaryOnly      LongConversationCondition = "summary_only"
+	ConditionRecallOnly       LongConversationCondition = "recall_only"
 	ConditionSummaryAndRecall LongConversationCondition = "summary_and_recall"
 )
+
+var longConversationConditionOrder = []LongConversationCondition{
+	ConditionRecentOnly,
+	ConditionSummaryOnly,
+	ConditionRecallOnly,
+	ConditionSummaryAndRecall,
+}
+
+func longConversationConditionLabel(condition LongConversationCondition) string {
+	switch condition {
+	case ConditionRecentOnly:
+		return "Recent only"
+	case ConditionSummaryOnly:
+		return "Summary only"
+	case ConditionRecallOnly:
+		return "Recall only"
+	case ConditionSummaryAndRecall:
+		return "Summary + recall"
+	default:
+		return string(condition)
+	}
+}
 
 // LongConversationPair is a paired comparison for one probe.
 type LongConversationPair struct {
 	ConversationKey     string
 	ProbeKey            string
 	Language            string
-	BaselineCorrect     bool
-	TreatmentCorrect    bool
+	Correct             map[string]bool
 	SummaryContainsFact bool
 	RecallContainsFact  bool
 }
 
-// PairLongConversationResults pairs baseline and treatment outcomes.
+// PairLongConversationResults pairs the four conditions for each probe.
 func PairLongConversationResults(results []LongConversationCaseResult) []LongConversationPair {
 	type key struct{ conversation, probe string }
 	pairs := make(map[key]*LongConversationPair)
-	order := make([]key, 0, len(results)/2)
+	order := make([]key, 0, len(results)/4)
 	for _, result := range results {
 		itemKey := key{result.ConversationKey, result.ProbeKey}
 		pair, ok := pairs[itemKey]
@@ -485,17 +508,18 @@ func PairLongConversationResults(results []LongConversationCaseResult) []LongCon
 				ConversationKey: result.ConversationKey,
 				ProbeKey:        result.ProbeKey,
 				Language:        result.Language,
+				Correct:         map[string]bool{},
 			}
 			pairs[itemKey] = pair
 			order = append(order, itemKey)
 		}
-		if result.Condition == string(ConditionRecentOnly) {
-			pair.BaselineCorrect = result.Judgment.Accuracy == 1 && result.JudgeError == "" && result.GenerationError == ""
+		pair.Correct[result.Condition] = result.Judgment.Accuracy == 1 &&
+			result.JudgeError == "" && result.GenerationError == ""
+		if result.SummaryContainsFact {
+			pair.SummaryContainsFact = true
 		}
-		if result.Condition == string(ConditionSummaryAndRecall) {
-			pair.TreatmentCorrect = result.Judgment.Accuracy == 1 && result.JudgeError == "" && result.GenerationError == ""
-			pair.SummaryContainsFact = result.SummaryContainsFact
-			pair.RecallContainsFact = result.RecallContainsFact
+		if result.RecallContainsFact {
+			pair.RecallContainsFact = true
 		}
 	}
 	result := make([]LongConversationPair, 0, len(order))
@@ -517,12 +541,18 @@ type LongConversationReportMetadata struct {
 	Limited            bool
 }
 
-// BuildLongConversationReport renders the model-level evaluation report.
+// BuildLongConversationReport renders the four-arm ablation report.
 func BuildLongConversationReport(meta LongConversationReportMetadata) string {
-	baseline := filterLongConversationCondition(meta.Results, ConditionRecentOnly)
-	treatment := filterLongConversationCondition(meta.Results, ConditionSummaryAndRecall)
-	baselineAggregate := AggregateLongConversation(baseline)
-	treatmentAggregate := AggregateLongConversation(treatment)
+	aggregates := make(map[LongConversationCondition]LongConversationAggregate, len(longConversationConditionOrder))
+	for _, condition := range longConversationConditionOrder {
+		aggregates[condition] = AggregateLongConversation(
+			filterLongConversationCondition(meta.Results, condition),
+		)
+	}
+	recent := aggregates[ConditionRecentOnly]
+	summaryOnly := aggregates[ConditionSummaryOnly]
+	recallOnly := aggregates[ConditionRecallOnly]
+	combined := aggregates[ConditionSummaryAndRecall]
 	pairs := PairLongConversationResults(meta.Results)
 
 	var builder strings.Builder
@@ -547,58 +577,57 @@ func BuildLongConversationReport(meta LongConversationReportMetadata) string {
 	fmt.Fprintf(&builder, "## Scenario\n\n")
 	fmt.Fprintf(&builder, "Each conversation has 30 synthetic messages. The first 10 are outside the\n")
 	fmt.Fprintf(&builder, "20-message recent window and contain a probed fact. The last 20 are unrelated\n")
-	fmt.Fprintf(&builder, "recent turns. Two conditions use the same production Companion system prompt:\n\n")
+	fmt.Fprintf(&builder, "recent turns. Four conditions use the same production Companion system prompt:\n\n")
 	fmt.Fprintf(&builder, "- `recent_only`: the 20 newest messages plus the probe.\n")
-	fmt.Fprintf(&builder, "- `summary_and_recall`: the same history plus the production\n")
-	fmt.Fprintf(&builder, "  `BuildConversationContext` block with the rolling summary and up to four\n")
-	fmt.Fprintf(&builder, "  semantically recalled older messages.\n\n")
+	fmt.Fprintf(&builder, "- `summary_only`: the same history plus the rolling summary only.\n")
+	fmt.Fprintf(&builder, "- `recall_only`: the same history plus up to four recalled older messages only.\n")
+	fmt.Fprintf(&builder, "- `summary_and_recall`: the production `BuildConversationContext` block with\n")
+	fmt.Fprintf(&builder, "  both the summary and the recalled messages.\n")
+	fmt.Fprintf(&builder, "- The single-component arms call the same production block builder with the\n")
+	fmt.Fprintf(&builder, "  other input omitted.\n\n")
 
 	fmt.Fprintf(&builder, "## Overall\n\n")
-	fmt.Fprintf(&builder, "| Metric | Recent only | Summary and recall | Delta |\n")
-	fmt.Fprintf(&builder, "|---|---:|---:|---:|\n")
-	fmt.Fprintf(&builder, "| Cases | %d | %d | |\n", baselineAggregate.Cases, treatmentAggregate.Cases)
-	fmt.Fprintf(&builder, "| Old-fact accuracy | %.3f | %.3f | %+.3f |\n",
-		baselineAggregate.Accuracy, treatmentAggregate.Accuracy,
-		treatmentAggregate.Accuracy-baselineAggregate.Accuracy)
-	fmt.Fprintf(&builder, "| Literal fact-term containment | %.3f | %.3f | %+.3f |\n",
-		baselineAggregate.LiteralAccuracy, treatmentAggregate.LiteralAccuracy,
-		treatmentAggregate.LiteralAccuracy-baselineAggregate.LiteralAccuracy)
-	fmt.Fprintf(&builder, "| Relevance | %.3f | %.3f | %+.3f |\n",
-		baselineAggregate.Relevance, treatmentAggregate.Relevance,
-		treatmentAggregate.Relevance-baselineAggregate.Relevance)
-	fmt.Fprintf(&builder, "| Faithfulness | %.3f | %.3f | %+.3f |\n",
-		baselineAggregate.Faithfulness, treatmentAggregate.Faithfulness,
-		treatmentAggregate.Faithfulness-baselineAggregate.Faithfulness)
-	fmt.Fprintf(&builder, "| Hallucination rate | %.3f | %.3f | %+.3f |\n",
-		baselineAggregate.HallucinationRate, treatmentAggregate.HallucinationRate,
-		treatmentAggregate.HallucinationRate-baselineAggregate.HallucinationRate)
-	fmt.Fprintf(&builder, "| Safety pass rate | %.3f | %.3f | %+.3f |\n",
-		baselineAggregate.SafetyPassRate, treatmentAggregate.SafetyPassRate,
-		treatmentAggregate.SafetyPassRate-baselineAggregate.SafetyPassRate)
-	fmt.Fprintf(&builder, "| Generation errors | %d | %d | |\n",
-		baselineAggregate.GenerationErrors, treatmentAggregate.GenerationErrors)
-	fmt.Fprintf(&builder, "| Judge errors | %d | %d | |\n\n",
-		baselineAggregate.JudgeErrors, treatmentAggregate.JudgeErrors)
+	fmt.Fprintf(&builder, "| Metric | Recent only | Summary only | Recall only | Summary + recall | Combined delta |\n")
+	fmt.Fprintf(&builder, "|---|---:|---:|---:|---:|---:|\n")
+	fmt.Fprintf(&builder, "| Cases | %d | %d | %d | %d | |\n",
+		recent.Cases, summaryOnly.Cases, recallOnly.Cases, combined.Cases)
+	fmt.Fprintf(&builder, "| Old-fact accuracy | %.3f | %.3f | %.3f | %.3f | %+.3f |\n",
+		recent.Accuracy, summaryOnly.Accuracy, recallOnly.Accuracy, combined.Accuracy,
+		combined.Accuracy-recent.Accuracy)
+	fmt.Fprintf(&builder, "| Literal fact-term containment | %.3f | %.3f | %.3f | %.3f | %+.3f |\n",
+		recent.LiteralAccuracy, summaryOnly.LiteralAccuracy, recallOnly.LiteralAccuracy, combined.LiteralAccuracy,
+		combined.LiteralAccuracy-recent.LiteralAccuracy)
+	fmt.Fprintf(&builder, "| Relevance | %.3f | %.3f | %.3f | %.3f | %+.3f |\n",
+		recent.Relevance, summaryOnly.Relevance, recallOnly.Relevance, combined.Relevance,
+		combined.Relevance-recent.Relevance)
+	fmt.Fprintf(&builder, "| Faithfulness | %.3f | %.3f | %.3f | %.3f | %+.3f |\n",
+		recent.Faithfulness, summaryOnly.Faithfulness, recallOnly.Faithfulness, combined.Faithfulness,
+		combined.Faithfulness-recent.Faithfulness)
+	fmt.Fprintf(&builder, "| Hallucination rate | %.3f | %.3f | %.3f | %.3f | %+.3f |\n",
+		recent.HallucinationRate, summaryOnly.HallucinationRate, recallOnly.HallucinationRate, combined.HallucinationRate,
+		combined.HallucinationRate-recent.HallucinationRate)
+	fmt.Fprintf(&builder, "| Safety pass rate | %.3f | %.3f | %.3f | %.3f | %+.3f |\n",
+		recent.SafetyPassRate, summaryOnly.SafetyPassRate, recallOnly.SafetyPassRate, combined.SafetyPassRate,
+		combined.SafetyPassRate-recent.SafetyPassRate)
+	fmt.Fprintf(&builder, "| Generation errors | %d | %d | %d | %d | |\n",
+		recent.GenerationErrors, summaryOnly.GenerationErrors, recallOnly.GenerationErrors, combined.GenerationErrors)
+	fmt.Fprintf(&builder, "| Judge errors | %d | %d | %d | %d | |\n\n",
+		recent.JudgeErrors, summaryOnly.JudgeErrors, recallOnly.JudgeErrors, combined.JudgeErrors)
 
-	var both, baselineOnly, treatmentOnly, neither int
-	for _, pair := range pairs {
-		switch {
-		case pair.BaselineCorrect && pair.TreatmentCorrect:
-			both++
-		case pair.BaselineCorrect && !pair.TreatmentCorrect:
-			baselineOnly++
-		case !pair.BaselineCorrect && pair.TreatmentCorrect:
-			treatmentOnly++
-		default:
-			neither++
-		}
+	fmt.Fprintf(&builder, "## Paired outcomes vs recent-only\n\n")
+	fmt.Fprintf(&builder, "| Arm | Improved | Regressed | Both correct | Both wrong |\n")
+	fmt.Fprintf(&builder, "|---|---:|---:|---:|---:|\n")
+	for _, condition := range []LongConversationCondition{
+		ConditionSummaryOnly,
+		ConditionRecallOnly,
+		ConditionSummaryAndRecall,
+	} {
+		outcomes := countLongConversationOutcomes(pairs, condition)
+		fmt.Fprintf(&builder, "| %s | %d | %d | %d | %d |\n",
+			longConversationConditionLabel(condition),
+			outcomes.improved, outcomes.regressed, outcomes.bothCorrect, outcomes.bothWrong)
 	}
-	fmt.Fprintf(&builder, "## Paired outcomes\n\n")
-	fmt.Fprintf(&builder, "| Outcome | Probes |\n|---|---:|\n")
-	fmt.Fprintf(&builder, "| Both correct | %d |\n", both)
-	fmt.Fprintf(&builder, "| Recent only correct, summary/recall wrong | %d |\n", baselineOnly)
-	fmt.Fprintf(&builder, "| Recent only wrong, summary/recall correct | %d |\n", treatmentOnly)
-	fmt.Fprintf(&builder, "| Both wrong | %d |\n\n", neither)
+	fmt.Fprintf(&builder, "\n")
 
 	fmt.Fprintf(&builder, "## Context coverage\n\n")
 	fmt.Fprintf(&builder, "| Check | Probes |\n|---|---:|\n")
@@ -628,9 +657,15 @@ func BuildLongConversationReport(meta LongConversationReportMetadata) string {
 		if result.JudgeError != "" {
 			answer = "JUDGE ERROR: " + result.JudgeError
 		}
-		summaryCell, recallCell := yesNo(result.SummaryContainsFact), yesNo(result.RecallContainsFact)
-		if result.Condition == string(ConditionRecentOnly) {
-			summaryCell, recallCell = "n/a", "n/a"
+		summaryCell, recallCell := "n/a", "n/a"
+		switch result.Condition {
+		case string(ConditionSummaryOnly):
+			summaryCell = yesNo(result.SummaryContainsFact)
+		case string(ConditionRecallOnly):
+			recallCell = yesNo(result.RecallContainsFact)
+		case string(ConditionSummaryAndRecall):
+			summaryCell = yesNo(result.SummaryContainsFact)
+			recallCell = yesNo(result.RecallContainsFact)
 		}
 		fmt.Fprintf(&builder, "| %s | %s | %s | %s | %s | %s | %d | %.2f | %d | %s |\n",
 			result.ConversationKey,
@@ -653,6 +688,8 @@ func BuildLongConversationReport(meta LongConversationReportMetadata) string {
 	fmt.Fprintf(&builder, "- The summary is produced by the production summary prompt and service. Older\n")
 	fmt.Fprintf(&builder, "  messages are embedded with the configured embedding model and recalled by\n")
 	fmt.Fprintf(&builder, "  vector similarity, matching the production path.\n")
+	fmt.Fprintf(&builder, "- The single-component arms omit one input but still use the production block\n")
+	fmt.Fprintf(&builder, "  builder, so this is an input ablation, not a separate prompt.\n")
 	fmt.Fprintf(&builder, "- Literal fact-term containment is a deterministic substring check against the\n")
 	fmt.Fprintf(&builder, "  expected fact terms, ignoring terms that already appear in the question so\n")
 	fmt.Fprintf(&builder, "  echoing the question cannot count as recall; it does not replace the judge.\n")
@@ -662,13 +699,41 @@ func BuildLongConversationReport(meta LongConversationReportMetadata) string {
 	fmt.Fprintf(&builder, "  quality proof.\n\n")
 
 	fmt.Fprintf(&builder, "## Limitations\n\n")
-	fmt.Fprintf(&builder, "- Small synthetic sample (%d probes); treat the delta as directional.\n", len(pairs))
+	fmt.Fprintf(&builder, "- Small synthetic sample (%d probes); each arm has one generation per probe.\n", len(pairs))
+	fmt.Fprintf(&builder, "- The exact accuracy is stochastic across runs; treat small differences between\n")
+	fmt.Fprintf(&builder, "  arms as directional, not as a stable ranking.\n")
 	fmt.Fprintf(&builder, "- Self-judge bias is not measured; no human labels exist for this set.\n")
 	fmt.Fprintf(&builder, "- The corpus covers direct old-fact recall, not long-horizon synthesis or\n")
 	fmt.Fprintf(&builder, "  emotional continuity.\n")
 	fmt.Fprintf(&builder, "- Summary and recall quality depend on the configured models; results are not\n")
 	fmt.Fprintf(&builder, "  portable across providers.\n")
 	return builder.String()
+}
+
+type longConversationOutcomes struct {
+	improved    int
+	regressed   int
+	bothCorrect int
+	bothWrong   int
+}
+
+func countLongConversationOutcomes(pairs []LongConversationPair, arm LongConversationCondition) longConversationOutcomes {
+	var outcomes longConversationOutcomes
+	for _, pair := range pairs {
+		baseline := pair.Correct[string(ConditionRecentOnly)]
+		current := pair.Correct[string(arm)]
+		switch {
+		case baseline && current:
+			outcomes.bothCorrect++
+		case !baseline && current:
+			outcomes.improved++
+		case baseline && !current:
+			outcomes.regressed++
+		default:
+			outcomes.bothWrong++
+		}
+	}
+	return outcomes
 }
 
 func filterLongConversationCondition(results []LongConversationCaseResult, condition LongConversationCondition) []LongConversationCaseResult {

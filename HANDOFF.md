@@ -1,14 +1,15 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (P4.2 long-conversation quality evaluation)
+Last updated: 2026-12-01 (P4.2 long-conversation summary/recall ablation)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 19 local commits ahead of `origin/main` after the P4.2
-  evaluation commit; not pushed.
-- Latest commit: P4.2 long-conversation quality evaluation (see `git log -1`).
-- Working tree: clean after the P4.2 evaluation commit.
+- Branch: `main`, 20 local commits ahead of `origin/main` after the P4.2
+  ablation commit; not pushed.
+- Latest commit: P4.2 long-conversation summary/recall ablation (see
+  `git log -1`).
+- Working tree: clean after the P4.2 ablation commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -109,16 +110,20 @@ Last updated: 2026-12-01 (P4.2 long-conversation quality evaluation)
   model-level long-conversation quality evaluation is still pending. See
   `docs/backend/35-conversation-memory.md`.
 - RAG P4.2 long-conversation model-quality evaluation: complete (2026-12-01).
-  8 synthetic conversations, 16 probes. Recent-only old-fact accuracy `0/16`;
-  summary/recall `15/16` (literal fact-term containment `16/16`); hallucination
-  `0/16` in both conditions. The rolling summary covered `16/16` facts and
-  message recall `14/16`, so the run does not isolate recall's marginal value.
-  One probe (LC004/P02) is a candidate judge false negative and is recorded
-  as-is. Two earlier runs scored `16/16`; the exact rate is unstable at `n=16`.
-  Report: `test/eval/reports/long-conversation-quality.md`; method:
+  Two-arm run: recent-only `0/16`; summary/recall `15/16`; literal fact-term
+  containment `16/16`; hallucination `0/16`; summary coverage `16/16`, recall
+  coverage `14/16`. Report: `test/eval/reports/long-conversation-quality.md`.
+- RAG P4.2 summary/recall ablation: complete (2026-12-01). Recent-only `0/16`,
+  summary-only `15/16`, recall-only `14/16`, summary/recall `16/16`; summary
+  coverage `16/16`, recall coverage `14/16`. Combined is the only arm with zero
+  observed misses and zero hallucination. Summary-only's single miss is the same
+  candidate judge false negative (LC004/P02); recall-only's two misses are
+  retrieval misses (LC001/P01 and P02). One generation per arm at `n=16`, so the
+  component ordering is directional. Report:
+  `test/eval/reports/long-conversation-ablation.md`; method:
   `docs/backend/36-long-conversation-quality-evaluation.md`.
-- Next backend implementation task: P4.2 summary-only vs recall-only ablation,
-  followed by the graph go/no-go diagnostic.
+- Next backend implementation task: P4.2 graph go/no-go diagnostic on
+  cross-entry failures.
 
 ## Phase progression
 
@@ -142,7 +147,7 @@ Last updated: 2026-12-01 (P4.2 long-conversation quality evaluation)
 | RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
 | RAG P3.3 - Deployment readiness | Engineering complete | Parity compose, migration gate, healthcheck, backup/restore, rollback, scans, incident ownership; hosted dashboard external. |
 | RAG P4.1 - Product depth | Complete | Citations, feedback, conversation memory; deterministic coverage and staging backfill done. |
-| RAG P4.2 - Advanced research | In progress | Long-conversation model-quality evaluation complete; summary/recall ablation and graph/personalization experiments pending. |
+| RAG P4.2 - Advanced research | In progress | Long-conversation evaluation and summary/recall ablation complete; graph/personalization experiments pending. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -602,8 +607,7 @@ Required local staging values:
 ## Next steps
 
 1. Continue P4.2 from `docs/backend/22-rag-production-readiness-roadmap.md`:
-   add a summary-only vs recall-only long-conversation ablation, then run the
-   graph go/no-go diagnostic on cross-entry failures. Deploy the hosted staging
+   run the graph go/no-go diagnostic on cross-entry failures. Deploy the hosted staging
    dashboard and complete external legal/privacy/security review before public
    beta. Add a long-journal generation dataset before claiming an answer-quality
    gain from P2.2/P2.3. No prompt or retrieval optimization should be evaluated

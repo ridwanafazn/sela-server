@@ -5,9 +5,9 @@ Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
 P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
 delivered on 2026-11-24; human labels were accepted as-is on 2026-12-01.
 P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented.
-The P4.2 long-conversation model-quality evaluation is complete on a small
-synthetic set; other P4.2 experiments remain. Hosted staging/external review
-gates remain open.
+The P4.2 long-conversation model-quality evaluation and summary/recall ablation
+are complete on a small synthetic set; other P4.2 experiments remain. Hosted
+staging/external review gates remain open.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -1132,8 +1132,8 @@ Decision/design documents: `docs/backend/33-companion-citations.md` and
 
 ### P4.2 - Advanced RAG Research
 
-Status: Long-conversation model-quality evaluation complete (2026-12-01). Other
-P4.2 experiments remain pending.
+Status: Long-conversation model-quality evaluation and summary/recall ablation
+complete (2026-12-01). Other P4.2 experiments remain pending.
 
 **Objective:** Explore higher-depth techniques only where evidence supports them.
 
@@ -1142,10 +1142,11 @@ P4.2 experiments remain pending.
 - [x] Long-conversation model-quality evaluation: 16 synthetic probes across 8
   conversations. Recent-only old-fact accuracy `0/16`; summary/recall `15/16`
   (literal fact-term containment `16/16`); hallucination `0/16` in both
-  conditions. The rolling summary covered `16/16` facts and recall `14/16`, so
-  the run does not isolate recall's marginal value. See
-  `docs/backend/36-long-conversation-quality-evaluation.md`.
-- [ ] Summary-only vs recall-only ablation for long conversations.
+  conditions. See `docs/backend/36-long-conversation-quality-evaluation.md`.
+- [x] Summary-only vs recall-only ablation: recent-only `0/16`, summary-only
+  `15/16`, recall-only `14/16`, summary/recall `16/16`; summary coverage
+  `16/16`, recall coverage `14/16`. Combined was the only arm with zero observed
+  misses and zero hallucination. One generation per arm; directional.
 - Temporal or memory graph experiment:
   - does multi-hop retrieval improve long-term pattern questions?
 - Personalization experiment:
@@ -1313,7 +1314,9 @@ hosted staging dashboard, external legal/privacy/security review, and
 CGO-enabled race run remain environment gates. P4.2 (advanced RAG research)
 continues. It SHOULD contain:
 
-- [ ] Summary-only vs recall-only long-conversation ablation.
+- [x] Summary-only vs recall-only long-conversation ablation: `0/16`,
+  `15/16`, `14/16`, `16/16` across recent-only, summary-only, recall-only, and
+  combined; summary coverage `16/16`, recall coverage `14/16`.
 - [ ] Temporal/memory graph experiment with a hypothesis and metric.
 - [ ] Personalization experiment using memory hybrid and recency.
 - [ ] Fine-tuning vs prompt v2 experiment.
@@ -1355,3 +1358,4 @@ without the P1 baselines.
 | 2026-12-01 | P4.1b Companion feedback implemented: helpful/source-correct feedback, migration 24, append-only storage, export CLI, metrics, and integration tests. See `docs/backend/34-companion-feedback.md`. |
 | 2026-12-01 | P4.1c conversation memory implemented: rolling summary, message embeddings, async jobs, bounded prompt context, staging backfill, and deterministic coverage evaluation. See `docs/backend/35-conversation-memory.md`. |
 | 2026-12-01 | P4.2 long-conversation model-quality evaluation completed: 8 synthetic conversations, 16 probes, recent-only `0/16` vs summary/recall `15/16`, literal containment `16/16`, hallucination `0/16`; summary covered `16/16`, recall `14/16`. See `docs/backend/36-long-conversation-quality-evaluation.md`. |
+| 2026-12-01 | P4.2 four-arm ablation completed: recent-only `0/16`, summary-only `15/16`, recall-only `14/16`, summary/recall `16/16`; combined was the only arm with zero observed misses and zero hallucination. Report: `test/eval/reports/long-conversation-ablation.md`. |

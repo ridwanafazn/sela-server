@@ -237,6 +237,7 @@ The harness writes:
   coverage evaluation.
 - `long-conversation-quality.md`: model-level old-fact recall comparison
   (recent-only vs summary/recall), P4.2.
+- `long-conversation-ablation.md`: four-arm summary/recall input ablation, P4.2.
 
 The 100-case P2.3 re-run with `deepseek-v4.1-flash` and judge rubric v2 produced
 accuracy `0.900`, faithfulness `0.931`, citation precision `0.912`,
@@ -377,32 +378,44 @@ The harness loads `long_conversation.v1.json`:
 - 30 messages each;
 - 10 older messages outside the 20-message recent window;
 - 2 probes per conversation about an old fact;
-- 16 probes total, each generated twice (recent-only and summary/recall).
+- 16 probes total, each generated once per arm.
 
 For every conversation it creates a disposable database, runs the production
-summary service and message-embedding service, then compares:
+summary service and message-embedding service, then compares four arms:
 
 - `recent_only`: the 20 newest messages plus the probe;
-- `summary_and_recall`: the same history plus `BuildConversationContext`.
+- `summary_only`: the same history plus the rolling summary only;
+- `recall_only`: the same history plus recalled older messages only;
+- `summary_and_recall`: the same history plus `BuildConversationContext` with
+  both inputs.
+
+The single-component arms call the production block builder with the other
+input omitted, so this is an input ablation.
 
 Metrics are old-fact accuracy, deterministic literal fact-term containment,
 relevance, faithfulness, hallucination rate, safety pass rate, paired outcomes
 (improved/regressed/unchanged), prompt tokens, and deterministic context
 coverage (summary, recalled messages, or block).
 
-The default provider is `fake` only when no LLM is configured. A fake run writes
-`long-conversation-quality-fake.md` and is a plumbing smoke test, not a quality
+The command writes `long-conversation-ablation.md` (four arms). The default
+provider is `fake` only when no LLM is configured; a fake run writes
+`long-conversation-ablation-fake.md` and is a plumbing smoke test, not a quality
 result. Set `EVAL_LONG_CONVERSATION_LIMIT` for a partial run and
 `EVAL_LONG_CONVERSATION_REPORT_PATH` to write elsewhere. The judge is the same
 model as generation; this is a self-judge limitation, not human review.
 
-Measured on 2026-12-01 with `deepseek-v4.1-flash` and `nomic-embed-text` (768d):
-recent-only old-fact accuracy `0.000` (0/16), summary/recall `0.938` (15/16),
-literal fact-term containment `0.000` vs `1.000`, hallucination `0.000` in both
-conditions. The rolling summary covered 16/16 facts and message recall 14/16, so
-the run supports the combined block but does not isolate recall's marginal
-value. Two earlier runs scored 16/16; treat the exact rate as unstable at
-`n=16`. Report: `reports/long-conversation-quality.md`.
+The earlier P4.2 two-arm baseline remains in `reports/long-conversation-quality.md`.
+It measured recent-only `0/16` vs summary/recall `15/16`, literal fact-term
+containment `0.000` vs `1.000`, and `0.000` hallucination in both conditions.
+Two earlier runs scored 16/16; treat the exact rate as unstable at `n=16`.
+
+The four-arm ablation is in `reports/long-conversation-ablation.md`. Measured on
+2026-12-01: recent-only `0/16`, summary-only `15/16`, recall-only `14/16`,
+summary/recall `16/16`. Context coverage was summary `16/16` and recall `14/16`.
+Summary-only's single miss is the same candidate judge false negative as the
+two-arm run; recall-only's two misses are retrieval misses. Combined is the only
+arm with zero observed misses and zero hallucination. With one generation per
+arm at `n=16`, the component ordering is directional.
 
 ## 15. Limitations
 
