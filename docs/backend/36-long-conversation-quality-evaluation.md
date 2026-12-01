@@ -191,7 +191,9 @@ Report: `test/eval/reports/long-conversation-quality.md`.
 2. Add a small blind human review sample before claiming judge reliability.
 3. If recall quality is the bottleneck, test a recall-specific dataset with
    details that summaries tend to omit.
-4. Run the P4.2 graph go/no-go diagnostic on cross-entry failures.
+4. The P4.2 graph diagnostic is complete with a no-go; see
+   `docs/backend/37-graph-go-no-go.md`. Revisit only if a larger cross-entry set
+   shows relational failures.
 
 Do not claim model quality from the deterministic P4.1c coverage test or the
 fake-provider smoke run.

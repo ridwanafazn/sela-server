@@ -417,7 +417,35 @@ two-arm run; recall-only's two misses are retrieval misses. Combined is the only
 arm with zero observed misses and zero hallucination. With one generation per
 arm at `n=16`, the component ordering is directional.
 
-## 15. Limitations
+## 15. Running the P4.2 graph go/no-go diagnostic
+
+This diagnostic asks whether cross-entry failures justify a graph. It does not
+build one.
+
+```powershell
+docker compose up -d postgres
+$env:GRAPH_DIAGNOSTIC = "1"
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+go test -count=1 -tags=integration -run '^TestGraphDiagnostic$' ./test/eval -v -timeout 30m
+```
+
+It labels each of the 12 v1 `cross_entry` queries as `relational` or
+`aggregation` in `graph_diagnostic.v1.json`, measures expected-source coverage
+and generation accuracy, and applies a pre-registered three-part rule. The
+report is `reports/graph-diagnostic.md`; a fake run writes
+`graph-diagnostic-fake.md` and cannot overwrite the quality report. Decision
+document: `docs/backend/37-graph-go-no-go.md`.
+
+Measured on 2026-12-01: full coverage `7/12`, mean source recall `0.806`,
+generation accuracy `0.917`, relational coverage misses `3/8`, and relational
+accuracy `1.000`. The decision is **no-go**: relational accuracy did not fall
+below the pre-registered `0.80` threshold. Q048 is a relational hallucination
+despite a correct answer; Q052 is the clearest aggregation retrieval gap.
+Revisit after the cross-entry set is expanded, not by assuming a graph helps.
+
+## 16. Limitations
 
 - The dataset is synthetic; it does not represent every user's writing style.
 - It is not clinically reviewed.
@@ -449,3 +477,6 @@ arm at `n=16`, the component ordering is directional.
   It measures direct old-fact recall, not long-horizon synthesis, emotional
   continuity, or real-user writing style. The judge is the same model as
   generation, so the result is directional until human review.
+- The graph diagnostic uses 12 synthetic cross-entry queries with manual shape
+  labels. A no-go decision says the current evidence does not justify a graph;
+  it does not prove a graph would fail.

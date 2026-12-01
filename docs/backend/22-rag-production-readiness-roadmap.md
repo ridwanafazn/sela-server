@@ -5,9 +5,10 @@ Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
 P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
 delivered on 2026-11-24; human labels were accepted as-is on 2026-12-01.
 P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented.
-The P4.2 long-conversation model-quality evaluation and summary/recall ablation
-are complete on a small synthetic set; other P4.2 experiments remain. Hosted
-staging/external review gates remain open.
+The P4.2 long-conversation evaluation, summary/recall ablation, and graph
+go/no-go diagnostic are complete on small synthetic sets; the graph decision is
+no-go. Other P4.2 experiments remain. Hosted staging/external review gates remain
+open.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -1132,8 +1133,8 @@ Decision/design documents: `docs/backend/33-companion-citations.md` and
 
 ### P4.2 - Advanced RAG Research
 
-Status: Long-conversation model-quality evaluation and summary/recall ablation
-complete (2026-12-01). Other P4.2 experiments remain pending.
+Status: Long-conversation evaluation, summary/recall ablation, and graph go/no-go
+diagnostic complete (2026-12-01). Other P4.2 experiments remain pending.
 
 **Objective:** Explore higher-depth techniques only where evidence supports them.
 
@@ -1147,8 +1148,14 @@ complete (2026-12-01). Other P4.2 experiments remain pending.
   `15/16`, recall-only `14/16`, summary/recall `16/16`; summary coverage
   `16/16`, recall coverage `14/16`. Combined was the only arm with zero observed
   misses and zero hallucination. One generation per arm; directional.
-- Temporal or memory graph experiment:
-  - does multi-hop retrieval improve long-term pattern questions?
+- [x] Graph go/no-go diagnostic: **no-go** on the current evidence. Full source
+  coverage `7/12`, mean source recall `0.806`, relational coverage misses `3/8`,
+  but relational accuracy `1.000` (threshold `< 0.80` not met). Q048 is a
+  relational hallucination despite a correct answer; Q052 is an aggregation
+  retrieval gap. See `docs/backend/37-graph-go-no-go.md`.
+- [ ] Temporal or memory graph experiment (gated): build only after a larger
+  cross-entry set shows relational coverage misses and sub-0.80 relational
+  accuracy. Does multi-hop retrieval improve long-term pattern questions?
 - Personalization experiment:
   - does memory hybrid plus recency improve relevance?
 - Fine-tuning vs prompt v2 experiment for tone and style.
@@ -1273,7 +1280,9 @@ Parallelization notes:
   small model-level old-fact evaluation: recent-only `0/16` vs summary/recall
   `15/16`, hallucination `0/16`, self-judged and synthetic. See
   `docs/backend/36-long-conversation-quality-evaluation.md`.
-- [ ] Advanced experiments have go/no-go results.
+- [ ] Advanced experiments have go/no-go results. The graph diagnostic is
+  complete with a no-go; personalization, fine-tuning, and multimodal
+  experiments remain.
 
 ## 12. Non-Goals and Anti-Patterns
 
@@ -1317,7 +1326,11 @@ continues. It SHOULD contain:
 - [x] Summary-only vs recall-only long-conversation ablation: `0/16`,
   `15/16`, `14/16`, `16/16` across recent-only, summary-only, recall-only, and
   combined; summary coverage `16/16`, recall coverage `14/16`.
-- [ ] Temporal/memory graph experiment with a hypothesis and metric.
+- [x] Graph go/no-go diagnostic: no-go on the current evidence; relational
+  accuracy `1.000` despite `3/8` relational coverage misses. See
+  `docs/backend/37-graph-go-no-go.md`.
+- [ ] Temporal/memory graph experiment with a hypothesis and metric, gated on a
+  larger cross-entry set showing relational failures.
 - [ ] Personalization experiment using memory hybrid and recency.
 - [ ] Fine-tuning vs prompt v2 experiment.
 - [x] Long-conversation model-quality evaluation: recent-only `0/16` vs
@@ -1359,3 +1372,4 @@ without the P1 baselines.
 | 2026-12-01 | P4.1c conversation memory implemented: rolling summary, message embeddings, async jobs, bounded prompt context, staging backfill, and deterministic coverage evaluation. See `docs/backend/35-conversation-memory.md`. |
 | 2026-12-01 | P4.2 long-conversation model-quality evaluation completed: 8 synthetic conversations, 16 probes, recent-only `0/16` vs summary/recall `15/16`, literal containment `16/16`, hallucination `0/16`; summary covered `16/16`, recall `14/16`. See `docs/backend/36-long-conversation-quality-evaluation.md`. |
 | 2026-12-01 | P4.2 four-arm ablation completed: recent-only `0/16`, summary-only `15/16`, recall-only `14/16`, summary/recall `16/16`; combined was the only arm with zero observed misses and zero hallucination. Report: `test/eval/reports/long-conversation-ablation.md`. |
+| 2026-12-01 | P4.2 graph go/no-go diagnostic completed: no-go. Coverage `7/12`, mean source recall `0.806`, relational coverage misses `3/8`, relational accuracy `1.000`. One relational hallucination (Q048) and one aggregation accuracy failure (Q052). See `docs/backend/37-graph-go-no-go.md`. |

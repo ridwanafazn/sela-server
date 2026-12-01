@@ -24,9 +24,11 @@ RAG production readiness is tracked in
 `docs/backend/22-rag-production-readiness-roadmap.md`. P0–P3 engineering work
 and P4.1 (citations, feedback, conversation memory) are complete. P4.2
 long-conversation model-quality evaluation and the summary/recall ablation are
-complete; graph and personalization experiments remain. The component audit is
-in `docs/backend/21-rag-architecture-and-assessment.md`; the long-conversation
-result is in `docs/backend/36-long-conversation-quality-evaluation.md`.
+complete; the graph diagnostic is a documented no-go, and personalization
+remains. The component audit is in
+`docs/backend/21-rag-architecture-and-assessment.md`; the long-conversation
+result is in `docs/backend/36-long-conversation-quality-evaluation.md`; the graph
+decision is in `docs/backend/37-graph-go-no-go.md`.
 
 The pre-beta sequence is updated by the 2026-11-21 product vision decisions:
 

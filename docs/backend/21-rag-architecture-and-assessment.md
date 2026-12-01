@@ -397,6 +397,10 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
   recall-only `14/16`, and summary/recall `16/16`. Combined was the only arm
   with zero observed misses and zero hallucination. The synthetic set is small
   and self-judged, so the component ordering is directional.
+- The P4.2 graph diagnostic is a **no-go** on the current evidence: relational
+  accuracy was `8/8` even with `3/8` relational coverage misses. Q048 still
+  hallucinated despite a correct answer, and Q052 exposed aggregation retrieval
+  gaps. See `docs/backend/37-graph-go-no-go.md`.
 - Unified search is full-text only.
 
 ### 8.4 Research and evaluation gaps

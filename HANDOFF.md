@@ -1,15 +1,14 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (P4.2 long-conversation summary/recall ablation)
+Last updated: 2026-12-01 (P4.2 graph go/no-go diagnostic)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 20 local commits ahead of `origin/main` after the P4.2
-  ablation commit; not pushed.
-- Latest commit: P4.2 long-conversation summary/recall ablation (see
-  `git log -1`).
-- Working tree: clean after the P4.2 ablation commit.
+- Branch: `main`, 21 local commits ahead of `origin/main` after the P4.2 graph
+  diagnostic commit; not pushed.
+- Latest commit: P4.2 graph go/no-go diagnostic (see `git log -1`).
+- Working tree: clean after the P4.2 graph diagnostic commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -122,8 +121,18 @@ Last updated: 2026-12-01 (P4.2 long-conversation summary/recall ablation)
   component ordering is directional. Report:
   `test/eval/reports/long-conversation-ablation.md`; method:
   `docs/backend/36-long-conversation-quality-evaluation.md`.
-- Next backend implementation task: P4.2 graph go/no-go diagnostic on
-  cross-entry failures.
+- RAG P4.2 graph go/no-go diagnostic: complete (2026-12-01). Decision: **no-go**.
+  12 cross-entry queries, 8 relational and 4 aggregation. Full source coverage
+  `7/12`, mean source recall `0.806`, relational coverage misses `3/8`, but
+  relational accuracy `1.000` (the pre-registered `< 0.80` condition failed).
+  Q048 is a relational hallucination despite a correct answer; Q052 is the
+  clearest aggregation retrieval gap. Report:
+  `test/eval/reports/graph-diagnostic.md`; decision:
+  `docs/backend/37-graph-go-no-go.md`.
+- Next backend implementation task: expand cross-entry retrieval coverage and
+  run the P4.2 personalization experiment. Do not build a graph unless a larger
+  cross-entry set shows relational coverage misses and sub-0.80 relational
+  accuracy.
 
 ## Phase progression
 
@@ -147,7 +156,7 @@ Last updated: 2026-12-01 (P4.2 long-conversation summary/recall ablation)
 | RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
 | RAG P3.3 - Deployment readiness | Engineering complete | Parity compose, migration gate, healthcheck, backup/restore, rollback, scans, incident ownership; hosted dashboard external. |
 | RAG P4.1 - Product depth | Complete | Citations, feedback, conversation memory; deterministic coverage and staging backfill done. |
-| RAG P4.2 - Advanced research | In progress | Long-conversation evaluation and summary/recall ablation complete; graph/personalization experiments pending. |
+| RAG P4.2 - Advanced research | In progress | Long-conversation evaluation and ablation complete; graph diagnostic no-go; personalization/fine-tuning pending. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -607,7 +616,8 @@ Required local staging values:
 ## Next steps
 
 1. Continue P4.2 from `docs/backend/22-rag-production-readiness-roadmap.md`:
-   run the graph go/no-go diagnostic on cross-entry failures. Deploy the hosted staging
+   expand cross-entry retrieval coverage and run the personalization experiment.
+   Do not build a graph; the diagnostic is a documented no-go. Deploy the hosted staging
    dashboard and complete external legal/privacy/security review before public
    beta. Add a long-journal generation dataset before claiming an answer-quality
    gain from P2.2/P2.3. No prompt or retrieval optimization should be evaluated
@@ -689,6 +699,7 @@ Required local staging values:
 - `docs/backend/19-journal-analysis.md`
 - `docs/backend/20-phase-4b.md`
 - `docs/backend/36-long-conversation-quality-evaluation.md`
+- `docs/backend/37-graph-go-no-go.md`
 - `scripts/staging-preflight.ps1`
 - `docs/backend/09-safety-evaluation-cost.md`
 - `docs/shared/openapi.yaml`

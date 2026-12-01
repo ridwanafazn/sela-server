@@ -42,6 +42,33 @@ All notable backend changes are recorded here.
   directional.
 - Exact accuracy was unstable across repeated runs (`15/16` and `16/16`).
 
+## Unreleased — RAG P4.2 graph go/no-go diagnostic — 2026-12-01
+
+### Added
+
+- Manual `relational` / `aggregation` annotation for the 12 v1 `cross_entry`
+  queries in `test/eval/graph_diagnostic.v1.json`.
+- Diagnostic harness that measures expected-source coverage and generation
+  accuracy, then applies a pre-registered three-part go/no-go rule.
+
+### Result
+
+- **No-go.** Relational share `8/12` and relational coverage-miss rate `3/8`
+  passed, but relational accuracy was `1.000`, above the required `< 0.80`.
+- Full source coverage `7/12`; mean source recall `0.806`; overall generation
+  accuracy `0.917`.
+- Q048 is a relational hallucination despite a correct answer; Q052 is the
+  clearest aggregation retrieval gap (`1/4` expected sources).
+- Report: `test/eval/reports/graph-diagnostic.md`; decision:
+  `docs/backend/37-graph-go-no-go.md`.
+
+### Limitations
+
+- Twelve synthetic queries with manual shape labels and one generation per
+  query; accuracy can mask a hallucination.
+- A no-go says the current evidence does not justify a graph, not that a graph
+  would fail.
+
 ## Unreleased — RAG P0.1 privacy fail-closed — 2026-11-22
 
 ### Changed

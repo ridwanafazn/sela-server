@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-01",
+  "description": "Manual shape annotation for the v1 cross_entry queries. Relational means the answer depends on linking facts or effects across entries. Aggregation means the answer lists or summarizes independent facts. This annotation is used only for the P4.2 graph go/no-go diagnostic.",
+  "queries": [
+    {
+      "key": "Q043",
+      "shape": "relational",
+      "reason": "Links work deadlines, tension, night waking, and sleep quality across four entries."
+    },
+    {
+      "key": "Q044",
+      "shape": "relational",
+      "reason": "Links a morning walk to a change in mood and focus."
+    },
+    {
+      "key": "Q045",
+      "shape": "relational",
+      "reason": "Synthesizes a stress pattern across work hours, sleep, and cancelled social plans."
+    },
+    {
+      "key": "Q046",
+      "shape": "relational",
+      "reason": "Links work deadlines to rest after hours."
+    },
+    {
+      "key": "Q047",
+      "shape": "aggregation",
+      "reason": "Lists two calming practices; no causal edge is required."
+    },
+    {
+      "key": "Q048",
+      "shape": "relational",
+      "reason": "Links money worry, night anxiety, and budgeting as a coping response."
+    },
+    {
+      "key": "Q049",
+      "shape": "aggregation",
+      "reason": "Summarizes conflict behaviors across entries; the answer does not need a chain of effects."
+    },
+    {
+      "key": "Q050",
+      "shape": "relational",
+      "reason": "Links writing to emotional relief, unblocking, and pride."
+    },
+    {
+      "key": "Q051",
+      "shape": "aggregation",
+      "reason": "Lists social patterns and the effect of reconnecting; no multi-hop chain is required."
+    },
+    {
+      "key": "Q052",
+      "shape": "aggregation",
+      "reason": "Lists self-care actions across entries."
+    },
+    {
+      "key": "Q053",
+      "shape": "relational",
+      "reason": "Links caregiving to both meaning and fatigue."
+    },
+    {
+      "key": "Q054",
+      "shape": "relational",
+      "reason": "Links the desire for challenge and flexibility to considering a job change."
+    }
+  ]
+}
