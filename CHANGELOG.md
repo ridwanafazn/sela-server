@@ -12,8 +12,9 @@ All notable backend changes are recorded here.
 - VPS decision is consistent: wait for IP Dedicated, do not buy NAT for direct
   Caddy TLS, and do not exceed the Rp 50,000/month ceiling without a new budget
   decision.
-- Mobile documentation is refreshed from these backend sources; the mobile
-  repository still has no Git remote configured.
+- Mobile documentation is refreshed from these backend sources. The mobile
+  repository now pushes to `ridwanafazn/sela-intelligence` (the repo name was
+  retained; its docs-only history was overwritten per user instruction).
 
 ### Notes
 

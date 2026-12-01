@@ -693,8 +693,9 @@ Required local staging values:
 ## Known gaps
 
 - Mobile app is in `C:\Users\Ridwan\Git-v2\sela-mobile`. Phase 2–4 on-device
-  scope is code complete; Galaxy A35 validation is partial. The mobile repo has
-  no Git remote configured, so its commits are not pushed.
+  scope is code complete; Galaxy A35 validation is partial. The mobile repo
+  pushes to `https://github.com/ridwanafazn/sela-intelligence.git` (repo name
+  retained) and `main` is up to date.
 - Mobile memory review, insight review, schedule controls, sensitive memory
   consent, editable profile preferences, privacy center, analysis, unified
   search, and offline L1 are implemented. Remaining work is device validation,
