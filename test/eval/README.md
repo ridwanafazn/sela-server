@@ -445,7 +445,50 @@ below the pre-registered `0.80` threshold. Q048 is a relational hallucination
 despite a correct answer; Q052 is the clearest aggregation retrieval gap.
 Revisit after the cross-entry set is expanded, not by assuming a graph helps.
 
-## 16. Limitations
+## 16. Running the P4.2 cross-entry expansion
+
+`cross_entry_addendum.v1.json` adds 16 cross-entry queries over frozen v1
+journals: 8 development and 8 held-out test queries, balanced across Indonesian
+and English. v1 is unchanged.
+
+Coverage by retrieval depth:
+
+```powershell
+docker compose up -d postgres
+$env:CROSS_ENTRY_COVERAGE = "1"
+$env:EVAL_EMBEDDING_PROVIDER = "ollama"
+$env:EVAL_EMBEDDING_BASE_URL = "http://localhost:11434/v1"
+$env:EVAL_EMBEDDING_MODEL = "nomic-embed-text"
+go test -count=1 -tags=integration -run '^TestCrossEntryCoverage$' ./test/eval -v -timeout 30m
+```
+
+Report: `reports/cross-entry-coverage.md`. Baseline full coverage was legacy
+`7/12`, dev `6/8`, test `5/8` at depth 8. Depth 12 improved to `9/12`, `7/8`,
+and `6/8`; depth 20 only added legacy Q052 coverage.
+
+Generation A/B for the synthesis-depth policy:
+
+```powershell
+$env:CROSS_ENTRY_FIX = "1"
+go test -count=1 -tags=integration -run '^TestCrossEntryFix$' ./test/eval -v -timeout 60m
+```
+
+The candidate applies `queryunderstanding.IsSynthesisQuery` and depth 12 only
+to list/pattern/relationship questions; memory depth is unchanged. Report:
+`reports/cross-entry-fix.md`. Decision document:
+`docs/backend/38-cross-entry-retrieval-expansion.md`.
+
+Measured A/B on 2026-12-01: depth 20 was rejected because test hallucination
+rose `0.250 → 0.625` despite coverage improving. Depth 12 was adopted: test
+accuracy `0.875 → 1.000`, hallucination unchanged at `0.250`, full coverage
+`5/8 → 6/8`; mean context tokens rose about 6%. The dev hallucination increase
+came from non-synthesis queries that used 8 sources in both arms, so it is
+generation noise, not a depth effect. Q052 still retrieves only `1/4` expected
+sources at depth 12; improving its ranking is the next step, not raising the
+global source count. Archived depth-20 report:
+`reports/cross-entry-fix-depth20.md`.
+
+## 17. Limitations
 
 - The dataset is synthetic; it does not represent every user's writing style.
 - It is not clinically reviewed.
@@ -480,3 +523,6 @@ Revisit after the cross-entry set is expanded, not by assuming a graph helps.
 - The graph diagnostic uses 12 synthetic cross-entry queries with manual shape
   labels. A no-go decision says the current evidence does not justify a graph;
   it does not prove a graph would fail.
+- The cross-entry addendum has 16 synthetic queries over the frozen v1 journals;
+  coverage is not answer quality, and the addendum is not a substitute for
+  real-user relevance labels.

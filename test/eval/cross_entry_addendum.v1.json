@@ -1,0 +1,187 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-01",
+  "description": "Additive cross-entry queries over the frozen v1 journals. The v1 dataset is unchanged. Eight queries are a development split and eight are a held-out test split.",
+  "splits": {
+    "dev": ["Q101", "Q102", "Q103", "Q104", "Q109", "Q110", "Q111", "Q112"],
+    "test": ["Q105", "Q106", "Q107", "Q108", "Q113", "Q114", "Q115", "Q116"]
+  },
+  "queries": [
+    {
+      "key": "Q101",
+      "query": "Apa yang membantu saya tidur lebih nyenyak?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J003", "J015", "J016"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Mengurangi layar sebelum tidur dan menulis hal yang disyukuri membantu tidur; sebelumnya tidur terganggu karena memikirkan presentasi."
+    },
+    {
+      "key": "Q102",
+      "query": "Bagaimana hubungan antara tekanan kerja dan waktu istirahat saya?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J001", "J013", "J017"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Deadline membuat tegang dan sulit tidur, bahkan bekerja sampai malam; user lalu menetapkan batas tidak membuka laptop setelah jam tujuh."
+    },
+    {
+      "key": "Q103",
+      "query": "Apa yang saya lakukan saat merasa kewalahan?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J009", "J016", "J024"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Kadang membatalkan rencana dan menutup diri, tetapi menulis syukur dan bertemu teman lama membantu merasa lebih terhubung."
+    },
+    {
+      "key": "Q104",
+      "query": "Bagaimana perasaan saya tentang merawat ibu?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J008", "J021"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Merasa lelah tetapi bersyukur bisa membantu; kadang merasa tidak punya waktu untuk diri sendiri."
+    },
+    {
+      "key": "Q105",
+      "query": "Apa yang membantu saya merasa lebih terkendali soal uang?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J007", "J022", "J023"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Kecemasan soal tabungan dan uang memunculkan rencana anggaran; membuat anggaran dan memotong langganan membuat user merasa lebih terkendali."
+    },
+    {
+      "key": "Q106",
+      "query": "Apa tanda-tanda saya butuh istirahat dari kerja?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J001", "J013", "J017"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Tegang, sulit tidur, dan bekerja sampai malam; user kemudian menetapkan batas waktu kerja untuk melindungi istirahat."
+    },
+    {
+      "key": "Q107",
+      "query": "Bagaimana menulis memengaruhi perasaan saya?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J006", "J019", "J028"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Menulis membuat lebih lega, membantu saat macet, dan memberi rasa bangga ketika cerita selesai."
+    },
+    {
+      "key": "Q108",
+      "query": "Apa yang membuat rutinitas pagi saya bertahan?",
+      "language": "id",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J002", "J004", "J027"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Jalan pagi membuat pikiran lebih tenang dan fokus membaik; rutinitas jalan pagi dan menulis membuat hari lebih teratur."
+    },
+    {
+      "key": "Q109",
+      "query": "What helps me rest better?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J031", "J043", "J044"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "A consistent bedtime, gratitude before bed, and protecting evenings from work messages all help the user rest."
+    },
+    {
+      "key": "Q110",
+      "query": "How does work pressure affect my evenings?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J032", "J037", "J044"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Work pressure lingers after hours; the user stopped checking work messages after 7 pm and is considering more flexible work."
+    },
+    {
+      "key": "Q111",
+      "query": "What do I do when I feel overwhelmed socially?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J034", "J039", "J041"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "The user cancels plans and withdraws when overwhelmed or criticized; reconnecting with an old friend helps them feel less alone."
+    },
+    {
+      "key": "Q112",
+      "query": "How do I feel about caregiving?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J035", "J045"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Caregiving feels meaningful but tiring; a family visit was warm but also draining."
+    },
+    {
+      "key": "Q113",
+      "query": "What helps me feel calmer after a hard day?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J042", "J043", "J044"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Writing helps process emotions, gratitude before bed feels calming, and stopping work messages after 7 pm protects the evening."
+    },
+    {
+      "key": "Q114",
+      "query": "How does running affect my confidence?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J030", "J038"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Signing up for a half marathon built a training goal; running five kilometers without stopping made the user feel more confident."
+    },
+    {
+      "key": "Q115",
+      "query": "What patterns show up when I withdraw?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J034", "J039", "J041"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "The user cancels plans when overwhelmed and withdraws when criticized; reconnecting with an old friend helps them feel less alone."
+    },
+    {
+      "key": "Q116",
+      "query": "How do I protect my rest from work?",
+      "language": "en",
+      "category": "cross_entry",
+      "expected_journal_keys": ["J031", "J032", "J044"],
+      "expected_memory_keys": [],
+      "answerable": true,
+      "requires_sensitive_consent": false,
+      "reference_answer": "Work pressure lingers after hours, so the user keeps a consistent bedtime and stops checking work messages after 7 pm."
+    }
+  ]
+}

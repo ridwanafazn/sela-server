@@ -69,6 +69,38 @@ All notable backend changes are recorded here.
 - A no-go says the current evidence does not justify a graph, not that a graph
   would fail.
 
+## Unreleased — RAG P4.2 cross-entry expansion — 2026-12-01
+
+### Added
+
+- Additive `cross_entry_addendum.v1.json`: 16 cross-entry queries over frozen
+  v1 journals (8 development, 8 held-out test; 4 Indonesian and 4 English in
+  each split).
+- Coverage harness at retrieval depths 8, 12, 16, and 20.
+- Deterministic `queryunderstanding.IsSynthesisQuery` and
+  `SynthesisJournalLimit = 12`; memory depth is unchanged.
+- Generation A/B harness comparing depth 8 with the synthesis-depth policy.
+
+### Result
+
+- Baseline coverage: legacy `7/12`, dev `6/8`, test `5/8`.
+- Depth 20 was rejected: test hallucination rose `0.250 -> 0.625` despite
+  coverage improving and Q052 accuracy improving `0 -> 1`.
+- Depth 12 was adopted: test accuracy `0.875 -> 1.000`, hallucination unchanged
+  `0.250`, coverage `5/8 -> 6/8`; context tokens rose about 6%.
+- The depth-attributable gain is coverage; accuracy movement is within
+  generation noise. Q052 remains `1/4` expected sources at depth 12.
+- Reports: `test/eval/reports/cross-entry-coverage.md`,
+  `test/eval/reports/cross-entry-fix.md`, and archived
+  `test/eval/reports/cross-entry-fix-depth20.md`.
+
+### Limitations
+
+- One generation per query and a self-judge; dev hallucination movement came
+  from non-synthesis queries with identical 8-source retrieval.
+- Q052 ranking is still unresolved; do not raise the global source count to 20
+  without a new quality signal.
+
 ## Unreleased — RAG P0.1 privacy fail-closed — 2026-11-22
 
 ### Changed

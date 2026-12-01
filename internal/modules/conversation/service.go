@@ -497,6 +497,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	case queryunderstanding.IntentEmotion:
 		journalLimit, memoryLimit = 8, 6
 	}
+	if queryunderstanding.IsSynthesisQuery(content) {
+		journalLimit = queryunderstanding.SynthesisJournalLimit
+	}
 
 	var retrieved []journal.RetrievedJournal
 	if allowJournals {

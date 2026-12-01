@@ -23,6 +23,30 @@ func TestClassify(t *testing.T) {
 	}
 }
 
+func TestIsSynthesisQuery(t *testing.T) {
+	tests := []struct {
+		query string
+		want  bool
+	}{
+		{"Apa yang saya lakukan untuk merawat diri saat lelah?", true},
+		{"Bagaimana hubungan antara tidur dan pekerjaan saya?", true},
+		{"Apa tanda-tanda saya butuh istirahat dari kerja?", true},
+		{"What helps me rest better?", true},
+		{"What patterns show up when I withdraw?", true},
+		{"What do I do when I feel overwhelmed socially?", true},
+		{"Apa yang saya tulis tentang lari?", false},
+		{"Apa preferensi komunikasi saya?", false},
+		{"What did I write in September 2026?", false},
+		{"How do work deadlines affect my sleep?", false},
+		{"Apa yang membuat saya macet menulis?", false},
+	}
+	for _, test := range tests {
+		if got := IsSynthesisQuery(test.query); got != test.want {
+			t.Errorf("IsSynthesisQuery(%q) = %t, want %t", test.query, got, test.want)
+		}
+	}
+}
+
 func TestResolveShortFollowUp(t *testing.T) {
 	got := Resolve("kalau itu gimana?", "Apa yang saya tulis tentang tidur?")
 	if got != "Apa yang saya tulis tentang tidur? kalau itu gimana?" {

@@ -1,14 +1,15 @@
 # Session Handoff
 
-Last updated: 2026-12-01 (P4.2 graph go/no-go diagnostic)
+Last updated: 2026-12-01 (P4.2 cross-entry expansion and synthesis depth)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`, 21 local commits ahead of `origin/main` after the P4.2 graph
-  diagnostic commit; not pushed.
-- Latest commit: P4.2 graph go/no-go diagnostic (see `git log -1`).
-- Working tree: clean after the P4.2 graph diagnostic commit.
+- Branch: `main`, 22 local commits ahead of `origin/main` after the P4.2
+  cross-entry expansion commit; not pushed.
+- Latest commit: P4.2 cross-entry expansion and synthesis depth (see
+  `git log -1`).
+- Working tree: clean after the P4.2 cross-entry expansion commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
@@ -129,10 +130,19 @@ Last updated: 2026-12-01 (P4.2 graph go/no-go diagnostic)
   clearest aggregation retrieval gap. Report:
   `test/eval/reports/graph-diagnostic.md`; decision:
   `docs/backend/37-graph-go-no-go.md`.
-- Next backend implementation task: expand cross-entry retrieval coverage and
-  run the P4.2 personalization experiment. Do not build a graph unless a larger
-  cross-entry set shows relational coverage misses and sub-0.80 relational
-  accuracy.
+- RAG P4.2 cross-entry expansion and synthesis depth: complete (2026-12-01).
+  16 additive queries (8 dev, 8 held-out test) over frozen v1 journals; v1 is
+  unchanged. Depth 8 coverage: legacy `7/12`, dev `6/8`, test `5/8`. Depth 12
+  adopted for synthesis queries after test accuracy `0.875 -> 1.000`,
+  hallucination unchanged `0.250`, coverage `5/8 -> 6/8`; mean context tokens
+  rose about 6%. Depth 20 was rejected after test hallucination rose to `0.625`.
+  Q052 remains `1/4` expected sources at depth 12. The depth-20 report is
+  archived as `test/eval/reports/cross-entry-fix-depth20.md`. Decision:
+  `docs/backend/38-cross-entry-retrieval-expansion.md`.
+- Next backend implementation task: improve Q052-style aggregation ranking
+  without raising the global source count, then run the P4.2 personalization
+  experiment. Do not build a graph unless a larger cross-entry set shows
+  relational coverage misses and sub-0.80 relational accuracy.
 
 ## Phase progression
 
@@ -156,7 +166,7 @@ Last updated: 2026-12-01 (P4.2 graph go/no-go diagnostic)
 | RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
 | RAG P3.3 - Deployment readiness | Engineering complete | Parity compose, migration gate, healthcheck, backup/restore, rollback, scans, incident ownership; hosted dashboard external. |
 | RAG P4.1 - Product depth | Complete | Citations, feedback, conversation memory; deterministic coverage and staging backfill done. |
-| RAG P4.2 - Advanced research | In progress | Long-conversation evaluation and ablation complete; graph diagnostic no-go; personalization/fine-tuning pending. |
+| RAG P4.2 - Advanced research | In progress | Long-conversation evaluation, ablation, graph diagnostic, and cross-entry depth fix complete; Q052 ranking and personalization/fine-tuning pending. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -616,8 +626,9 @@ Required local staging values:
 ## Next steps
 
 1. Continue P4.2 from `docs/backend/22-rag-production-readiness-roadmap.md`:
-   expand cross-entry retrieval coverage and run the personalization experiment.
-   Do not build a graph; the diagnostic is a documented no-go. Deploy the hosted staging
+   improve Q052-style aggregation ranking, then run the personalization
+   experiment. Do not build a graph; the diagnostic is a documented no-go.
+   Deploy the hosted staging
    dashboard and complete external legal/privacy/security review before public
    beta. Add a long-journal generation dataset before claiming an answer-quality
    gain from P2.2/P2.3. No prompt or retrieval optimization should be evaluated
@@ -700,6 +711,7 @@ Required local staging values:
 - `docs/backend/20-phase-4b.md`
 - `docs/backend/36-long-conversation-quality-evaluation.md`
 - `docs/backend/37-graph-go-no-go.md`
+- `docs/backend/38-cross-entry-retrieval-expansion.md`
 - `scripts/staging-preflight.ps1`
 - `docs/backend/09-safety-evaluation-cost.md`
 - `docs/shared/openapi.yaml`

@@ -5,10 +5,11 @@ Status: P0 complete. P1.3 engineering complete. P2.1, P2.2, and P2.3 complete.
 P3.1, P3.2, and P3.3 engineering checks complete. Reviewer packet v1.2 was
 delivered on 2026-11-24; human labels were accepted as-is on 2026-12-01.
 P4.1a citations, P4.1b feedback, and P4.1c conversation memory are implemented.
-The P4.2 long-conversation evaluation, summary/recall ablation, and graph
-go/no-go diagnostic are complete on small synthetic sets; the graph decision is
-no-go. Other P4.2 experiments remain. Hosted staging/external review gates remain
-open.
+The P4.2 long-conversation evaluation, summary/recall ablation, graph
+go/no-go diagnostic, and cross-entry expansion are complete on small synthetic
+sets. The graph decision is no-go; synthesis-query depth 12 is adopted for
+coverage. Other P4.2 experiments remain. Hosted staging/external review gates
+remain open.
 Scope: backend `sela-server`.
 
 ## 1. Purpose
@@ -1133,8 +1134,9 @@ Decision/design documents: `docs/backend/33-companion-citations.md` and
 
 ### P4.2 - Advanced RAG Research
 
-Status: Long-conversation evaluation, summary/recall ablation, and graph go/no-go
-diagnostic complete (2026-12-01). Other P4.2 experiments remain pending.
+Status: Long-conversation evaluation, summary/recall ablation, graph go/no-go
+diagnostic, and cross-entry expansion complete (2026-12-01). Depth 12 is adopted
+for synthesis queries; other P4.2 experiments remain pending.
 
 **Objective:** Explore higher-depth techniques only where evidence supports them.
 
@@ -1153,6 +1155,13 @@ diagnostic complete (2026-12-01). Other P4.2 experiments remain pending.
   but relational accuracy `1.000` (threshold `< 0.80` not met). Q048 is a
   relational hallucination despite a correct answer; Q052 is an aggregation
   retrieval gap. See `docs/backend/37-graph-go-no-go.md`.
+- [x] Cross-entry expansion and synthesis depth: 16 additive queries (8 dev, 8
+  held-out test). Depth 8 full coverage was legacy `7/12`, dev `6/8`, test
+  `5/8`; depth 12 adopted for synthesis queries after test accuracy
+  `0.875 -> 1.000`, hallucination unchanged `0.250`, and coverage `5/8 -> 6/8`.
+  Depth 20 was rejected after test hallucination rose to `0.625`. Q052 remains
+  `1/4` sources at depth 12. See
+  `docs/backend/38-cross-entry-retrieval-expansion.md`.
 - [ ] Temporal or memory graph experiment (gated): build only after a larger
   cross-entry set shows relational coverage misses and sub-0.80 relational
   accuracy. Does multi-hop retrieval improve long-term pattern questions?
@@ -1329,6 +1338,9 @@ continues. It SHOULD contain:
 - [x] Graph go/no-go diagnostic: no-go on the current evidence; relational
   accuracy `1.000` despite `3/8` relational coverage misses. See
   `docs/backend/37-graph-go-no-go.md`.
+- [x] Cross-entry expansion and synthesis depth: 16 additive queries; depth 12
+  adopted for synthesis queries, depth 20 rejected on hallucination. See
+  `docs/backend/38-cross-entry-retrieval-expansion.md`.
 - [ ] Temporal/memory graph experiment with a hypothesis and metric, gated on a
   larger cross-entry set showing relational failures.
 - [ ] Personalization experiment using memory hybrid and recency.
@@ -1373,3 +1385,4 @@ without the P1 baselines.
 | 2026-12-01 | P4.2 long-conversation model-quality evaluation completed: 8 synthetic conversations, 16 probes, recent-only `0/16` vs summary/recall `15/16`, literal containment `16/16`, hallucination `0/16`; summary covered `16/16`, recall `14/16`. See `docs/backend/36-long-conversation-quality-evaluation.md`. |
 | 2026-12-01 | P4.2 four-arm ablation completed: recent-only `0/16`, summary-only `15/16`, recall-only `14/16`, summary/recall `16/16`; combined was the only arm with zero observed misses and zero hallucination. Report: `test/eval/reports/long-conversation-ablation.md`. |
 | 2026-12-01 | P4.2 graph go/no-go diagnostic completed: no-go. Coverage `7/12`, mean source recall `0.806`, relational coverage misses `3/8`, relational accuracy `1.000`. One relational hallucination (Q048) and one aggregation accuracy failure (Q052). See `docs/backend/37-graph-go-no-go.md`. |
+| 2026-12-01 | P4.2 cross-entry expansion completed: 16 additive queries (8 dev, 8 test), synthesis depth 12 adopted, depth 20 rejected on test hallucination. Coverage test `5/8 -> 6/8`; Q052 remains `1/4` sources. See `docs/backend/38-cross-entry-retrieval-expansion.md`. |

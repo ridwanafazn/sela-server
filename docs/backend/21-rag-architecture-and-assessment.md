@@ -401,6 +401,11 @@ This is a reasonable position for an MVP. It is not yet production-grade RAG.
   accuracy was `8/8` even with `3/8` relational coverage misses. Q048 still
   hallucinated despite a correct answer, and Q052 exposed aggregation retrieval
   gaps. See `docs/backend/37-graph-go-no-go.md`.
+- P4.2 cross-entry expansion added 16 queries and adopted depth 12 for
+  synthesis questions: test coverage `5/8 -> 6/8`, test hallucination unchanged
+  at `0.250`; depth 20 was rejected after test hallucination rose to `0.625`.
+  Q052 remains `1/4` sources at depth 12. See
+  `docs/backend/38-cross-entry-retrieval-expansion.md`.
 - Unified search is full-text only.
 
 ### 8.4 Research and evaluation gaps

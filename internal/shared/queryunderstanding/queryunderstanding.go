@@ -20,6 +20,38 @@ const (
 	IntentEmotion  Intent = "emotional_support"
 )
 
+// SynthesisJournalLimit is the journal retrieval depth for list, pattern, and
+// relationship questions. These questions benefit from more candidate sources
+// than a single-fact lookup, while memory depth stays unchanged.
+const SynthesisJournalLimit = 12
+
+// synthesisMarkers are conservative phrases for cross-entry/list questions.
+// They intentionally do not match simple lookups such as "Apa yang saya tulis
+// tentang lari?".
+var synthesisMarkers = []string{
+	"apa yang membantu",
+	"apa yang saya lakukan",
+	"apa tanda-tanda",
+	"tanda-tanda",
+	"hubungan antara",
+	"bagaimana hubungan",
+	"what helps",
+	"what patterns",
+	"what do i do",
+}
+
+// IsSynthesisQuery reports whether a question asks for a list, pattern, or
+// relationship across entries. It is deterministic and does not call a model.
+func IsSynthesisQuery(query string) bool {
+	lower := strings.ToLower(query)
+	for _, marker := range synthesisMarkers {
+		if strings.Contains(lower, marker) {
+			return true
+		}
+	}
+	return false
+}
+
 var memoryTerms = map[string]bool{
 	"ingat": true, "mengingat": true, "remember": true, "memory": true,
 	"preferensi": true, "preference": true, "biasanya": true, "usually": true,

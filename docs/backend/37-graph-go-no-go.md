@@ -131,6 +131,9 @@ relational coverage misses and sub-0.80 relational accuracy, or when the product
 adds multi-hop questions whose answers require links absent from retrieved text.
 
 The more immediate cross-entry gap is aggregation retrieval coverage (Q052:
-1/4 expected sources). Expanding the cross-entry dataset and improving ordinary
-retrieval is the lower-cost next step. The graph decision should be rerun after
-that change, not assumed.
+1/4 expected sources). The P4.2 cross-entry expansion added 16 queries and
+adopted synthesis depth 12, improving held-out coverage `5/8 -> 6/8` with no test
+hallucination increase. Q052 remains `1/4`, so ranking/query expansion is still
+the lower-cost next step. See
+`docs/backend/38-cross-entry-retrieval-expansion.md`. The graph decision should
+be rerun after that change, not assumed.
