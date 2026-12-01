@@ -64,7 +64,9 @@ Fill every placeholder. Important values:
 - `JWT_ACCESS_SECRET`, `RATE_LIMIT_SECRET`: independent random 32+ characters.
 - `AI_API_KEY`: OpenRouter key with a spend limit.
 - `EMBEDDING_BASE_URL`: `http://ollama:11434/v1` if using the Ollama profile.
-- `EMAIL_PROVIDER=smtp` and SMTP values for real verification emails.
+- `EMAIL_PROVIDER=smtp` and SMTP values for real verification emails. Keep
+  `SMTP_FROM` as a bare address (for example `no-reply@example.com`); a display
+  name breaks the SMTP envelope.
 - `REQUIRE_EMAIL_VERIFICATION=true`.
 - `SELA_DOMAIN` and `ACME_EMAIL` for Caddy TLS.
 
