@@ -45,7 +45,7 @@ Contract: OpenAPI `1.9.0`, database schema `25`.
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
 | Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
 | Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
-| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35: install, launch, online/offline journal create, sync, Companion citations, helpful/source-correct feedback verified; hosted APK restored session and `/journal-changes` returned `200` from the VPS | Explicit fresh login, conflict UI, notifications, deletion cleanup, memory/insight/privacy/search, text scale still pending |
+| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35 on APK `1.4.1+9`: install, session restore, online/offline journal create, sync, Companion citations/feedback/reply, rename/delete, and Indonesian empty-insight guidance verified; hosted `/journal-changes` returned `200` | Explicit password login, conflict UI, notifications, deletion cleanup, full memory/insight/privacy/search, text scale still pending |
 | Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
 | Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
 | English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
@@ -85,16 +85,20 @@ monitoring, penetration test, and payment/premium decision.
 
 - Phase 2–4 on-device scope is code-complete.
 - Companion displays journal citations and submits helpful/source-correct
-  feedback against the P4.1 backend contract.
+  feedback against the P4.1 backend contract. Rename and delete are available
+  from the Companion header; the chip label updates immediately after rename.
+- Empty insight requests now show Indonesian guidance in the app instead of the
+  backend's English job message.
 - Inter Tight + Inter typography, the final ivory/navy interval icon, and
   Companion markdown rendering are in the mobile repo.
 - A fresh verified account logged in on the Galaxy A35 on 2026-12-02; profile,
-  empty journal state, and Companion reply pass.
-- The release APK now points to
+  empty journal state, and Companion reply pass. APK `1.4.1+9` restored the
+  hosted session after reinstall.
+- The release APK points to
   `https://api.191.222.34.92.sslip.io/api/v1`; session restore succeeded and
-  `/journal-changes` returned `200` from the hosted VPS. Explicit fresh login
+  `/journal-changes` returned `200` from the hosted VPS. Explicit password login
   remains pending.
-- `flutter analyze` clean; `flutter test` 36 passing.
+- `flutter analyze` clean; `flutter test` 38 passing.
 - Remaining external gates: full Android device validation, Play Console, remote
   push, English localization, legal review.
 
@@ -145,5 +149,11 @@ Physical Galaxy A35 (`SM-A356E`, Android 16) partial validation:
 - app remained running with no FATAL logcat entry.
 
 Still pending for full device sign-off: conflict UI, SQLCipher extraction test,
-notifications/reboot, account-deletion local cleanup, memory/insight/privacy/
+notifications/reboot, account-deletion local cleanup, full memory/insight/privacy/
 search/analysis flows, text scale/performance, and long offline queues.
+
+Update 2026-12-02: APK `1.4.1+9` was installed on the same A35 and restored the
+hosted session. Companion rename updated its chip immediately, delete
+soft-deleted the conversation and selected the next one, and an empty weekly
+insight request showed the Indonesian guidance card. The test conversation was
+removed after the check.

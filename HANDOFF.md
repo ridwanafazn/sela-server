@@ -1,12 +1,12 @@
 # Session Handoff
 
-Last updated: 2026-12-02 (backend audit; deletion re-auth fix; VPS deployed)
+Last updated: 2026-12-02 (conversation rename; mobile 1.4.1 device validation; OpenAPI 1.9.0)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`; all commits pushed to `origin/main` on 2026-12-02.
-- Latest commit: account deletion re-auth fix and backend audit docs (see
+- Latest commit: conversation rename, OpenAPI `1.9.0`, and documentation (see
   `git log -1`).
 - Working tree: clean after the fix/docs commit.
 - Backend is **frozen for launch** at this commit. **Backend API code for free
@@ -40,20 +40,21 @@ Last updated: 2026-12-02 (backend audit; deletion re-auth fix; VPS deployed)
 - Conversation management (2026-12-02): `PATCH /conversations/{id}` renames an
   owned conversation; the existing `DELETE` soft-deletes it. OpenAPI is now
   `1.9.0`; mobile exposes rename/delete from the Companion header.
-- Mobile/A35 validation (2026-12-02): fresh verified account logged in on the
-  Galaxy A35; profile, empty journal state, and Companion reply work. Companion
-  citations and helpful/source-correct feedback were verified earlier. The
-  release APK was rebuilt against the hosted HTTPS VPS and installed on the A35;
-  session restore succeeded and `/journal-changes` returned `200` from the VPS.
-  The tightened icon is visible in the app drawer; explicit fresh login remains
-  pending.
+- Mobile/A35 validation (2026-12-02): APK `1.4.1+9` (SHA-256
+  `585C22BEFAB92BA83A4380A7DD28169AA2A4FE8C7BAD8EE7553A229D57B83EB2`) is
+  installed on the Galaxy A35 and restored the hosted session. Profile, empty
+  journal state, Companion reply/citations/feedback, empty-insight Indonesian
+  guidance, Companion rename (chip updates immediately), and delete
+  (soft-delete, next conversation selected) pass. The tightened icon is visible
+  in the app drawer; explicit password login remains pending.
 - Email delivery (2026-12-02): Brevo SMTP passes a direct send test from the
   VPS, and the password-reset and SMTP-test emails were confirmed in the Gmail
   inbox. `POST /auth/password-reset/request` returns `202` and creates a token.
   `SMTP_FROM` uses a display name; the mailer extracts the bare envelope address.
 - Mobile polish (2026-12-02): Inter Tight + Inter typography, an ivory/navy
-  interval icon, and Companion markdown rendering (bold/italic/bullets) are in
-  the mobile repo; 36 Flutter tests pass.
+  interval icon, Companion markdown rendering (bold/italic/bullets),
+  conversation rename/delete, and Indonesian empty-insight guidance are in the
+  mobile repo; 38 Flutter tests pass on version `1.4.1+9`.
 - Companion premium gate is **recorded but not implemented**. All accounts are
   free for now; the insights-first home and owner-approved unlock flow still
   need backend/mobile work. See
@@ -508,7 +509,7 @@ Historical snapshot. Current mobile state is in
 - Authoritative mobile docs:
   `C:\Users\Ridwan\Documents\Default Project\sela-documentation\sela-mobile\docs\flutter`.
 - The mobile docs package predates the current backend contract. Use the
-  repository OpenAPI `1.8.0` until the documentation is reconciled.
+  repository OpenAPI `1.9.0` until the documentation is reconciled.
 
 ## Environment status
 
