@@ -445,7 +445,7 @@ Remaining:
 
 The backend contract is ready for the next Flutter phase:
 
-- OpenAPI `1.8.0`, schema `25`; Neon staging is migrated to `25`.
+- OpenAPI `1.9.0`, schema `25`; Neon staging is migrated to `25`.
 - Auth, journal sync, Companion, memory, insights, schedules, consent, export,
   entitlements, journal analysis, privacy preferences, and unified search are
   implemented.
