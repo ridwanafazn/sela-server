@@ -214,7 +214,42 @@ before schema changes.
 - restore the database only if the previous release is incompatible with the
   new schema.
 
-## 13. Mobile point
+## 13. Custom API domain
+
+Use a dedicated subdomain such as `api.ridwanafazn.my.id`; do not point the apex
+domain at the VPS because `ridwanafazn.my.id` serves the portfolio site on
+Cloudflare.
+
+1. In Cloudflare DNS, add an `A` record:
+   - name: `api`
+   - content: `191.222.34.92`
+   - proxy status: **DNS only** for the first certificate issue.
+2. Update `deploy/vps/.env.vps`:
+   ```env
+   SELA_DOMAIN=api.ridwanafazn.my.id
+   ACME_EMAIL=ridwanafzn@gmail.com
+   ```
+3. Recreate Caddy and watch the certificate:
+   ```bash
+   cd /opt/sela-server/deploy/vps
+   docker compose -f compose.vps.yml up -d --force-recreate caddy
+   docker compose -f compose.vps.yml logs -f --tail=100 caddy
+   ```
+4. Verify:
+   ```bash
+   curl -fsS https://api.ridwanafazn.my.id/api/v1/health/ready
+   curl -fsS https://api.ridwanafazn.my.id/docs/
+   ```
+5. Rebuild the APK with
+   `API_BASE_URL=https://api.ridwanafazn.my.id/api/v1`, then update the portfolio
+   links for Swagger and Live API.
+
+If the record must be proxied through Cloudflare, set SSL/TLS to **Full
+(strict)** and install a Cloudflare Origin Certificate in Caddy; plain HTTP-01
+Let's Encrypt will not work through the orange-cloud proxy. DNS-only is the
+simplest path for this single VPS.
+
+## 14. Mobile point
 
 Set the APK build to:
 
