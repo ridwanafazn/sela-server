@@ -30,6 +30,13 @@ Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
   registration sessions are locked to `GET /me`, resend, logout, and session
   routes until the email is confirmed. Mobile routes unverified users to a
   verification screen. OpenAPI documents `403` on protected operations.
+- Account deletion re-auth fix (2026-12-02): a wrong password on `DELETE /me`
+  now returns `403 INVALID_PASSWORD` and keeps the current session alive. Only a
+  successful re-authentication deactivates the account and enqueues the purge.
+  Integration coverage verifies the code and that `GET /me` still returns `200`.
+- Backend audit (2026-12-02): `docs/backend/41-lightweight-decisions.md` records
+  the lightweight/free-tier decisions; `docs/backend/42-backend-audit.md` covers
+  features, users, ERD, stack, env matrix, validation, and endpoint locations.
 - Mobile/A35 validation (2026-12-02): fresh verified account logged in on the
   Galaxy A35; profile, empty journal state, and Companion reply work. Companion
   citations and helpful/source-correct feedback were verified earlier. The

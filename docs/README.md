@@ -15,7 +15,7 @@ repository keeps read-only snapshots for development; see
 | Phase 4B | privacy center and unified search backend complete |
 | RAG P0–P3 | production-ready engineering gate complete |
 | RAG P4 | paused for launch freeze; P4.1 complete, P4.2 partial |
-| Verified staging | local Docker + Neon + OpenRouter + Ollama |
+| Verified staging | hosted VPS + Neon + OpenRouter + Ollama + Brevo |
 | GCP | deferred until billing and APIs are enabled |
 
 ## Source of truth
@@ -88,6 +88,8 @@ Use this order when documents disagree:
 | `backend/38-cross-entry-retrieval-expansion.md` | Current | P4.2 cross-entry addendum, coverage, and synthesis depth 12 |
 | `backend/39-launch-readiness.md` | Current | Backend freeze, launch gates, and P4 pause |
 | `backend/40-vps-hosting-decision.md` | Current | Cheap VPS shortlist, recommendation, and purchase checklist |
+| `backend/41-lightweight-decisions.md` | Current | Lightweight/free-tier decision record and next actions |
+| `backend/42-backend-audit.md` | Current | Features, users, ERD, stack, env matrix, validation, and endpoint map |
 
 ## Sync to the mobile repository
 

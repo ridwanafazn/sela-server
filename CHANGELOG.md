@@ -2,6 +2,30 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Account deletion re-auth fix and backend audit — 2026-12-02
+
+### Fixed
+
+- `DELETE /me` with a wrong password now returns `403 INVALID_PASSWORD` instead
+  of `401`, so clients do not treat a failed re-authentication as an expired
+  session. The current session stays valid and the account remains active.
+- OpenAPI and the API contract document `INVALID_PASSWORD` and the
+  session-preserving behavior.
+
+### Added
+
+- `docs/backend/41-lightweight-decisions.md`: lightweight/free-tier decision
+  record and next actions.
+- `docs/backend/42-backend-audit.md`: features, users, ERD, stack, libraries,
+  folder layout, env matrix, validation, and endpoint map.
+
+### Verification
+
+- Account unit tests, account integration tests, `go vet ./...`, and OpenAPI
+  lint pass.
+- Integration coverage checks the `403 INVALID_PASSWORD` code and verifies
+  `GET /me` still returns `200` after a wrong password.
+
 ## Unreleased — Hosted VPS staging live — 2026-12-02
 
 ### Added

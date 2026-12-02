@@ -226,4 +226,7 @@ Integration coverage:
   revoke-others,
 - consent acceptance and stale-version rejection,
 - default free entitlement,
-- data export content and absence of secret metadata.
+- data export content and absence of secret metadata,
+- account deletion re-authentication: wrong password returns `403
+  INVALID_PASSWORD` without revoking the current session; a correct password
+  deactivates the account and enqueues the purge.
