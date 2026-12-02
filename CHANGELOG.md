@@ -18,8 +18,8 @@ All notable backend changes are recorded here.
 
 - `deploy/vps/systemd/sela-vps.service` used `RemainingAfterExit`; corrected to
   `RemainAfterExit` so the service no longer stops the stack after starting it.
-- VPS SMTP now requires a bare `SMTP_FROM` address; a display name breaks the
-  SMTP envelope.
+- SMTP mailer now extracts the bare envelope address from `SMTP_FROM`, so a
+  display name such as `SELA <...>` works without breaking the SMTP envelope.
 
 ### Verification
 

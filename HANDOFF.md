@@ -21,7 +21,9 @@ Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
   Public HTTPS is `https://api.191.222.34.92.sslip.io/api/v1`; Caddy uses a
   Let's Encrypt certificate. No custom domain yet; `sslip.io` is temporary.
   Docker services: API, worker, scheduler, Caddy, Ollama `nomic-embed-text`.
-  SMTP uses Brevo; `SMTP_FROM` must be a bare address. Backups are off-box dumps
+  SMTP uses Brevo with `SELA <ridwanafzn@gmail.com>` as the display sender; the
+  mailer extracts the bare address for the SMTP envelope. Backups are off-box
+  dumps
   plus Neon recovery. See `docs/backend/40-vps-hosting-decision.md` and
   `deploy/vps/README.md`.
 - Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
@@ -37,8 +39,8 @@ Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
   pending.
 - Email delivery (2026-12-02): Brevo SMTP passes a direct send test from the
   VPS. `POST /auth/password-reset/request` returns `202` and creates a token;
-  inbox delivery confirmation is still pending. `SMTP_FROM` must be a bare
-  address because the mailer uses it as the SMTP envelope sender.
+  inbox delivery confirmation is still pending. `SMTP_FROM` now uses a display
+  name; the mailer extracts the bare address for the envelope.
 - Mobile polish (2026-12-02): Inter Tight + Inter typography, an ivory/navy
   interval icon, and Companion markdown rendering (bold/italic/bullets) are in
   the mobile repo; 36 Flutter tests pass.
@@ -510,8 +512,8 @@ Hosted VPS staging is running at handoff (verified 2026-12-02):
   Ollama `nomic-embed-text`.
 - `sela-vps.service` is active and enabled; UFW allows only 22/80/443; 2 GB swap
   is active.
-- SMTP uses Brevo. A direct SMTP send from the VPS succeeds; `SMTP_FROM` must be
-  a bare address.
+- SMTP uses Brevo. A direct SMTP send from the VPS succeeds; `SMTP_FROM` uses a
+  display name and the mailer extracts the bare envelope address.
 - Repository on the VPS: `/opt/sela-server`; SSH:
   `ssh -i ~/.ssh/sela_vps_ed25519 root@191.222.34.92`.
 - Latest off-box dump:

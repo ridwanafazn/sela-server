@@ -16,8 +16,8 @@ Scope: hosted staging for the free closed beta.
   with a custom domain before public beta.
 - Stack: Docker Compose `sela-vps` with API, worker, scheduler, Caddy, and Ollama
   `nomic-embed-text`; Postgres remains on Neon; text generation on OpenRouter.
-- SMTP: Brevo. The VPS public IP must be authorized in Brevo; `SMTP_FROM` must
-  be a bare address.
+- SMTP: Brevo. The VPS public IP must be authorized in Brevo; `SMTP_FROM` may
+  include a display name because the mailer extracts the bare envelope address.
 - Operations: UFW 22/80/443, 2 GB swap, `sela-vps.service` enabled, off-box
   `pg_dump` backup copied to the operator laptop.
 - Health: `/api/v1/health/live` and `/ready` return `ok`; migrations `25`.

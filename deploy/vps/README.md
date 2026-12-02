@@ -29,8 +29,8 @@ waiting list. The live instance is recorded in section 0.
 - SSH: `ssh -i ~/.ssh/sela_vps_ed25519 root@191.222.34.92`.
 - Repository: `/opt/sela-server`; Compose project `sela-vps`.
 - Services: API, worker, scheduler, Caddy, Ollama `nomic-embed-text`.
-- SMTP: Brevo. Authorize `191.222.34.92` in Brevo and keep `SMTP_FROM` as a
-  bare address.
+- SMTP: Brevo. Authorize `191.222.34.92` in Brevo. `SMTP_FROM` may include a
+  display name; the mailer extracts the bare address for the envelope.
 - Boot: `sela-vps.service` is enabled. UFW allows 22/80/443; 2 GB swap is active.
 - Build the image locally and load it on the VPS; do not rebuild on the 20 GB
   disk.
