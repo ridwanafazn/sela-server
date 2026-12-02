@@ -5,9 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	netmail "net/mail"
 	"net/smtp"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -106,6 +108,16 @@ type SMTPSender struct {
 	From     string
 }
 
+// envelopeAddress extracts the bare address used for MAIL FROM. The configured
+// From value may include a display name such as "SELA <no-reply@example.com>";
+// SMTP envelopes must contain only the address.
+func envelopeAddress(from string) string {
+	if addr, err := netmail.ParseAddress(from); err == nil {
+		return addr.Address
+	}
+	return strings.TrimSpace(from)
+}
+
 // Send implements Sender.
 func (s *SMTPSender) Send(_ context.Context, message Message) error {
 	addr := fmt.Sprintf("%s:%d", s.Host, s.Port)
@@ -122,7 +134,7 @@ func (s *SMTPSender) Send(_ context.Context, message Message) error {
 			"\r\n" +
 			message.Text + "\r\n",
 	)
-	if err := smtp.SendMail(addr, auth, s.From, []string{message.To}, body); err != nil {
+	if err := smtp.SendMail(addr, auth, envelopeAddress(s.From), []string{message.To}, body); err != nil {
 		return fmt.Errorf("send smtp email: %w", err)
 	}
 	return nil
