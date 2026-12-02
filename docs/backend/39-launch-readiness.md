@@ -5,7 +5,7 @@ Status: **Backend API code complete for free closed beta.** Hosted VPS staging
 is live; external gates remain open. P4 research paused.
 Freeze commit: `c08dc7d`; auth hardening and docs were added after the freeze.
 Branch `main` is pushed to `origin/main` as of 2026-12-02.
-Contract: OpenAPI `1.8.0`, database schema `25`.
+Contract: OpenAPI `1.9.0`, database schema `25`.
 
 ## 1. What is frozen
 
