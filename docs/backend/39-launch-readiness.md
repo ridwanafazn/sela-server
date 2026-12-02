@@ -45,7 +45,7 @@ Contract: OpenAPI `1.9.0`, database schema `25`.
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
 | Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
 | Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
-| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35 on APK `1.4.2+10`: install, session restore, online/offline journal create, sync, Companion citations/feedback/reply, continuous chat, rename/delete, and Indonesian empty-insight guidance verified; hosted `/journal-changes` returned `200` | Explicit password login, conflict UI, notifications, deletion cleanup, full memory/insight/privacy/search, text scale still pending |
+| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35 on APK `1.4.3+11`: install, session restore, online/offline journal create, sync, Companion citations/feedback/reply, continuous chat, rename/delete, Indonesian empty-insight guidance, and browser-equivalent composer spacing verified; hosted `/journal-changes` returned `200` | Explicit password login, conflict UI, notifications, deletion cleanup, full memory/insight/privacy/search, text scale still pending |
 | Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
 | Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
 | English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
@@ -96,8 +96,8 @@ monitoring, penetration test, and payment/premium decision.
 - Inter Tight + Inter typography, the final ivory/navy interval icon, and
   Companion markdown rendering are in the mobile repo.
 - A fresh verified account logged in on the Galaxy A35 on 2026-12-02; profile,
-  empty journal state, and Companion reply pass. APK `1.4.2+10` restored the
-  hosted session after reinstall.
+  empty journal state, and Companion reply pass. APK `1.4.3+11` restored the
+  hosted session after reinstall and matches the browser composer spacing.
 - The release APK points to
   `https://api.191.222.34.92.sslip.io/api/v1`; session restore succeeded and
   `/journal-changes` returned `200` from the hosted VPS. Explicit password login
@@ -163,4 +163,5 @@ insight request showed the Indonesian guidance card. The test conversation was
 removed after the check. APK `1.4.2+10` then fixed the Companion composer being
 covered by the floating navigation bar, was installed on the A35, and kept
 context across two consecutive device messages; the four-turn browser chat also
-survived a full reload.
+survived a full reload. APK `1.4.3+11` increased the closed-keyboard clearance
+to 88 dp so the entire composer card clears the navigation bar on the A35.
