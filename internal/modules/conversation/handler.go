@@ -102,6 +102,40 @@ func (h *Handler) Get(c *gin.Context) {
 	response.Data(c, http.StatusOK, view)
 }
 
+// Update handles PATCH /conversations/{conversationId}.
+func (h *Handler) Update(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+
+	principal, ok := authn.From(c.Request.Context())
+	if !ok {
+		response.Error(c, apierrors.Unauthenticated("Authentication is required."))
+		return
+	}
+
+	conversationID, ok := conversationID(c)
+	if !ok {
+		return
+	}
+
+	var request renameConversationRequest
+	if !httpx.BindJSON(c, &request) {
+		return
+	}
+
+	view, err := h.service.RenameConversation(
+		c.Request.Context(),
+		principal.UserID,
+		conversationID,
+		request.Title,
+	)
+	if err != nil {
+		response.Error(c, err)
+		return
+	}
+
+	response.Data(c, http.StatusOK, view)
+}
+
 // Delete handles DELETE /conversations/{conversationId}.
 func (h *Handler) Delete(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")

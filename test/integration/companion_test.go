@@ -109,6 +109,45 @@ func mustCreateConversation(t *testing.T, router *gin.Engine, token, title strin
 	return decodeJSON[conversationEnvelope](t, result.Body).Data
 }
 
+func TestConversationRenameAndDelete(t *testing.T) {
+	router, _ := newAPI(t, testConfig())
+	user := newTestUser(t, router)
+	conversation := mustCreateConversation(t, router, user.AccessToken, "Percakapan awal")
+
+	renamed := do(t, router, http.MethodPatch, "/api/v1/conversations/"+conversation.ID, requestOptions{
+		token: user.AccessToken,
+		body:  map[string]any{"title": "Refleksi malam"},
+	})
+	if renamed.Status != http.StatusOK {
+		t.Fatalf("rename conversation = %d: %s", renamed.Status, renamed.Body)
+	}
+	updated := decodeJSON[conversationEnvelope](t, renamed.Body).Data
+	if updated.Title == nil || *updated.Title != "Refleksi malam" {
+		t.Errorf("renamed title = %v, want Refleksi malam", updated.Title)
+	}
+
+	emptyTitle := do(t, router, http.MethodPatch, "/api/v1/conversations/"+conversation.ID, requestOptions{
+		token: user.AccessToken,
+		body:  map[string]any{"title": "   "},
+	})
+	if emptyTitle.Status != http.StatusBadRequest {
+		t.Errorf("empty rename = %d, want 400", emptyTitle.Status)
+	}
+
+	deleted := do(t, router, http.MethodDelete, "/api/v1/conversations/"+conversation.ID, requestOptions{
+		token: user.AccessToken,
+	})
+	if deleted.Status != http.StatusNoContent {
+		t.Fatalf("delete conversation = %d: %s", deleted.Status, deleted.Body)
+	}
+	missing := do(t, router, http.MethodGet, "/api/v1/conversations/"+conversation.ID, requestOptions{
+		token: user.AccessToken,
+	})
+	if missing.Status != http.StatusNotFound {
+		t.Errorf("get deleted conversation = %d, want 404", missing.Status)
+	}
+}
+
 func TestCompanionIncludesJournalSources(t *testing.T) {
 	router, db := newAPI(t, testConfig())
 	user := newTestUser(t, router)

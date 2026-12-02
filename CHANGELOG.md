@@ -2,6 +2,25 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Conversation rename — 2026-12-02
+
+### Added
+
+- `PATCH /conversations/{conversationId}` accepts a trimmed title up to 200
+  characters and returns the updated conversation.
+- Mobile Companion now exposes rename and delete actions for the selected
+  conversation.
+
+### Changed
+
+- OpenAPI advanced to `1.9.0`; the existing `DELETE /conversations/{id}` remains
+  the hard UI delete path and soft-deletes server-side.
+
+### Verification
+
+- `go test ./...`, `go vet ./...`, OpenAPI lint, and the integration test
+  `TestConversationRenameAndDelete` pass.
+
 ## Unreleased — Account deletion re-auth fix and backend audit — 2026-12-02
 
 ### Fixed

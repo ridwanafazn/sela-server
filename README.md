@@ -22,7 +22,7 @@ Our philosophy:
 Backend Phase 2 is complete and frozen at `v0.2.0`. The pre-public backend and
 Phase 4A/4B depth work are complete on the backend.
 
-- API contract: OpenAPI `1.8.0`.
+- API contract: OpenAPI `1.9.0`.
 - Hosted staging: `https://api.191.222.34.92.sslip.io/api/v1` on VPSMurah
   (Jakarta, 2 vCPU / 4 GB / 20 GB NVMe, Ubuntu 26.04), with Caddy TLS, Neon,
   OpenRouter, Ollama `nomic-embed-text`, and Brevo SMTP.

@@ -8,7 +8,7 @@ repository keeps read-only snapshots for development; see
 
 | Item | Value |
 |---|---|
-| API contract | OpenAPI `1.8.0` |
+| API contract | OpenAPI `1.9.0` |
 | Database schema | migration `25` |
 | Backend Phase 2 | frozen at `v0.2.0` |
 | Phase 4A | per-entry journal analysis backend complete |

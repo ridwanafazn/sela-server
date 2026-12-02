@@ -66,6 +66,23 @@ func (r *Repository) ListConversations(ctx context.Context, userID string, after
 	return conversations, nil
 }
 
+// UpdateConversationTitle updates one owned conversation title.
+func (r *Repository) UpdateConversationTitle(ctx context.Context, userID, id, title string, now time.Time) (*Conversation, error) {
+	result := r.db.WithContext(ctx).Exec(
+		`UPDATE conversations
+		 SET title = ?, updated_at = ?
+		 WHERE id = ? AND user_id = ? AND deleted_at IS NULL`,
+		title, now, id, userID,
+	)
+	if result.Error != nil {
+		return nil, fmt.Errorf("rename conversation: %w", result.Error)
+	}
+	if result.RowsAffected == 0 {
+		return nil, gorm.ErrRecordNotFound
+	}
+	return r.GetConversation(ctx, userID, id)
+}
+
 // SoftDeleteConversationTx marks a conversation deleted inside a transaction.
 func (r *Repository) SoftDeleteConversationTx(tx *gorm.DB, userID, id string, now time.Time) (bool, error) {
 	result := tx.Exec(

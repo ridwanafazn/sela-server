@@ -2,7 +2,7 @@
 
 Date: 2026-12-02
 Commit baseline: `42360d1` (backend audit docs; account fix `ac3a3d7`)
-Contract: OpenAPI `1.8.0`
+Contract: OpenAPI `1.9.0`
 Database: schema `25`, 27 tables
 API size: 36 paths, 56 operations
 
@@ -21,7 +21,7 @@ and known gaps. The mobile client is out of scope.
 | Profile / account | `GET /me`, `PATCH /me`, `DELETE /me`, `GET /me/consents`, `PUT /me/consents`, `GET /me/entitlements`, `GET /me/export`, `GET /me/privacy`, `PUT /me/privacy` |
 | Journal | `GET /journals`, `POST /journals`, `GET /journal-changes`, `GET /journals/{journalId}`, `PATCH /journals/{journalId}`, `DELETE /journals/{journalId}`, `POST /journals/{journalId}/analysis`, `GET /journals/{journalId}/analysis`, `DELETE /journals/{journalId}/analysis`, `GET /journal-analysis-jobs/{jobId}` |
 | Search | `GET /search` |
-| Companion | `GET /conversations`, `POST /conversations`, `GET /conversations/{conversationId}`, `DELETE /conversations/{conversationId}`, `GET /conversations/{conversationId}/messages`, `POST /conversations/{conversationId}/messages`, `POST /messages/{messageId}/feedback` |
+| Companion | `GET /conversations`, `POST /conversations`, `GET /conversations/{conversationId}`, `PATCH /conversations/{conversationId}`, `DELETE /conversations/{conversationId}`, `GET /conversations/{conversationId}/messages`, `POST /conversations/{conversationId}/messages`, `POST /messages/{messageId}/feedback` |
 | Memory | `GET /memories`, `GET /memories/{memoryId}`, `PATCH /memories/{memoryId}`, `DELETE /memories/{memoryId}`, `POST /memories/{memoryId}/feedback`, `GET /memory-consent`, `PUT /memory-consent` |
 | Insight | `GET /insights`, `POST /insights`, `GET /insight-jobs/{jobId}`, `GET /insight-schedule`, `PUT /insight-schedule`, `DELETE /insight-schedule`, `GET /insights/{insightId}`, `DELETE /insights/{insightId}`, `POST /insights/{insightId}/feedback` |
 
@@ -32,7 +32,7 @@ Implemented capabilities:
 - Journal drafts, publishing, search, filters, pagination, optimistic
   concurrency, idempotency, tombstones, and offline `journal-changes`.
 - Companion citations, helpful/source-correct feedback, safety handling, rolling
-  summaries, and message embeddings.
+  summaries, message embeddings, rename, and delete.
 - Memory extraction, review, correction, rejection, deletion, source provenance,
   conflicts, sensitive consent, and embeddings.
 - On-demand and scheduled weekly/monthly insights with evidence and feedback.

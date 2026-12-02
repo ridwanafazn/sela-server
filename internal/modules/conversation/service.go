@@ -235,6 +235,35 @@ func (s *Service) GetConversation(ctx context.Context, userID, conversationID st
 	return &view, nil
 }
 
+// RenameConversation updates an owned conversation title.
+func (s *Service) RenameConversation(ctx context.Context, userID, conversationID, title string) (*ConversationView, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return nil, apierrors.Validation("The request is invalid.", apierrors.Detail{
+			Field:   "title",
+			Code:    "REQUIRED",
+			Message: "Title is required.",
+		})
+	}
+	if utf8.RuneCountInString(title) > 200 {
+		return nil, apierrors.Validation("The request is invalid.", apierrors.Detail{
+			Field:   "title",
+			Code:    "TOO_LONG",
+			Message: "Title must be at most 200 characters.",
+		})
+	}
+
+	conversation, err := s.repo.UpdateConversationTitle(ctx, userID, conversationID, title, s.now().UTC())
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, conversationNotFound()
+	}
+	if err != nil {
+		return nil, err
+	}
+	view := newConversationView(conversation)
+	return &view, nil
+}
+
 // DeleteConversation soft-deletes a conversation.
 func (s *Service) DeleteConversation(ctx context.Context, userID, conversationID string) error {
 	now := s.now().UTC()

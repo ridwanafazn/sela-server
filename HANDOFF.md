@@ -37,6 +37,9 @@ Last updated: 2026-12-02 (backend audit; deletion re-auth fix; VPS deployed)
 - Backend audit (2026-12-02): `docs/backend/41-lightweight-decisions.md` records
   the lightweight/free-tier decisions; `docs/backend/42-backend-audit.md` covers
   features, users, ERD, stack, env matrix, validation, and endpoint locations.
+- Conversation management (2026-12-02): `PATCH /conversations/{id}` renames an
+  owned conversation; the existing `DELETE` soft-deletes it. OpenAPI is now
+  `1.9.0`; mobile exposes rename/delete from the Companion header.
 - Mobile/A35 validation (2026-12-02): fresh verified account logged in on the
   Galaxy A35; profile, empty journal state, and Companion reply work. Companion
   citations and helpful/source-correct feedback were verified earlier. The
@@ -66,7 +69,7 @@ Last updated: 2026-12-02 (backend audit; deletion re-auth fix; VPS deployed)
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
-- API contract: OpenAPI `1.8.0`
+- API contract: OpenAPI `1.9.0`
 - Database schema: migration version `25` in code (pre-beta, pre-public,
   Phase 4A, Phase 4B, RAG P0, P2.3 memory embeddings, P4.1b message feedback,
   and P4.1c conversation memory; `v0.2.0` shipped at 16). Neon staging is
