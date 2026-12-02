@@ -1,6 +1,6 @@
 # Session Handoff
 
-Last updated: 2026-12-02 (conversation rename; mobile 1.4.1 device validation; OpenAPI 1.9.0)
+Last updated: 2026-12-02 (conversation rename; mobile 1.4.2; OpenAPI 1.9.0)
 
 ## Current state
 
@@ -45,16 +45,20 @@ Last updated: 2026-12-02 (conversation rename; mobile 1.4.1 device validation; O
   installed on the Galaxy A35 and restored the hosted session. Profile, empty
   journal state, Companion reply/citations/feedback, empty-insight Indonesian
   guidance, Companion rename (chip updates immediately), and delete
-  (soft-delete, next conversation selected) pass. The tightened icon is visible
-  in the app drawer; explicit password login remains pending.
+  (soft-delete, next conversation selected) pass. APK `1.4.2+10` fixes the
+  Companion composer being covered by the floating nav; it passed a four-turn
+  browser chat, including a follow-up after reload, and awaits device install.
+  The tightened icon is visible in the app drawer; explicit password login
+  remains pending.
 - Email delivery (2026-12-02): Brevo SMTP passes a direct send test from the
   VPS, and the password-reset and SMTP-test emails were confirmed in the Gmail
   inbox. `POST /auth/password-reset/request` returns `202` and creates a token.
   `SMTP_FROM` uses a display name; the mailer extracts the bare envelope address.
 - Mobile polish (2026-12-02): Inter Tight + Inter typography, an ivory/navy
   interval icon, Companion markdown rendering (bold/italic/bullets),
-  conversation rename/delete, and Indonesian empty-insight guidance are in the
-  mobile repo; 38 Flutter tests pass on version `1.4.1+9`.
+  conversation rename/delete, Indonesian empty-insight guidance, and the
+  Companion composer clearance fix are in the mobile repo; 38 Flutter tests pass
+  on version `1.4.2+10`.
 - Companion premium gate is **recorded but not implemented**. All accounts are
   free for now; the insights-first home and owner-approved unlock flow still
   need backend/mobile work. See

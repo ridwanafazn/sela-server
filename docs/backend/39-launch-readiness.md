@@ -45,7 +45,7 @@ Contract: OpenAPI `1.9.0`, database schema `25`.
 | Clinical crisis review | ❌ Blocked | Crisis resources are embedded defaults flagged unreviewed; no named reviewer | Named Indonesian clinical reviewer signs off |
 | Legal/privacy | ❌ Blocked | Policy/terms drafts exist; no legal sign-off | Finalize privacy policy, terms, deletion disclosure |
 | Payment/premium | ❌ Not implemented | No provider, webhook, invoice, refund, or premium enforcement | Implement or launch free-only |
-| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35 on APK `1.4.1+9`: install, session restore, online/offline journal create, sync, Companion citations/feedback/reply, rename/delete, and Indonesian empty-insight guidance verified; hosted `/journal-changes` returned `200` | Explicit password login, conflict UI, notifications, deletion cleanup, full memory/insight/privacy/search, text scale still pending |
+| Mobile Android validation | ⚠️ Partial (2026-12-02) | Galaxy A35 on APK `1.4.1+9`: install, session restore, online/offline journal create, sync, Companion citations/feedback/reply, rename/delete, and Indonesian empty-insight guidance verified; hosted `/journal-changes` returned `200`. APK `1.4.2+10` fixes the composer/nav overlap and passed a four-turn browser chat, including after reload; device install pending | Explicit password login, conflict UI, notifications, deletion cleanup, full memory/insight/privacy/search, text scale still pending |
 | Play Console | ❌ Blocked | No internal/closed testing track | Play internal testing after device validation |
 | Remote push | ❌ Optional | Local insight reminders only | Add FCM/APNs only if push is required |
 | English localization | ❌ Optional | Indonesian UI complete | Add English if beta audience requires it |
@@ -89,6 +89,9 @@ monitoring, penetration test, and payment/premium decision.
   from the Companion header; the chip label updates immediately after rename.
 - Empty insight requests now show Indonesian guidance in the app instead of the
   backend's English job message.
+- Companion composer keeps clear of the floating navigation bar when the
+  keyboard is closed, so the send button remains tappable. A four-turn browser
+  chat, including a follow-up after reload, retained context.
 - Inter Tight + Inter typography, the final ivory/navy interval icon, and
   Companion markdown rendering are in the mobile repo.
 - A fresh verified account logged in on the Galaxy A35 on 2026-12-02; profile,
@@ -156,4 +159,7 @@ Update 2026-12-02: APK `1.4.1+9` was installed on the same A35 and restored the
 hosted session. Companion rename updated its chip immediately, delete
 soft-deleted the conversation and selected the next one, and an empty weekly
 insight request showed the Indonesian guidance card. The test conversation was
-removed after the check.
+removed after the check. APK `1.4.2+10` then fixed the Companion composer being
+covered by the floating navigation bar and passed a four-turn browser chat,
+including one message after a full reload; the A35 was disconnected before this
+build could be installed.
