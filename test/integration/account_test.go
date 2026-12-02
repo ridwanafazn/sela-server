@@ -62,8 +62,11 @@ func TestAccountDeletionRateLimit(t *testing.T) {
 		token: auth.AccessToken,
 		body:  map[string]any{"password": "wrong password", "confirmation": "DELETE"},
 	})
-	if first.Status != http.StatusUnauthorized {
-		t.Fatalf("first attempt = %d, want 401", first.Status)
+	if first.Status != http.StatusForbidden {
+		t.Fatalf("first attempt = %d, want 403", first.Status)
+	}
+	if envelope := decodeJSON[errorEnvelope](t, first.Body); envelope.Error.Code != "INVALID_PASSWORD" {
+		t.Errorf("first attempt code = %q, want INVALID_PASSWORD", envelope.Error.Code)
 	}
 
 	second := do(t, router, http.MethodDelete, "/api/v1/me", requestOptions{
@@ -135,8 +138,14 @@ func TestAccountDeletionDeactivatesAndPurges(t *testing.T) {
 		token: auth.AccessToken,
 		body:  map[string]any{"password": "wrong password", "confirmation": "DELETE"},
 	})
-	if wrongPassword.Status != http.StatusUnauthorized {
-		t.Errorf("wrong password = %d, want 401", wrongPassword.Status)
+	if wrongPassword.Status != http.StatusForbidden {
+		t.Errorf("wrong password = %d, want 403", wrongPassword.Status)
+	}
+	if envelope := decodeJSON[errorEnvelope](t, wrongPassword.Body); envelope.Error.Code != "INVALID_PASSWORD" {
+		t.Errorf("wrong password code = %q, want INVALID_PASSWORD", envelope.Error.Code)
+	}
+	if result := do(t, router, http.MethodGet, "/api/v1/me", requestOptions{token: auth.AccessToken}); result.Status != http.StatusOK {
+		t.Errorf("session was invalidated after a wrong password: %d", result.Status)
 	}
 
 	deleted := do(t, router, http.MethodDelete, "/api/v1/me", requestOptions{

@@ -114,7 +114,7 @@ func (s *Service) DeleteAccount(
 		return nil, apierrors.Conflict("The account is already scheduled for deletion.")
 	}
 	if !s.passwords.Verify(password, account.PasswordHash) {
-		return nil, apierrors.Unauthenticated("The password is incorrect.")
+		return nil, apierrors.InvalidPassword()
 	}
 
 	now := s.now().UTC()

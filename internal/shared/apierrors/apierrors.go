@@ -14,6 +14,7 @@ const (
 	CodeValidation             = "VALIDATION_ERROR"
 	CodeUnauthenticated        = "UNAUTHENTICATED"
 	CodeInvalidCredentials     = "INVALID_CREDENTIALS"
+	CodeInvalidPassword        = "INVALID_PASSWORD"
 	CodeEmailNotVerified       = "EMAIL_NOT_VERIFIED"
 	CodeInvalidToken           = "INVALID_TOKEN"
 	CodeNotFound               = "NOT_FOUND"
@@ -71,6 +72,12 @@ func Validation(message string, details ...Detail) *Error {
 // Unauthenticated creates a 401 error for missing or invalid credentials.
 func Unauthenticated(message string) *Error {
 	return New(http.StatusUnauthorized, CodeUnauthenticated, message)
+}
+
+// InvalidPassword creates a 403 error for failed re-authentication on an
+// already-authenticated action. It must not be treated as an expired session.
+func InvalidPassword() *Error {
+	return New(http.StatusForbidden, CodeInvalidPassword, "The password is incorrect.")
 }
 
 // EmailNotVerified creates a 403 error for an account that must verify its

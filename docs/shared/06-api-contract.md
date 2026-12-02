@@ -88,6 +88,10 @@ For resources not owned by the caller, the API SHOULD return `404 Not Found` rat
 
 Account deletion requires re-authentication, deactivates the account immediately, and schedules asynchronous data purge.
 
+A wrong password returns `403 INVALID_PASSWORD` and MUST NOT revoke the current
+session or deactivate the account. Only a successful re-authentication may
+revoke sessions and enqueue the purge job.
+
 ## 5. Response Envelope
 
 ### Success
@@ -142,6 +146,7 @@ The canonical error codes are:
 | `VALIDATION_ERROR` | 400 | Invalid request or field values |
 | `UNAUTHENTICATED` | 401 | Missing, invalid, or expired credentials |
 | `INVALID_CREDENTIALS` | 401 | Login or re-authentication failed |
+| `INVALID_PASSWORD` | 403 | Re-authentication failed on an authenticated action; the session remains valid |
 | `NOT_FOUND` | 404 | Resource does not exist or is not owned by the caller |
 | `CONFLICT` | 409 | State conflict |
 | `VERSION_CONFLICT` | 409 | Journal version does not match the current server version |

@@ -389,7 +389,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
-          $ref: "#/components/responses/EmailNotVerified"
+          $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
         "429":
@@ -1520,6 +1520,13 @@ components:
   responses:
     EmailNotVerified:
       description: Email verification is required before continuing
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    Forbidden:
+      description: Request forbidden (email verification required or re-authentication failed)
       content:
         application/json:
           schema:
