@@ -46,10 +46,10 @@ Last updated: 2026-12-02 (conversation rename; mobile 1.4.2; OpenAPI 1.9.0)
   journal state, Companion reply/citations/feedback, empty-insight Indonesian
   guidance, Companion rename (chip updates immediately), and delete
   (soft-delete, next conversation selected) pass. APK `1.4.2+10` fixes the
-  Companion composer being covered by the floating nav; it passed a four-turn
-  browser chat, including a follow-up after reload, and awaits device install.
-  The tightened icon is visible in the app drawer; explicit password login
-  remains pending.
+  Companion composer being covered by the floating nav and is installed on the
+  A35; two consecutive messages kept context after the composer fix. The
+  tightened icon is visible in the app drawer; explicit password login remains
+  pending.
 - Email delivery (2026-12-02): Brevo SMTP passes a direct send test from the
   VPS, and the password-reset and SMTP-test emails were confirmed in the Gmail
   inbox. `POST /auth/password-reset/request` returns `202` and creates a token.
