@@ -1,13 +1,14 @@
 # Session Handoff
 
-Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
+Last updated: 2026-12-02 (backend audit; deletion re-auth fix; VPS deployed)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
-- Branch: `main`; docs/handoff sync pushed to `origin/main` on 2026-12-02.
-- Latest commit: docs/handoff sync (see `git log -1`).
-- Working tree: clean after the docs/handoff commit.
+- Branch: `main`; all commits pushed to `origin/main` on 2026-12-02.
+- Latest commit: account deletion re-auth fix and backend audit docs (see
+  `git log -1`).
+- Working tree: clean after the fix/docs commit.
 - Backend is **frozen for launch** at this commit. **Backend API code for free
   closed beta is complete**; hosted staging is live and external gates remain
   open. P4 research is paused. See `docs/backend/39-launch-readiness.md`.
@@ -23,8 +24,7 @@ Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
   Docker services: API, worker, scheduler, Caddy, Ollama `nomic-embed-text`.
   SMTP uses Brevo with `SELA <ridwanafzn@gmail.com>` as the display sender; the
   mailer extracts the bare address for the SMTP envelope. Backups are off-box
-  dumps
-  plus Neon recovery. See `docs/backend/40-vps-hosting-decision.md` and
+  dumps plus Neon recovery. See `docs/backend/40-vps-hosting-decision.md` and
   `deploy/vps/README.md`.
 - Auth hardening (2026-12-01): with `REQUIRE_EMAIL_VERIFICATION=true`,
   registration sessions are locked to `GET /me`, resend, logout, and session
@@ -45,9 +45,9 @@ Last updated: 2026-12-02 (hosted VPS staging live; SMTP working; APK rebuilt)
   The tightened icon is visible in the app drawer; explicit fresh login remains
   pending.
 - Email delivery (2026-12-02): Brevo SMTP passes a direct send test from the
-  VPS. `POST /auth/password-reset/request` returns `202` and creates a token;
-  inbox delivery confirmation is still pending. `SMTP_FROM` now uses a display
-  name; the mailer extracts the bare address for the envelope.
+  VPS, and the password-reset and SMTP-test emails were confirmed in the Gmail
+  inbox. `POST /auth/password-reset/request` returns `202` and creates a token.
+  `SMTP_FROM` uses a display name; the mailer extracts the bare envelope address.
 - Mobile polish (2026-12-02): Inter Tight + Inter typography, an ivory/navy
   interval icon, and Companion markdown rendering (bold/italic/bullets) are in
   the mobile repo; 36 Flutter tests pass.

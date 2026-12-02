@@ -1,7 +1,7 @@
 # Backend Audit Snapshot
 
 Date: 2026-12-02
-Commit baseline: `c394792` plus the account re-authentication fix
+Commit baseline: `42360d1` (backend audit docs; account fix `ac3a3d7`)
 Contract: OpenAPI `1.8.0`
 Database: schema `25`, 27 tables
 API size: 36 paths, 56 operations
