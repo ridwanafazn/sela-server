@@ -81,6 +81,8 @@ services:
       - .env.vps
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docs:/srv/docs:ro
+      - ../../docs/shared/openapi.yaml:/srv/docs/openapi.yaml:ro
       - caddy-data:/data
       - caddy-config:/config
     logging:

@@ -34,6 +34,10 @@ waiting list. The live instance is recorded in section 0.
 - Boot: `sela-vps.service` is enabled. UFW allows 22/80/443; 2 GB swap is active.
 - Build the image locally and load it on the VPS; do not rebuild on the 20 GB
   disk.
+- Swagger UI: `https://api.191.222.34.92.sslip.io/docs`. Caddy serves
+  `deploy/vps/docs/index.html` and the canonical
+  `docs/shared/openapi.yaml`; update the OpenAPI file in the repository and
+  redeploy Caddy when the contract changes.
 
 ## 1. Before you buy
 

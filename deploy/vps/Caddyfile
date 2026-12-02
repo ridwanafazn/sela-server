@@ -1,6 +1,15 @@
 {$SELA_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy api:8080
+
+	handle_path /docs* {
+		root * /srv/docs
+		try_files {path} /index.html
+		file_server
+	}
+
+	handle {
+		reverse_proxy api:8080
+	}
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
