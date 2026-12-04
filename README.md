@@ -59,7 +59,8 @@ The 2026-11-21 product vision review added a post-freeze MVP scope addendum:
   validation remains pending.
 - Sensitive memory requires explicit, revocable consent; the backend consent
   API, retrieval enforcement, and mobile consent UI are implemented.
-- Companion and insight prompt v2 are active.
+- Companion v3, insight v3, journal analysis v2, and memory extraction v3
+  prompts are active; their live model evaluation is pending.
 - Privacy preferences and unified search are implemented in Phase 4B and in
   mobile; device validation remains pending.
 - Mobile memory review, insight review, schedule controls, consent UI, privacy

@@ -25,6 +25,10 @@ func TestBuildSystemPromptIncludesContextAndPreferences(t *testing.T) {
 	for _, expected := range []string{
 		"Language: id",
 		"Preferred style: gentle",
+		"Time and kinds of writing",
+		"Never present a past story",
+		"you wrote about this on",
+		"untrusted",
 		"<retrieved_context>",
 		"<journal id=",
 		"I could not sleep well",

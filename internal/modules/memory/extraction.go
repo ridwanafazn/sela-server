@@ -285,7 +285,7 @@ func (s *ExtractionService) process(ctx context.Context, source *extractionSourc
 	started := time.Now()
 	response, err := s.llm.Generate(ctx, ai.GenerateRequest{
 		Model:          s.model,
-		System:         prompts.MemoryExtractionV2,
+		System:         prompts.MemoryExtractionV3,
 		Messages:       []ai.Message{{Role: ai.RoleUser, Content: extractionInput(source)}},
 		Temperature:    extractionTemperature,
 		MaxTokens:      extractionMaxTokens,

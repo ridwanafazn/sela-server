@@ -8,14 +8,20 @@ import _ "embed"
 //go:embed companion/v1.md
 var CompanionV1 string
 
-// CompanionV2 is the active Companion system prompt. It adds healthy
+// CompanionV2 is the version 2 Companion system prompt. It adds healthy
 // challenge, behavioral adaptive style, and framework guidance.
 //
 //go:embed companion/v2.md
 var CompanionV2 string
 
+// CompanionV3 is the active Companion system prompt. It adds rules for writing
+// that is not about the present.
+//
+//go:embed companion/v3.md
+var CompanionV3 string
+
 // CompanionVersion is stored with generated assistant messages and jobs.
-const CompanionVersion = "companion/v2"
+const CompanionVersion = "companion/v3"
 
 // ConversationSummaryV1 is the rolling conversation summary prompt.
 //
@@ -36,27 +42,45 @@ var MemoryExtractionV1 string
 //go:embed memory_extraction/v2.md
 var MemoryExtractionV2 string
 
+// MemoryExtractionV3 is the active memory extraction system prompt. It keeps
+// past, resolved, and hypothetical writing from being stored as current.
+//
+//go:embed memory_extraction/v3.md
+var MemoryExtractionV3 string
+
 // MemoryExtractionVersion is recorded in extraction job metadata.
-const MemoryExtractionVersion = "memory_extraction/v2"
+const MemoryExtractionVersion = "memory_extraction/v3"
 
 // InsightV1 is the version 1 insight generation system prompt.
 //
 //go:embed insight/v1.md
 var InsightV1 string
 
-// InsightV2 is the active insight generation system prompt. It adds framework
+// InsightV2 is the version 2 insight generation system prompt. It adds framework
 // selection and Life Priority guidance without changing the output schema.
 //
 //go:embed insight/v2.md
 var InsightV2 string
 
-// InsightVersion is stored with generated insights and jobs.
-const InsightVersion = "insight/v2"
+// InsightV3 is the active insight generation system prompt. It adds rules for
+// writing that is not about the present.
+//
+//go:embed insight/v3.md
+var InsightV3 string
 
-// JournalAnalysisV1 is the per-entry journal analysis system prompt.
+// InsightVersion is stored with generated insights and jobs.
+const InsightVersion = "insight/v3"
+
+// JournalAnalysisV1 is the version 1 per-entry journal analysis system prompt.
 //
 //go:embed journal_analysis/v1.md
 var JournalAnalysisV1 string
 
+// JournalAnalysisV2 is the active per-entry journal analysis system prompt. It
+// adds rules for writing that is not about the present.
+//
+//go:embed journal_analysis/v2.md
+var JournalAnalysisV2 string
+
 // JournalAnalysisVersion is stored with generated journal analyses.
-const JournalAnalysisVersion = "journal_analysis/v1"
+const JournalAnalysisVersion = "journal_analysis/v2"

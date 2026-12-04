@@ -115,8 +115,8 @@ short evidence note.
 
 ## 5. Generation
 
-Prompt: `prompts/journal_analysis/v1.md`.
-Prompt version: `journal_analysis/v1`.
+Prompt: `prompts/journal_analysis/v2.md`.
+Prompt version: `journal_analysis/v2`.
 
 The pipeline:
 

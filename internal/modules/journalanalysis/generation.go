@@ -33,7 +33,7 @@ const (
 	analysisTemperature     = 0.3
 )
 
-var analysisTemplate = template.Must(template.New("journal_analysis").Parse(prompts.JournalAnalysisV1))
+var analysisTemplate = template.Must(template.New("journal_analysis").Parse(prompts.JournalAnalysisV2))
 
 var analysisSchema = json.RawMessage(`{
   "type": "object",

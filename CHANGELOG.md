@@ -2,6 +2,34 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Prompts for writing that is not about the present — 2026-12-05
+
+### Changed
+
+- New active prompts: `insight/v3`, `journal_analysis/v2`, `companion/v3`, and
+  `memory_extraction/v3`. Older versions are kept unchanged.
+- A record's date is treated as when it was written or filed, not when its events
+  happened. Recollections, hypotheticals, and passing thoughts are valid; a past
+  story is not presented as current; no event or emotion is invented.
+- Recurring topics are worded as "you wrote about this on ...".
+- Memory extraction is told not to store a past or resolved situation as
+  ongoing. Existing stored memories are not changed.
+- Insight sources: a memory `date` is now explained as its last update.
+- Input builders, output schemas, and untrusted-input notices are unchanged.
+
+### Operational note
+
+- `MemoryExtractionVersion` is part of the job key used by
+  `sela-worker -backfill`, so the next manual backfill (also run for embedding
+  changes) re-extracts every active journal, with the matching provider cost.
+  Normal journal saves are not affected.
+
+### Verification
+
+- `go build ./...`, `go vet ./...`, and `go test ./...` pass.
+- Not run: integration tests and live model evaluation. Model behaviour with the
+  new prompts is unverified; run the live evaluation before production use.
+
 ## Unreleased — Conversation rename — 2026-12-02
 
 ### Added

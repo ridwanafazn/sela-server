@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestInsightPromptV2ContainsFrameworkGuidance(t *testing.T) {
+func TestInsightPromptContainsRules(t *testing.T) {
 	var prompt strings.Builder
 	if err := insightTemplate.Execute(&prompt, struct {
 		Language    string
@@ -29,6 +29,10 @@ func TestInsightPromptV2ContainsFrameworkGuidance(t *testing.T) {
 		"Do not name a framework",
 		"suggested_direction",
 		"Do not diagnose",
+		"Time and kinds of writing",
+		"Never present a past story",
+		"you wrote about this on",
+		"untrusted user material",
 	}
 	for _, want := range required {
 		if !strings.Contains(prompt.String(), want) {

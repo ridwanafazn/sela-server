@@ -522,6 +522,10 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
   selection, and explicit non-diagnosis rules.
 - `insight/v2` adds framework selection and Life Priority guidance without
   adding new user-facing labels.
+- `companion/v3`, `insight/v3`, `journal_analysis/v2`, and
+  `memory_extraction/v3` are active (2026-12-05). They treat a record's date as
+  the writing date and handle past, hypothetical, and passing-thought writing.
+  Their live model evaluation is still pending.
 - Future prompt changes require a new version, evaluation run, and documented
   decision.
 

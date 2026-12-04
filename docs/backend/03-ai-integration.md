@@ -498,8 +498,8 @@ Requirements:
   pending jobs and never changes the journal.
 - The response marks the analysis stale when the journal version has advanced.
 
-Prompt: `prompts/journal_analysis/v1.md`.
-Prompt version: `journal_analysis/v1`.
+Prompt: `prompts/journal_analysis/v2.md`.
+Prompt version: `journal_analysis/v2`.
 
 See `docs/backend/19-journal-analysis.md`.
 
@@ -555,12 +555,21 @@ Track:
 
 Avoid modifying production prompts without evaluation.
 
-### Prompt v2
+### Active prompt versions
 
 The active prompt versions are:
 
-- `prompts/companion/v2.md`
-- `prompts/insight/v2.md`
+- `prompts/companion/v3.md`
+- `prompts/insight/v3.md`
+- `prompts/journal_analysis/v2.md`
+- `prompts/memory_extraction/v3.md`
+- `prompts/conversation_summary/v1.md`
+
+Companion v3, Insight v3, Journal Analysis v2, and Memory Extraction v3 add
+rules for writing that is not about the present: a record's date is when it was
+written or filed, past stories, hypotheticals, and passing thoughts are valid,
+and recurrence is worded as what the user wrote. Their live model evaluation has
+not been run yet.
 
 The Companion prompt adds:
 
@@ -572,7 +581,7 @@ The Companion prompt adds:
 The insight prompt adds framework selection and Life Priority guidance without
 adding new user-facing labels or scores.
 
-The v2 prompts are active. Deterministic safety, prompt-injection, and behavior
+Deterministic safety, prompt-injection, and behavior
 gates pass. Live model quality evaluation remains a separate manual step. Future
 prompt changes require a new version, evaluation run, and documented decision.
 

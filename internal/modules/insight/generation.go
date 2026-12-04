@@ -42,7 +42,7 @@ const (
 	maxQuestionRunes     = 1000
 )
 
-var insightTemplate = template.Must(template.New("insight").Parse(prompts.InsightV2))
+var insightTemplate = template.Must(template.New("insight").Parse(prompts.InsightV3))
 
 var insightSchema = json.RawMessage(`{
   "type": "object",
