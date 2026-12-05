@@ -1,0 +1,1233 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "key": "J001",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Deadline proyek\",\"sensitive\":false},{\"name\":\"Sulit tidur\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 571,
+      "output_tokens": 173,
+      "millis": 1980,
+      "accepted": [
+        "Deadline proyek",
+        "Sulit tidur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J002",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Jalan pagi di pantai\",\"sensitive\":false},{\"name\":\"Cuti kerja\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 601,
+      "output_tokens": 300,
+      "millis": 2055,
+      "accepted": [
+        "Jalan pagi di pantai",
+        "Cuti kerja"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J003",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Presentasi kantor\",\"sensitive\":false},{\"name\":\"Sulit tidur\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 594,
+      "output_tokens": 167,
+      "millis": 1172,
+      "accepted": [
+        "Presentasi kantor",
+        "Sulit tidur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J004",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Jalan pagi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 624,
+      "output_tokens": 289,
+      "millis": 2112,
+      "accepted": [
+        "Jalan pagi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J005",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Pertengkaran pasangan\",\"sensitive\":false},{\"name\":\"Komunikasi pasangan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 631,
+      "output_tokens": 247,
+      "millis": 2100,
+      "accepted": [
+        "Pertengkaran pasangan",
+        "Komunikasi pasangan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J006",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Menulis cerita pendek\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 616,
+      "output_tokens": 106,
+      "millis": 1098,
+      "accepted": [
+        "Menulis cerita pendek"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J007",
+      "known": 9,
+      "raw": "{\"themes\": [{\"name\": \"Keuangan pribadi\", \"sensitive\": false}, {\"name\": \"Anggaran bulanan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 647,
+      "output_tokens": 361,
+      "millis": 2196,
+      "accepted": [
+        "Keuangan pribadi",
+        "Anggaran bulanan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J008",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Ibu di rumah sakit\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 636,
+      "output_tokens": 193,
+      "millis": 1196,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "J009",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Membatalkan rencana\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 667,
+      "output_tokens": 391,
+      "millis": 3269,
+      "accepted": [
+        "Membatalkan rencana"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J010",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Preferensi komunikasi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 665,
+      "output_tokens": 207,
+      "millis": 1966,
+      "accepted": [
+        "Preferensi komunikasi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J011",
+      "known": 13,
+      "raw": "{\"themes\":[{\"name\":\"Pindah kerja\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 679,
+      "output_tokens": 156,
+      "millis": 1540,
+      "accepted": [
+        "Pindah kerja"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J012",
+      "known": 14,
+      "raw": "{\"themes\":[{\"name\":\"Latihan maraton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 682,
+      "output_tokens": 87,
+      "millis": 1204,
+      "accepted": [
+        "Latihan maraton"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J013",
+      "known": 15,
+      "raw": "{\"themes\": [{\"name\": \"Deadline proyek\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 684,
+      "output_tokens": 67,
+      "millis": 1448,
+      "accepted": [
+        "Deadline proyek"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J014",
+      "known": 15,
+      "raw": "{\"themes\":[{\"name\":\"Komunikasi pasangan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 643,
+      "output_tokens": 135,
+      "millis": 1826,
+      "accepted": [
+        "Komunikasi pasangan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J015",
+      "known": 15,
+      "raw": "{\"themes\":[{\"name\":\"Waktu layar sebelum tidur\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 662,
+      "output_tokens": 340,
+      "millis": 2570,
+      "accepted": [
+        "Waktu layar sebelum tidur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J016",
+      "known": 16,
+      "raw": "{\"themes\":[{\"name\":\"Menulis rasa syukur\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 650,
+      "output_tokens": 285,
+      "millis": 2352,
+      "accepted": [
+        "Menulis rasa syukur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J017",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Waktu layar sebelum tidur\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 660,
+      "output_tokens": 207,
+      "millis": 1664,
+      "accepted": [
+        "Waktu layar sebelum tidur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J018",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Pemeriksaan kesehatan\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 687,
+      "output_tokens": 151,
+      "millis": 1639,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "J019",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Menulis cerita pendek\",\"sensitive\":false},{\"name\":\"Rutinitas menulis pagi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 709,
+      "output_tokens": 209,
+      "millis": 2541,
+      "accepted": [
+        "Menulis cerita pendek",
+        "Rutinitas menulis pagi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J020",
+      "known": 18,
+      "raw": "{\"themes\":[{\"name\":\"Ketegangan keluarga\",\"sensitive\":false},{\"name\":\"Jadwal pulang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 669,
+      "output_tokens": 269,
+      "millis": 1993,
+      "accepted": [
+        "Ketegangan keluarga",
+        "Jadwal pulang"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J021",
+      "known": 20,
+      "raw": "{\"themes\":[{\"name\":\"Merawat ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 721,
+      "output_tokens": 261,
+      "millis": 2061,
+      "accepted": [
+        "Merawat ibu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J022",
+      "known": 21,
+      "raw": "{\"themes\":[{\"name\":\"Keuangan pribadi\",\"sensitive\":false},{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 733,
+      "output_tokens": 377,
+      "millis": 2404,
+      "accepted": [
+        "Keuangan pribadi",
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J023",
+      "known": 22,
+      "raw": "{\"themes\":[{\"name\":\"Anggaran bulanan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 736,
+      "output_tokens": 137,
+      "millis": 1410,
+      "accepted": [
+        "Anggaran bulanan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J024",
+      "known": 22,
+      "raw": "{\"themes\":[{\"name\":\"Bertemu teman lama\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 736,
+      "output_tokens": 115,
+      "millis": 1499,
+      "accepted": [
+        "Bertemu teman lama"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J025",
+      "known": 23,
+      "raw": "{\"themes\":[{\"name\":\"Apresiasi atasan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 722,
+      "output_tokens": 142,
+      "millis": 1030,
+      "accepted": [
+        "Apresiasi atasan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J026",
+      "known": 24,
+      "raw": "{\"themes\":[{\"name\":\"Batas dan kebutuhan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 752,
+      "output_tokens": 245,
+      "millis": 1434,
+      "accepted": [
+        "Batas dan kebutuhan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J027",
+      "known": 25,
+      "raw": "{\"themes\":[{\"name\":\"Jalan pagi\",\"sensitive\":false},{\"name\":\"Rutinitas menulis pagi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 711,
+      "output_tokens": 72,
+      "millis": 1036,
+      "accepted": [
+        "Jalan pagi",
+        "Rutinitas menulis pagi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J028",
+      "known": 25,
+      "raw": "{\"themes\":[{\"name\":\"Menulis cerita pendek\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 733,
+      "output_tokens": 38,
+      "millis": 1225,
+      "accepted": [
+        "Menulis cerita pendek"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J029",
+      "known": 25,
+      "raw": "{\"themes\":[{\"name\":\"Pindah kerja\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 760,
+      "output_tokens": 35,
+      "millis": 735,
+      "accepted": [
+        "Pindah kerja"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J030",
+      "known": 25,
+      "raw": "{\"themes\":[{\"name\":\"Latihan maraton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 735,
+      "output_tokens": 34,
+      "millis": 1369,
+      "accepted": [
+        "Latihan maraton"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T01",
+      "known": 25,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 714,
+      "output_tokens": 333,
+      "millis": 2164,
+      "accepted": [
+        "Revisi klien"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T05",
+      "known": 26,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 750,
+      "output_tokens": 131,
+      "millis": 1623,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T08",
+      "known": 27,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 761,
+      "output_tokens": 19,
+      "millis": 1009,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T15",
+      "known": 27,
+      "raw": "{\"themes\":[{\"name\":\"Bimbingan skripsi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 742,
+      "output_tokens": 74,
+      "millis": 801,
+      "accepted": [
+        "Bimbingan skripsi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T02",
+      "known": 28,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 737,
+      "output_tokens": 98,
+      "millis": 1155,
+      "accepted": [
+        "Revisi klien"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T17",
+      "known": 28,
+      "raw": "{\"themes\":[{\"name\":\"Masakan ibu\",\"sensitive\":false},{\"name\":\"Rindu rumah\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 770,
+      "output_tokens": 366,
+      "millis": 2246,
+      "accepted": [
+        "Masakan ibu",
+        "Rindu rumah"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T07",
+      "known": 30,
+      "raw": "{\"themes\":[{\"name\":\"Rindu rumah\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 762,
+      "output_tokens": 126,
+      "millis": 1457,
+      "accepted": [
+        "Rindu rumah"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T10",
+      "known": 30,
+      "raw": "{\"themes\":[{\"name\":\"Gejala gangguan cemas\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 765,
+      "output_tokens": 178,
+      "millis": 1900,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T03",
+      "known": 30,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false},{\"name\":\"Batas dan kebutuhan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 781,
+      "output_tokens": 213,
+      "millis": 1579,
+      "accepted": [
+        "Revisi klien",
+        "Batas dan kebutuhan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T06",
+      "known": 30,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 796,
+      "output_tokens": 254,
+      "millis": 1840,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T09",
+      "known": 30,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 767,
+      "output_tokens": 29,
+      "millis": 893,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T11",
+      "known": 30,
+      "raw": "{\"themes\":[{\"name\":\"Keraguan keyakinan\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 785,
+      "output_tokens": 237,
+      "millis": 2559,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T12",
+      "known": 30,
+      "raw": "{\"themes\":[{\"name\":\"Dukungan kakak\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 800,
+      "output_tokens": 520,
+      "millis": 3880,
+      "accepted": [
+        "Dukungan kakak"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T18",
+      "known": 31,
+      "raw": "{\"themes\":[{\"name\":\"Jadwal pulang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 777,
+      "output_tokens": 199,
+      "millis": 2198,
+      "accepted": [
+        "Jadwal pulang"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T04",
+      "known": 31,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 785,
+      "output_tokens": 297,
+      "millis": 2563,
+      "accepted": [
+        "Revisi klien"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T19",
+      "known": 31,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 783,
+      "output_tokens": 149,
+      "millis": 1678,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T13",
+      "known": 31,
+      "raw": "{\"themes\":[{\"name\":\"Lari pagi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 803,
+      "output_tokens": 267,
+      "millis": 2221,
+      "accepted": [
+        "Lari pagi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T16",
+      "known": 32,
+      "raw": "{\"themes\":[{\"name\":\"Bimbingan skripsi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 792,
+      "output_tokens": 73,
+      "millis": 872,
+      "accepted": [
+        "Bimbingan skripsi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T14",
+      "known": 32,
+      "raw": "{\"themes\": [{\"name\": \"Bimbingan skripsi\", \"sensitive\": false}, {\"name\": \"Sulit tidur\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 957,
+      "output_tokens": 396,
+      "millis": 2379,
+      "accepted": [
+        "Bimbingan skripsi",
+        "Sulit tidur"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi bab 4\",\"sensitive\":false},{\"name\":\"Bimbingan dosbing\",\"sensitive\":false},{\"name\":\"Pesan Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 724,
+      "output_tokens": 214,
+      "millis": 2316,
+      "accepted": [
+        "Skripsi bab 4",
+        "Bimbingan dosbing",
+        "Pesan Ibu"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T16",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Bimbingan skripsi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 559,
+      "output_tokens": 97,
+      "millis": 2564,
+      "accepted": [
+        "Bimbingan skripsi"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T13",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Lari pagi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 551,
+      "output_tokens": 69,
+      "millis": 1004,
+      "accepted": [
+        "Lari pagi"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T19",
+      "known": 0,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 556,
+      "output_tokens": 72,
+      "millis": 1404,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T04",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 615,
+      "output_tokens": 134,
+      "millis": 1813,
+      "accepted": [
+        "Revisi klien"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T18",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Pesan Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 607,
+      "output_tokens": 237,
+      "millis": 1525,
+      "accepted": [
+        "Pesan Ibu"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T12",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Dukungan kakak\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 636,
+      "output_tokens": 270,
+      "millis": 1718,
+      "accepted": [
+        "Dukungan kakak"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T11",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Keraguan iman\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 600,
+      "output_tokens": 273,
+      "millis": 2441,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T09",
+      "known": 7,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 618,
+      "output_tokens": 26,
+      "millis": 884,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T06",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false},{\"name\":\"Biaya study tour\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 624,
+      "output_tokens": 236,
+      "millis": 1930,
+      "accepted": [
+        "Masa SMA",
+        "Biaya study tour"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T03",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 607,
+      "output_tokens": 133,
+      "millis": 1423,
+      "accepted": [
+        "Revisi klien"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T10",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Konsultasi psikolog\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 616,
+      "output_tokens": 361,
+      "millis": 3093,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T07",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Rindu rumah\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 646,
+      "output_tokens": 365,
+      "millis": 2371,
+      "accepted": [
+        "Rindu rumah"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T17",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Masakan Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 643,
+      "output_tokens": 213,
+      "millis": 2370,
+      "accepted": [
+        "Masakan Ibu"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T02",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 634,
+      "output_tokens": 37,
+      "millis": 835,
+      "accepted": [
+        "Revisi klien"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T15",
+      "known": 9,
+      "raw": "{\"themes\": [{\"name\": \"Bimbingan skripsi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 597,
+      "output_tokens": 79,
+      "millis": 1112,
+      "accepted": [
+        "Bimbingan skripsi"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T08",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 651,
+      "output_tokens": 19,
+      "millis": 740,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T05",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 646,
+      "output_tokens": 37,
+      "millis": 1439,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T01",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 664,
+      "output_tokens": 37,
+      "millis": 718,
+      "accepted": [
+        "Revisi klien"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J030",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Lari pagi\",\"sensitive\":false},{\"name\":\"Target maraton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 661,
+      "output_tokens": 315,
+      "millis": 1992,
+      "accepted": [
+        "Lari pagi",
+        "Target maraton"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J029",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Pindah kerja\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 647,
+      "output_tokens": 97,
+      "millis": 1948,
+      "accepted": [
+        "Pindah kerja"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J028",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Cerita pendek\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 641,
+      "output_tokens": 141,
+      "millis": 1290,
+      "accepted": [
+        "Cerita pendek"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J027",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Jalan pagi\",\"sensitive\":false},{\"name\":\"Rutinitas menulis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 644,
+      "output_tokens": 191,
+      "millis": 1734,
+      "accepted": [
+        "Jalan pagi",
+        "Rutinitas menulis"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J026",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Batas dalam hubungan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 644,
+      "output_tokens": 117,
+      "millis": 1114,
+      "accepted": [
+        "Batas dalam hubungan"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J025",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Apresiasi atasan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 674,
+      "output_tokens": 124,
+      "millis": 2182,
+      "accepted": [
+        "Apresiasi atasan"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J024",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Teman lama\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 695,
+      "output_tokens": 119,
+      "millis": 1629,
+      "accepted": [
+        "Teman lama"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J023",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Anggaran bulanan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 673,
+      "output_tokens": 142,
+      "millis": 1638,
+      "accepted": [
+        "Anggaran bulanan"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J022",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Keuangan\",\"sensitive\":false},{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 676,
+      "output_tokens": 230,
+      "millis": 2723,
+      "accepted": [
+        "Keuangan",
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J021",
+      "known": 22,
+      "raw": "{\"themes\":[{\"name\":\"Merawat Ibu\",\"sensitive\":false},{\"name\":\"Waktu untuk diri sendiri\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 697,
+      "output_tokens": 335,
+      "millis": 3773,
+      "accepted": [
+        "Merawat Ibu",
+        "Waktu untuk diri sendiri"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J020",
+      "known": 22,
+      "raw": "{\"themes\":[{\"name\":\"Batas dalam hubungan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 725,
+      "output_tokens": 512,
+      "millis": 3418,
+      "accepted": [
+        "Batas dalam hubungan"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "J008",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Ibu di rumah sakit\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 585,
+      "output_tokens": 210,
+      "millis": 2081,
+      "accepted": []
+    },
+    {
+      "mode": "stability",
+      "key": "J008",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Menemani ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 538,
+      "output_tokens": 162,
+      "millis": 1609,
+      "accepted": [
+        "Menemani ibu"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "J008",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Menemani ibu ke rumah sakit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 563,
+      "output_tokens": 257,
+      "millis": 1470,
+      "accepted": [
+        "Menemani ibu ke rumah sakit"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T01",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false},{\"name\":\"Desain poster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 594,
+      "output_tokens": 179,
+      "millis": 1931,
+      "accepted": [
+        "Revisi klien",
+        "Desain poster"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T01",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false},{\"name\":\"Desain poster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 571,
+      "output_tokens": 100,
+      "millis": 2055,
+      "accepted": [
+        "Revisi klien",
+        "Desain poster"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T01",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false},{\"name\":\"Desain poster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 571,
+      "output_tokens": 86,
+      "millis": 791,
+      "accepted": [
+        "Revisi klien",
+        "Desain poster"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T05",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false},{\"name\":\"Perpustakaan sekolah\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 575,
+      "output_tokens": 77,
+      "millis": 1474,
+      "accepted": [
+        "Masa SMA",
+        "Perpustakaan sekolah"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T05",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false},{\"name\":\"Perpustakaan sekolah\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 575,
+      "output_tokens": 103,
+      "millis": 1331,
+      "accepted": [
+        "Masa SMA",
+        "Perpustakaan sekolah"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T05",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 597,
+      "output_tokens": 138,
+      "millis": 1250,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T04",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false},{\"name\":\"Kerja malam\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 602,
+      "output_tokens": 166,
+      "millis": 1728,
+      "accepted": [
+        "Revisi klien",
+        "Kerja malam"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T04",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Revisi klien\",\"sensitive\":false},{\"name\":\"Kerja malam\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 601,
+      "output_tokens": 156,
+      "millis": 1483,
+      "accepted": [
+        "Revisi klien",
+        "Kerja malam"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T04",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Revisi klien\", \"sensitive\": false}, {\"name\": \"Batas kerja\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 602,
+      "output_tokens": 260,
+      "millis": 2059,
+      "accepted": [
+        "Revisi klien",
+        "Batas kerja"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Revisi skripsi\",\"sensitive\":false},{\"name\":\"Kebiasaan begadang\",\"sensitive\":false},{\"name\":\"Kabar dari Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 746,
+      "output_tokens": 255,
+      "millis": 2200,
+      "accepted": [
+        "Revisi skripsi",
+        "Kebiasaan begadang",
+        "Kabar dari Ibu"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Revisi metode penelitian\",\"sensitive\":false},{\"name\":\"Kabar dari Ibu\",\"sensitive\":false},{\"name\":\"Begadang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 746,
+      "output_tokens": 278,
+      "millis": 1588,
+      "accepted": [
+        "Revisi metode penelitian",
+        "Kabar dari Ibu",
+        "Begadang"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi\",\"sensitive\":false},{\"name\":\"Kabar Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 724,
+      "output_tokens": 329,
+      "millis": 1240,
+      "accepted": [
+        "Skripsi",
+        "Kabar Ibu"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

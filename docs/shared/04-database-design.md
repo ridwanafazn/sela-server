@@ -172,6 +172,7 @@ Fields:
 - user_id, primary key.
 - ai_context_mode: `none`, `journals`, or `journals_and_memories`.
 - memory_extraction_enabled.
+- theme_extraction_enabled, false until the user allows it.
 - created_at.
 - updated_at.
 
@@ -184,6 +185,19 @@ Rules:
 - `journals` excludes memories but keeps journals and conversations.
 - Changing preferences never deletes existing data.
 - Account deletion cascades through `user_id`.
+
+### themes
+
+One subject per row, owned by a user. `normalized_name` is unique per user.
+`merged_into_id` keeps a renamed or merged name resolving to the remaining
+theme. `deleted_at` hides a theme the user deleted while keeping its name
+reserved. `sensitive` marks a name that would reveal a private subject.
+
+### journal_themes
+
+Links a journal to a theme. `source` is `ai` or `user`. `removed_at` records
+that the user released the theme from the journal. Rows are deleted with their
+journal or theme.
 
 ### auth_rate_limits
 

@@ -24,6 +24,7 @@ func NewHandler(service *Service) *Handler {
 type updateRequest struct {
 	AIContextMode           *string `json:"ai_context_mode"`
 	MemoryExtractionEnabled *bool   `json:"memory_extraction_enabled"`
+	ThemeExtractionEnabled  *bool   `json:"theme_extraction_enabled"`
 }
 
 // Get handles GET /me/privacy.
@@ -62,6 +63,7 @@ func (h *Handler) Update(c *gin.Context) {
 	view, err := h.service.Update(c.Request.Context(), principal.UserID, UpdateInput{
 		AIContextMode:           request.AIContextMode,
 		MemoryExtractionEnabled: request.MemoryExtractionEnabled,
+		ThemeExtractionEnabled:  request.ThemeExtractionEnabled,
 	})
 	if err != nil {
 		response.Error(c, err)

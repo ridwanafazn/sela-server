@@ -1,0 +1,1219 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "key": "J001",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 836,
+      "output_tokens": 97,
+      "millis": 1994,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J002",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Jalan kaki\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 814,
+      "output_tokens": 294,
+      "millis": 2219,
+      "accepted": [
+        "Jalan kaki"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J003",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Pekerjaan\", \"sensitive\": false}, {\"name\": \"Tidur\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 866,
+      "output_tokens": 267,
+      "millis": 2569,
+      "accepted": [
+        "Pekerjaan",
+        "Tidur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J004",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Jalan kaki\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 851,
+      "output_tokens": 69,
+      "millis": 1109,
+      "accepted": [
+        "Jalan kaki"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J005",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Pasangan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 852,
+      "output_tokens": 53,
+      "millis": 978,
+      "accepted": [
+        "Pasangan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J006",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Menulis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 870,
+      "output_tokens": 88,
+      "millis": 1383,
+      "accepted": [
+        "Menulis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J007",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Keuangan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 854,
+      "output_tokens": 132,
+      "millis": 1993,
+      "accepted": [
+        "Keuangan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J008",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Ibu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 877,
+      "output_tokens": 79,
+      "millis": 1199,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J009",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Teman\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 868,
+      "output_tokens": 151,
+      "millis": 2151,
+      "accepted": [
+        "Teman"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J010",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Gaya komunikasi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 884,
+      "output_tokens": 229,
+      "millis": 1857,
+      "accepted": [
+        "Gaya komunikasi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J011",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 897,
+      "output_tokens": 43,
+      "millis": 1034,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J012",
+      "known": 9,
+      "raw": "{\"themes\": [{\"name\": \"Maraton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 872,
+      "output_tokens": 115,
+      "millis": 1234,
+      "accepted": [
+        "Maraton"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J013",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Pekerjaan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 894,
+      "output_tokens": 67,
+      "millis": 1208,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J014",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Pasangan\",\"sensitive\":false},{\"name\":\"Gaya komunikasi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 878,
+      "output_tokens": 62,
+      "millis": 902,
+      "accepted": [
+        "Pasangan",
+        "Gaya komunikasi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J015",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Tidur\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 894,
+      "output_tokens": 114,
+      "millis": 1226,
+      "accepted": [
+        "Tidur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J016",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Menulis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 898,
+      "output_tokens": 136,
+      "millis": 1871,
+      "accepted": [
+        "Menulis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J017",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Tidur\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 901,
+      "output_tokens": 620,
+      "millis": 4235,
+      "accepted": [
+        "Tidur"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J018",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Pemeriksaan kesehatan\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 903,
+      "output_tokens": 334,
+      "millis": 2581,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "J019",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Menulis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 925,
+      "output_tokens": 73,
+      "millis": 1421,
+      "accepted": [
+        "Menulis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J020",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Keluarga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 879,
+      "output_tokens": 108,
+      "millis": 1511,
+      "accepted": [
+        "Keluarga"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J021",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Ibu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 877,
+      "output_tokens": 65,
+      "millis": 1037,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J022",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Keuangan\", \"sensitive\": false}, {\"name\": \"Pekerjaan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 884,
+      "output_tokens": 78,
+      "millis": 1108,
+      "accepted": [
+        "Keuangan",
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J023",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Keuangan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 881,
+      "output_tokens": 41,
+      "millis": 940,
+      "accepted": [
+        "Keuangan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J024",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Teman\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 881,
+      "output_tokens": 69,
+      "millis": 1540,
+      "accepted": [
+        "Teman"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J025",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Pekerjaan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 904,
+      "output_tokens": 98,
+      "millis": 1076,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J026",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Pasangan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 883,
+      "output_tokens": 338,
+      "millis": 1383,
+      "accepted": [
+        "Pasangan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J027",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Jalan kaki\",\"sensitive\":false},{\"name\":\"Menulis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 883,
+      "output_tokens": 51,
+      "millis": 1116,
+      "accepted": [
+        "Jalan kaki",
+        "Menulis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J028",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Menulis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 880,
+      "output_tokens": 64,
+      "millis": 1386,
+      "accepted": [
+        "Menulis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J029",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 886,
+      "output_tokens": 45,
+      "millis": 1036,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "J030",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Maraton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 904,
+      "output_tokens": 70,
+      "millis": 1066,
+      "accepted": [
+        "Maraton"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T01",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Pekerjaan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 908,
+      "output_tokens": 97,
+      "millis": 1554,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T05",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 890,
+      "output_tokens": 119,
+      "millis": 813,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T08",
+      "known": 12,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 854,
+      "output_tokens": 15,
+      "millis": 882,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T15",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Skripsi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 882,
+      "output_tokens": 101,
+      "millis": 1542,
+      "accepted": [
+        "Skripsi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T02",
+      "known": 13,
+      "raw": "{\"themes\": [{\"name\": \"Pekerjaan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 921,
+      "output_tokens": 91,
+      "millis": 1594,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T17",
+      "known": 13,
+      "raw": "{\"themes\":[{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 909,
+      "output_tokens": 47,
+      "millis": 848,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T07",
+      "known": 13,
+      "raw": "{\"themes\":[{\"name\":\"Bau hujan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 889,
+      "output_tokens": 208,
+      "millis": 1424,
+      "accepted": [
+        "Bau hujan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T10",
+      "known": 14,
+      "raw": "{\"themes\":[{\"name\":\"Gangguan cemas\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 897,
+      "output_tokens": 154,
+      "millis": 1779,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T03",
+      "known": 14,
+      "raw": "{\"themes\":[{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 913,
+      "output_tokens": 130,
+      "millis": 1709,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T06",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Masa SMA\", \"sensitive\": false}, {\"name\": \"Keuangan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 926,
+      "output_tokens": 176,
+      "millis": 1704,
+      "accepted": [
+        "Masa SMA",
+        "Keuangan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T09",
+      "known": 14,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 877,
+      "output_tokens": 29,
+      "millis": 1325,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T11",
+      "known": 14,
+      "raw": "{\"themes\":[{\"name\":\"Keyakinan\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 895,
+      "output_tokens": 220,
+      "millis": 1564,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T12",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Kakak\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 931,
+      "output_tokens": 206,
+      "millis": 1637,
+      "accepted": [
+        "Kakak"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T18",
+      "known": 15,
+      "raw": "{\"themes\": [{\"name\": \"Ibu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 906,
+      "output_tokens": 60,
+      "millis": 1412,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T04",
+      "known": 15,
+      "raw": "{\"themes\":[{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 914,
+      "output_tokens": 89,
+      "millis": 1128,
+      "accepted": [
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T19",
+      "known": 15,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 912,
+      "output_tokens": 105,
+      "millis": 1374,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "key": "T13",
+      "known": 15,
+      "raw": "{\"themes\": [{\"name\": \"Berlari\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 932,
+      "output_tokens": 281,
+      "millis": 2634,
+      "accepted": [
+        "Berlari"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T16",
+      "known": 16,
+      "raw": "{\"themes\": [{\"name\": \"Skripsi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 897,
+      "output_tokens": 100,
+      "millis": 1099,
+      "accepted": [
+        "Skripsi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "key": "T14",
+      "known": 16,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi\",\"sensitive\":false},{\"name\":\"Ibu\",\"sensitive\":false},{\"name\":\"Tidur\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1062,
+      "output_tokens": 277,
+      "millis": 3636,
+      "accepted": [
+        "Skripsi",
+        "Ibu",
+        "Tidur"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi\",\"sensitive\":false},{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1011,
+      "output_tokens": 87,
+      "millis": 1234,
+      "accepted": [
+        "Skripsi",
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T16",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 824,
+      "output_tokens": 126,
+      "millis": 1870,
+      "accepted": [
+        "Skripsi"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T13",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Lari\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 841,
+      "output_tokens": 114,
+      "millis": 1146,
+      "accepted": [
+        "Lari"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T19",
+      "known": 0,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 796,
+      "output_tokens": 46,
+      "millis": 972,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T04",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Kerja malam\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 858,
+      "output_tokens": 720,
+      "millis": 5495,
+      "accepted": [
+        "Kerja malam"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T18",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Ibu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 872,
+      "output_tokens": 52,
+      "millis": 888,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T12",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Kakak\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 857,
+      "output_tokens": 180,
+      "millis": 2802,
+      "accepted": [
+        "Kakak"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T11",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Keyakinan\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 843,
+      "output_tokens": 152,
+      "millis": 1635,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T09",
+      "known": 5,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 835,
+      "output_tokens": 26,
+      "millis": 787,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T06",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Masa SMA\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 885,
+      "output_tokens": 154,
+      "millis": 2091,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T03",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 871,
+      "output_tokens": 183,
+      "millis": 1672,
+      "accepted": [
+        "Klien"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T10",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Kesehatan mental\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 877,
+      "output_tokens": 302,
+      "millis": 3121,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T07",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Bau hujan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 861,
+      "output_tokens": 263,
+      "millis": 1671,
+      "accepted": [
+        "Bau hujan"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T17",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 880,
+      "output_tokens": 191,
+      "millis": 3055,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T02",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 871,
+      "output_tokens": 54,
+      "millis": 1106,
+      "accepted": [
+        "Klien"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T15",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Skripsi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 881,
+      "output_tokens": 34,
+      "millis": 878,
+      "accepted": [
+        "Skripsi"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T08",
+      "known": 8,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 883,
+      "output_tokens": 19,
+      "millis": 1709,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "T05",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 877,
+      "output_tokens": 139,
+      "millis": 1658,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "T01",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Klien\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 873,
+      "output_tokens": 41,
+      "millis": 712,
+      "accepted": [
+        "Klien"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J030",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Lari\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 891,
+      "output_tokens": 33,
+      "millis": 1316,
+      "accepted": [
+        "Lari"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J029",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Pindah kerja\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 895,
+      "output_tokens": 162,
+      "millis": 2659,
+      "accepted": [
+        "Pindah kerja"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J028",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Cerita pendek\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 867,
+      "output_tokens": 66,
+      "millis": 1166,
+      "accepted": [
+        "Cerita pendek"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J027",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Jalan kaki\",\"sensitive\":false},{\"name\":\"Menulis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 870,
+      "output_tokens": 229,
+      "millis": 1586,
+      "accepted": [
+        "Jalan kaki",
+        "Menulis"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J026",
+      "known": 8,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 892,
+      "output_tokens": 193,
+      "millis": 1787,
+      "accepted": []
+    },
+    {
+      "mode": "backfill",
+      "key": "J025",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Atasan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 890,
+      "output_tokens": 175,
+      "millis": 1518,
+      "accepted": [
+        "Atasan"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J024",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Teman lama\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 912,
+      "output_tokens": 118,
+      "millis": 1125,
+      "accepted": [
+        "Teman lama"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J023",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Anggaran\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 911,
+      "output_tokens": 118,
+      "millis": 1547,
+      "accepted": [
+        "Anggaran"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J022",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Uang\",\"sensitive\":false},{\"name\":\"Pekerjaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 892,
+      "output_tokens": 204,
+      "millis": 2271,
+      "accepted": [
+        "Uang",
+        "Pekerjaan"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J021",
+      "known": 17,
+      "raw": "{\"themes\": [{\"name\": \"Ibu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 930,
+      "output_tokens": 63,
+      "millis": 1205,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "backfill",
+      "key": "J020",
+      "known": 17,
+      "raw": "{\"themes\":[{\"name\":\"Keluarga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 915,
+      "output_tokens": 117,
+      "millis": 1451,
+      "accepted": [
+        "Keluarga"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "J008",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 828,
+      "output_tokens": 76,
+      "millis": 1568,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "J008",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 849,
+      "output_tokens": 84,
+      "millis": 1153,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "J008",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 828,
+      "output_tokens": 84,
+      "millis": 1883,
+      "accepted": [
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T01",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Desain poster\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 836,
+      "output_tokens": 158,
+      "millis": 1802,
+      "accepted": [
+        "Desain poster"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T01",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Klien\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 858,
+      "output_tokens": 404,
+      "millis": 2657,
+      "accepted": [
+        "Klien"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T01",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Desain poster\",\"sensitive\":false},{\"name\":\"Klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 811,
+      "output_tokens": 319,
+      "millis": 2195,
+      "accepted": [
+        "Desain poster",
+        "Klien"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T05",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 840,
+      "output_tokens": 86,
+      "millis": 1228,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T05",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 863,
+      "output_tokens": 151,
+      "millis": 1382,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T05",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Masa SMA\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 862,
+      "output_tokens": 93,
+      "millis": 1396,
+      "accepted": [
+        "Masa SMA"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T04",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Klien\", \"sensitive\": false}, {\"name\": \"Kerja malam\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 867,
+      "output_tokens": 363,
+      "millis": 3906,
+      "accepted": [
+        "Klien",
+        "Kerja malam"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T04",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Klien\",\"sensitive\":false},{\"name\":\"Kerja malam\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 820,
+      "output_tokens": 182,
+      "millis": 1769,
+      "accepted": [
+        "Klien",
+        "Kerja malam"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T04",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Klien\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 867,
+      "output_tokens": 260,
+      "millis": 2061,
+      "accepted": [
+        "Klien"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi\",\"sensitive\":false},{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 989,
+      "output_tokens": 226,
+      "millis": 2501,
+      "accepted": [
+        "Skripsi",
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi\",\"sensitive\":false},{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 964,
+      "output_tokens": 196,
+      "millis": 2042,
+      "accepted": [
+        "Skripsi",
+        "Ibu"
+      ]
+    },
+    {
+      "mode": "stability",
+      "key": "T14",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Skripsi\",\"sensitive\":false},{\"name\":\"Ibu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 989,
+      "output_tokens": 116,
+      "millis": 1177,
+      "accepted": [
+        "Skripsi",
+        "Ibu"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

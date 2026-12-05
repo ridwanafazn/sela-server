@@ -175,6 +175,17 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 			        FROM journals WHERE user_id = ? ORDER BY created_at, id`,
 		},
 		{
+			name: "themes",
+			query: `SELECT id, name, sensitive, merged_into_id, deleted_at, created_at, updated_at
+			        FROM themes WHERE user_id = ? ORDER BY created_at, id`,
+		},
+		{
+			name: "journal_themes",
+			query: `SELECT jt.journal_id, jt.theme_id, jt.source, jt.removed_at, jt.created_at
+			        FROM journal_themes jt JOIN journals j ON j.id = jt.journal_id
+			        WHERE j.user_id = ? ORDER BY jt.created_at, jt.journal_id, jt.theme_id`,
+		},
+		{
 			name: "conversations",
 			query: `SELECT id, title, created_at, updated_at, deleted_at
 			        FROM conversations WHERE user_id = ? ORDER BY created_at, id`,
@@ -249,7 +260,8 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 		},
 		{
 			name: "privacy_preferences",
-			query: `SELECT ai_context_mode, memory_extraction_enabled, created_at, updated_at
+			query: `SELECT ai_context_mode, memory_extraction_enabled, theme_extraction_enabled,
+			               created_at, updated_at
 			        FROM privacy_preferences WHERE user_id = ?`,
 		},
 		{

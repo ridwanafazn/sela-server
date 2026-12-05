@@ -80,6 +80,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 memory = {"memories": []}
             content = json.dumps(memory)
+        elif "Theme Extraction" in system:
+            content = json.dumps({"themes": [{"name": "Contoh tema", "sensitive": False}]})
         else:
             content = "Saya mendengar Anda. Apa yang paling penting saat ini?"
 

@@ -22,6 +22,7 @@ const (
 	TypeMessageEmbedding        = "message.embedding"
 	TypeJournalMemoryExtraction = "journal.memory_extraction"
 	TypeMessageMemoryExtraction = "message.memory_extraction"
+	TypeJournalThemeExtraction  = "journal.theme_extraction"
 	TypeConversationSummary     = "conversation.summary"
 	TypeInsightGenerate         = "insight.generate"
 	TypeJournalAnalysis         = "journal.analysis"

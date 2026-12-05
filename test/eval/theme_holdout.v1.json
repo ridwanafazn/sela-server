@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-05",
+  "note": "Synthetic held-out set. No subject here appears in the theme prompt or in theme.v1.json. Do not use these subjects as prompt examples.",
+  "base_keys": [],
+  "groups": {
+    "nenek": ["H01","H02","H03","H04"],
+    "sepeda": ["H05","H06","H07"],
+    "kucing": ["H08","H09","H10"],
+    "kereta": ["H11","H12","H13"]
+  },
+  "expect_empty": ["H17"],
+  "unrelated_pairs": [["H14","H15"]],
+  "stability_keys": [],
+  "entries": [
+    {"key":"H01","entry_date":"2026-10-01","content":"Nenek ngajarin aku bikin sayur asem. Takarannya cuma pakai kira-kira."},
+    {"key":"H05","entry_date":"2026-10-02","content":"Sepedaan pagi sampai alun-alun, kaki pegel tapi kepala enteng."},
+    {"key":"H08","entry_date":"2026-10-03","content":"Si Mochi, kucingku, tidur di atas laptop pas aku mau kerja."},
+    {"key":"H11","entry_date":"2026-10-04","content":"Naik KRL jam tujuh, kejepit sampai Manggarai. Baru sampai kantor udah capek."},
+    {"key":"H14","entry_date":"2026-10-05","content":"Aku jujur ke teman sekamar kalau aku keganggu dia nyalain musik sampai larut."},
+    {"key":"H02","entry_date":"2026-10-06","content":"Habis teleponan sama Nenek, suaranya udah makin pelan."},
+    {"key":"H06","entry_date":"2026-10-07","content":"Ban sepedaku bocor di tengah jalan, aku dorong sampai rumah."},
+    {"key":"H09","entry_date":"2026-10-08","content":"Mochi nggak mau makan dari pagi, aku jadi kepikiran."},
+    {"key":"H12","entry_date":"2026-10-09","content":"Kereta gangguan lagi, telat 40 menit."},
+    {"key":"H16","entry_date":"2026-10-10","content":"Main Stardew sampai lupa waktu."},
+    {"key":"H03","entry_date":"2026-10-11","content":"Keinget dulu Nenek suka nyelipin uang jajan ke saku seragamku."},
+    {"key":"H07","entry_date":"2026-10-12","content":"Pengen beli sadel baru biar sepedaan jauh nggak sakit."},
+    {"key":"H15","entry_date":"2026-10-13","content":"Akhirnya bilang jujur ke atasan kalau targetnya nggak masuk akal."},
+    {"key":"H17","entry_date":"2026-10-14","content":"ya udah lah ya."},
+    {"key":"H10","entry_date":"2026-10-15","content":"Lucu banget tadi Mochi ngejar bayangannya sendiri."},
+    {"key":"H13","entry_date":"2026-10-16","content":"Di kereta tadi dapet tempat duduk, rasanya kayak menang undian."},
+    {"key":"H18","entry_date":"2026-10-17","content":"Tadi lihat pelangi di parkiran minimarket."},
+    {"key":"H04","entry_date":"2026-10-18","content":"Nenek minta aku nginep akhir pekan ini, aku iyain aja."}
+  ]
+}

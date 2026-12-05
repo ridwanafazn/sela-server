@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.9.0
+  version: 1.10.0
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -40,6 +40,8 @@ tags:
     description: Personal memory review and feedback.
   - name: Insights
     description: Asynchronous insight generation, evidence, and feedback.
+  - name: Themes
+    description: Subjects the user keeps writing about.
   - name: Journal Analysis
     description: Asynchronous per-entry reflection, inspection, and deletion.
   - name: Search
@@ -735,6 +737,211 @@ paths:
           $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
+
+  /journals/{journalId}/themes:
+    parameters:
+      - $ref: "#/components/parameters/JournalId"
+    get:
+      tags: [Themes]
+      operationId: listJournalThemes
+      summary: List the themes of one journal
+      responses:
+        "200":
+          description: Themes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalThemeListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Themes]
+      operationId: addJournalTheme
+      summary: Add a theme the user named to a journal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThemeNameRequest"
+      responses:
+        "201":
+          description: Theme added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalThemeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /journals/{journalId}/themes/{themeId}:
+    parameters:
+      - $ref: "#/components/parameters/JournalId"
+      - $ref: "#/components/parameters/ThemeId"
+    delete:
+      tags: [Themes]
+      operationId: removeJournalTheme
+      summary: Remove a theme from a journal
+      description: >-
+        The removal is remembered. Extraction after a later edit does not add the theme to this journal again.
+      responses:
+        "204":
+          description: Removed
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /themes:
+    get:
+      tags: [Themes]
+      operationId: listThemes
+      summary: List themes with the dates they were written about
+      description: >-
+        Counts published journals only. Sensitive themes are left out unless the
+        user allowed sensitive memory.
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Theme overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThemeOverviewResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+
+  /themes/{themeId}:
+    parameters:
+      - $ref: "#/components/parameters/ThemeId"
+    get:
+      tags: [Themes]
+      operationId: getTheme
+      summary: Get a theme with its newest journals
+      responses:
+        "200":
+          description: Theme
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThemeDetailResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Themes]
+      operationId: renameTheme
+      summary: Rename a theme
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThemeNameRequest"
+      responses:
+        "200":
+          description: Theme renamed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThemeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+    delete:
+      tags: [Themes]
+      operationId: deleteTheme
+      summary: Delete a theme
+      description: >-
+        The theme is released from every journal and extraction does not bring it back.
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /themes/{themeId}/merge:
+    parameters:
+      - $ref: "#/components/parameters/ThemeId"
+    post:
+      tags: [Themes]
+      operationId: mergeTheme
+      summary: Merge a theme into another
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MergeThemeRequest"
+      responses:
+        "200":
+          description: The remaining theme
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThemeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
 
   /journal-analysis-jobs/{jobId}:
     parameters:
@@ -1456,6 +1663,14 @@ components:
   parameters:
     JournalId:
       name: journalId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    ThemeId:
+      name: themeId
       in: path
       required: true
       schema:
@@ -3043,11 +3258,169 @@ components:
           type: string
           maxLength: 20
 
+    Theme:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 40
+
+    JournalTheme:
+      type: object
+      required: [id, name, source]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 40
+        source:
+          type: string
+          enum: [ai, user]
+
+    ThemeMark:
+      type: object
+      required: [journal_id, entry_date]
+      properties:
+        journal_id:
+          type: string
+          format: uuid
+        entry_date:
+          type: string
+          format: date
+          description: The date the journal was written or filed.
+
+    ThemeSummary:
+      type: object
+      required: [id, name, entry_count, last_date, entries]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        entry_count:
+          type: integer
+        last_date:
+          type: string
+          format: date
+        entries:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ThemeMark"
+
+    ThemeOverview:
+      type: object
+      required: [journal_count, themes]
+      properties:
+        journal_count:
+          type: integer
+          description: Published journals in the range, with or without themes.
+        themes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ThemeSummary"
+
+    ThemeEntry:
+      type: object
+      required: [journal_id, entry_date, title, excerpt, themes]
+      properties:
+        journal_id:
+          type: string
+          format: uuid
+        entry_date:
+          type: string
+          format: date
+        title:
+          type: [string, "null"]
+        excerpt:
+          type: string
+        themes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Theme"
+
+    ThemeDetail:
+      type: object
+      required: [id, name, entries]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        entries:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ThemeEntry"
+
+    ThemeNameRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+
+    MergeThemeRequest:
+      type: object
+      required: [into_theme_id]
+      properties:
+        into_theme_id:
+          type: string
+          format: uuid
+
+    ThemeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Theme"
+
+    JournalThemeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/JournalTheme"
+
+    JournalThemeListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/JournalTheme"
+
+    ThemeOverviewResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/ThemeOverview"
+
+    ThemeDetailResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/ThemeDetail"
+
     PrivacyPreferences:
       type: object
       required:
         - ai_context_mode
         - memory_extraction_enabled
+        - theme_extraction_enabled
         - sensitive_memory_granted
         - adult_confirmed
         - terms_version
@@ -3062,6 +3435,11 @@ components:
             conversations; journals_and_memories also allows memories.
         memory_extraction_enabled:
           type: boolean
+        theme_extraction_enabled:
+          type: boolean
+          description: >-
+            Off until the user allows it. Turning it on also queues the newest
+            published journals that have no theme yet, at most 30.
         sensitive_memory_granted:
           type: boolean
         adult_confirmed:
@@ -3088,6 +3466,8 @@ components:
           type: string
           enum: [none, journals, journals_and_memories]
         memory_extraction_enabled:
+          type: boolean
+        theme_extraction_enabled:
           type: boolean
 
     Entitlement:

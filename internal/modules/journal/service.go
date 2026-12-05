@@ -29,6 +29,7 @@ const (
 type JobEnqueuer interface {
 	EnqueueJournalEmbedding(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash, chunkingVersion string, runAt time.Time) error
 	EnqueueJournalMemoryExtraction(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error
+	EnqueueJournalThemeExtraction(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error
 }
 
 // Service implements journal rules, optimistic concurrency, and idempotency.
@@ -160,6 +161,9 @@ func (s *Service) Create(ctx context.Context, userID, idempotencyKey string, inp
 				return err
 			}
 			if err := s.jobs.EnqueueJournalMemoryExtraction(ctx, tx, userID, journal.ID, hash, now); err != nil {
+				return err
+			}
+			if err := s.jobs.EnqueueJournalThemeExtraction(ctx, tx, userID, journal.ID, hash, now); err != nil {
 				return err
 			}
 		}
@@ -385,6 +389,9 @@ func (s *Service) Update(ctx context.Context, userID, journalID string, ifMatch 
 				return err
 			}
 			if err := s.jobs.EnqueueJournalMemoryExtraction(ctx, tx, userID, entry.ID, hash, entry.UpdatedAt); err != nil {
+				return err
+			}
+			if err := s.jobs.EnqueueJournalThemeExtraction(ctx, tx, userID, entry.ID, hash, entry.UpdatedAt); err != nil {
 				return err
 			}
 		}

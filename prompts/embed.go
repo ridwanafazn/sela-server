@@ -51,6 +51,14 @@ var MemoryExtractionV3 string
 // MemoryExtractionVersion is recorded in extraction job metadata.
 const MemoryExtractionVersion = "memory_extraction/v3"
 
+// ThemeExtractionV1 names the subjects one journal entry is about.
+//
+//go:embed theme_extraction/v1.md
+var ThemeExtractionV1 string
+
+// ThemeExtractionVersion is recorded in extraction logs.
+const ThemeExtractionVersion = "theme_extraction/v1"
+
 // InsightV1 is the version 1 insight generation system prompt.
 //
 //go:embed insight/v1.md

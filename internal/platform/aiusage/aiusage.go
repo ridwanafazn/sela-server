@@ -24,6 +24,7 @@ const (
 	OperationJournalAnalysis     = "journal.analysis"
 	OperationConversationSummary = "conversation.summary"
 	OperationEmbedding           = "embedding.journal"
+	OperationThemeJournal        = "theme.extraction.journal"
 )
 
 // Event is one AI operation's operational metadata. It never contains prompt

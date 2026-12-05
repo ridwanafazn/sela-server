@@ -26,6 +26,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/prepublic"
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/modules/search"
+	"github.com/ridwanafazn/sela-server/internal/modules/theme"
 	"github.com/ridwanafazn/sela-server/internal/modules/user"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
@@ -125,10 +126,14 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 	prepublicHandler := prepublic.NewHandler(prepublicService)
 	privacyService := privacy.NewService(privacy.NewRepository(db.Gorm), log)
 	privacyHandler := privacy.NewHandler(privacyService)
+	themeService := theme.NewService(theme.NewRepository(db.Gorm), log)
+	themeHandler := theme.NewHandler(themeService)
 	searchService := search.NewService(search.NewRepository(db.Gorm), log)
 	searchHandler := search.NewHandler(searchService)
 
 	queue := job.NewQueue(db.Gorm)
+	themeService.WithBackfill(queue, journal.ContentHash)
+	privacyService.WithThemesAllowed(themeService.Backfill)
 	accountService := account.NewService(
 		account.NewRepository(db.Gorm),
 		passwords,
@@ -255,6 +260,15 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.GET("/journals/:journalId/analysis", analysisHandler.Get)
 			protected.DELETE("/journals/:journalId/analysis", analysisHandler.Delete)
 			protected.GET("/journal-analysis-jobs/:jobId", analysisHandler.JobStatus)
+			protected.GET("/journals/:journalId/themes", themeHandler.JournalThemes)
+			protected.POST("/journals/:journalId/themes", themeHandler.Attach)
+			protected.DELETE("/journals/:journalId/themes/:themeId", themeHandler.Detach)
+
+			protected.GET("/themes", themeHandler.List)
+			protected.GET("/themes/:themeId", themeHandler.Get)
+			protected.PATCH("/themes/:themeId", themeHandler.Rename)
+			protected.POST("/themes/:themeId/merge", themeHandler.Merge)
+			protected.DELETE("/themes/:themeId", themeHandler.Delete)
 
 			protected.GET("/conversations", conversationHandler.List)
 			protected.POST("/conversations", conversationHandler.Create)

@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-05",
+  "note": "Synthetic held-out set: different subjects inside one area of life. Added after round 2. Do not use these subjects as prompt examples.",
+  "base_keys": [],
+  "groups": {
+    "rani": ["R1","R2","R3"],
+    "jualan_kue": ["K1","K2","K3"],
+    "statistika": ["S1","S2"],
+    "himpunan": ["M1","M2"]
+  },
+  "stability_keys": [],
+  "entries": [
+    {"key":"R1","entry_date":"2026-09-01","content":"Rani, temen satu timku, lagi-lagi ngambil ideku pas rapat."},
+    {"key":"K1","entry_date":"2026-09-02","content":"Pesanan brownies masuk lima kotak, ngerjainnya sepulang kantor."},
+    {"key":"S1","entry_date":"2026-09-03","content":"Kuis statistika tadi susah banget, aku nggak ngerti uji hipotesis."},
+    {"key":"M1","entry_date":"2026-09-04","content":"Rapat himpunan sampai malam, bahas acara yang nggak selesai-selesai."},
+    {"key":"R2","entry_date":"2026-09-05","content":"Makan siang bareng Rani, ternyata dia lagi banyak masalah juga."},
+    {"key":"K2","entry_date":"2026-09-06","content":"Jualan kueku minggu ini sepi, apa harganya kemahalan ya."},
+    {"key":"S2","entry_date":"2026-09-07","content":"Akhirnya paham regresi setelah nonton video tiga kali, statistika nggak seseram itu."},
+    {"key":"M2","entry_date":"2026-09-08","content":"Ditunjuk jadi ketua panitia di himpunan, seneng tapi takut."},
+    {"key":"K3","entry_date":"2026-09-09","content":"Nyobain resep bolu pandan buat dijual, gagal dua kali."},
+    {"key":"R3","entry_date":"2026-09-10","content":"Rani minta maaf soal rapat kemarin. Aku belum tahu mau jawab apa."}
+  ]
+}

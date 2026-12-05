@@ -95,6 +95,18 @@ func (q *Queue) EnqueueJournalMemoryExtractionForVersion(ctx context.Context, tx
 	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, "", TypeJournalMemoryExtraction, "prompt:"+promptVersion, runAt)
 }
 
+// EnqueueJournalThemeExtraction adds an idempotent theme extraction job inside
+// a transaction.
+func (q *Queue) EnqueueJournalThemeExtraction(ctx context.Context, tx *gorm.DB, userID, journalID, contentHash string, runAt time.Time) error {
+	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, "", TypeJournalThemeExtraction, "", runAt)
+}
+
+// EnqueueJournalThemeBackfill adds a theme extraction job keyed by batch, so a
+// journal skipped while extraction was off can be read after it is turned on.
+func (q *Queue) EnqueueJournalThemeBackfill(ctx context.Context, userID, journalID, contentHash, batch string, runAt time.Time) error {
+	return q.enqueueJournalJob(ctx, nil, userID, journalID, contentHash, "", TypeJournalThemeExtraction, "batch:"+batch, runAt)
+}
+
 // EnqueueMessageMemoryExtraction adds an idempotent extraction job for a user
 // message inside a transaction.
 func (q *Queue) EnqueueMessageMemoryExtraction(ctx context.Context, tx *gorm.DB, userID, messageID, contentHash string, runAt time.Time) error {

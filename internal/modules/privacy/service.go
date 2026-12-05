@@ -10,9 +10,17 @@ import (
 
 // Service reads and updates privacy preferences.
 type Service struct {
-	repo *Repository
-	log  *slog.Logger
-	now  func() time.Time
+	repo            *Repository
+	log             *slog.Logger
+	now             func() time.Time
+	onThemesAllowed func(ctx context.Context, userID string) error
+}
+
+// WithThemesAllowed registers work to run when the user turns theme extraction
+// on.
+func (s *Service) WithThemesAllowed(hook func(ctx context.Context, userID string) error) *Service {
+	s.onThemesAllowed = hook
+	return s
 }
 
 // NewService creates the privacy service.
@@ -36,6 +44,7 @@ func (s *Service) Get(ctx context.Context, userID string) (*View, error) {
 	return &View{
 		AIContextMode:           preferences.AIContextMode,
 		MemoryExtractionEnabled: preferences.MemoryExtractionEnabled,
+		ThemeExtractionEnabled:  preferences.ThemeExtractionEnabled,
 		SensitiveMemoryGranted:  consents.SensitiveMemoryGranted,
 		AdultConfirmed:          consents.AdultConfirmed,
 		TermsVersion:            consents.TermsVersion,
@@ -58,8 +67,23 @@ func (s *Service) Update(ctx context.Context, userID string, input UpdateInput) 
 		}
 	}
 
-	if _, err := s.repo.Update(ctx, userID, input.AIContextMode, input.MemoryExtractionEnabled, s.now().UTC()); err != nil {
+	before, err := s.repo.Current(ctx, userID)
+	if err != nil {
 		return nil, err
+	}
+	after, err := s.repo.Update(ctx, userID, input.AIContextMode, input.MemoryExtractionEnabled, input.ThemeExtractionEnabled, s.now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	turnedOn := !before.ThemeExtractionEnabled && after.ThemeExtractionEnabled
+	if turnedOn && s.onThemesAllowed != nil {
+		// The preference is saved either way; new writing is read from now on.
+		if err := s.onThemesAllowed(ctx, userID); err != nil {
+			s.log.WarnContext(ctx, "failed to queue earlier journals for themes",
+				slog.String("user_id", userID),
+				slog.String("error", err.Error()),
+			)
+		}
 	}
 	return s.Get(ctx, userID)
 }
@@ -71,6 +95,15 @@ func (s *Service) AIContextMode(ctx context.Context, userID string) (string, err
 		return ContextNone, err
 	}
 	return preferences.AIContextMode, nil
+}
+
+// ThemeExtractionEnabled reports whether the user allowed theme extraction.
+func (s *Service) ThemeExtractionEnabled(ctx context.Context, userID string) (bool, error) {
+	preferences, err := s.repo.Current(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	return preferences.ThemeExtractionEnabled, nil
 }
 
 // MemoryExtractionEnabled reports whether automatic memory extraction is on.

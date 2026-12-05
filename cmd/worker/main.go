@@ -23,6 +23,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/journalanalysis"
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
+	"github.com/ridwanafazn/sela-server/internal/modules/theme"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
 	"github.com/ridwanafazn/sela-server/internal/platform/logger"
@@ -137,6 +138,15 @@ func run() error {
 		usageService,
 		log,
 	).WithPrivacy(privacyService)
+	themeExtraction := theme.NewExtractionService(
+		theme.NewRepository(db.Gorm),
+		llm,
+		cfg.AI.Model,
+		cfg.AI.Provider,
+		usageService,
+		privacyService,
+		log,
+	)
 	insightGeneration := insight.NewGenerationService(
 		insight.NewRepository(db.Gorm),
 		llm,
@@ -245,6 +255,18 @@ func run() error {
 			}
 			return extractionService.ProcessJournal(ctx, payload.JournalID)
 		}),
+		job.TypeJournalThemeExtraction: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
+			var payload struct {
+				JournalID string `json:"journal_id"`
+			}
+			if err := json.Unmarshal(claimed.Payload, &payload); err != nil {
+				return fmt.Errorf("%w: decode theme extraction payload: %v", ai.ErrInvalidRequest, err)
+			}
+			if payload.JournalID == "" {
+				return fmt.Errorf("%w: theme extraction payload is missing journal_id", ai.ErrInvalidRequest)
+			}
+			return themeExtraction.ProcessJournal(ctx, payload.JournalID)
+		}),
 		job.TypeMessageMemoryExtraction: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
 			var payload struct {
 				MessageID string `json:"message_id"`
@@ -312,6 +334,7 @@ func run() error {
 		slog.String("embedding_model", embeddingModel),
 		slog.String("memory_prompt_version", prompts.MemoryExtractionVersion),
 		slog.String("insight_prompt_version", prompts.InsightVersion),
+		slog.String("theme_prompt_version", prompts.ThemeExtractionVersion),
 		slog.String("journal_analysis_prompt_version", prompts.JournalAnalysisVersion),
 		slog.String("conversation_summary_prompt_version", prompts.ConversationSummaryVersion),
 	)

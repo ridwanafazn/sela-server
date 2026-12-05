@@ -164,6 +164,10 @@ Personal-context categories are gated by `privacy_preferences`:
 - `memory_extraction_enabled=false` prevents automatic extraction of new
   memories.
 - Per-entry analysis remains an explicit request for one entry.
+- Theme extraction is off until `theme_extraction_enabled` is true, and `none`
+  keeps it off. It reads one published journal at a time with the
+  `theme_extraction` prompt, suggests at most three short subjects, and never
+  overrides a theme the user added, removed, renamed, merged, or deleted.
 - Changing a preference does not delete existing data.
 
 ## 7. Memory Model

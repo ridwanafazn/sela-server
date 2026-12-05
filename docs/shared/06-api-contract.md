@@ -454,6 +454,20 @@ Search rules:
 - Every query is scoped to the authenticated user.
 - Search is discovery, not pagination for export or synchronization.
 
+## Themes
+
+Themes are the subjects a user keeps writing about.
+
+- Extraction is off until `theme_extraction_enabled` is true and
+  `ai_context_mode` is not `none`.
+- `GET /themes` counts published journals only and returns the writing dates, so
+  the client can draw them without loading every journal. Journal responses do
+  not carry themes.
+- Sensitive themes are stored only with sensitive memory consent and are left
+  out of `GET /themes` when that consent is revoked.
+- The user's changes win. A removed link, a deleted theme, and a renamed or
+  merged name are all remembered, so extraction does not undo them.
+
 ## 17. Contract Governance
 
 Before an endpoint is considered implementation-ready:
