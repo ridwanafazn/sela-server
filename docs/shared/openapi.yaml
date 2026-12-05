@@ -20,8 +20,8 @@ info:
     identifier: LicenseRef-Proprietary
 
 servers:
-  - url: https://api.example.com/api/v1
-    description: Production placeholder
+  - url: https://api.191.222.34.92.sslip.io/api/v1
+    description: Hosted staging (closed beta)
   - url: http://localhost:8080/api/v1
     description: Local development
 

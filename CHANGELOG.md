@@ -2,6 +2,29 @@
 
 All notable backend changes are recorded here.
 
+## 0.3.0 — 2026-12-05
+
+The first tagged release since 0.2.1. It collects every "Unreleased" entry
+below. Schema 26, OpenAPI 1.10.0, hosted on the VPS.
+
+### Changed
+
+- The published contract names the hosted server, so "Try it out" in Swagger UI
+  calls it instead of a placeholder host.
+
+### Known issues
+
+Found in the 2026-12-05 device test, not fixed in this release:
+
+- The session list shows each token rotation as another active session, and
+  revoking an old row does not end the live one.
+- Memory feedback is accepted on a superseded memory.
+- Insight sources include every message and entry in the period, including
+  sensitive ones unrelated to the question.
+- Adult and terms consent is not required before AI features.
+- Some model wording: "Anda" in journal analysis, summaries that repeat the
+  entry, ISO dates in Companion replies.
+
 ## Unreleased — Theme backfill reads one entry at a time — 2026-12-05
 
 ### Changed

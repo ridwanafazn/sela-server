@@ -1,6 +1,18 @@
 # Session Handoff
 
-Last updated: 2026-12-02 (conversation rename; mobile 1.4.3; OpenAPI 1.9.0)
+Last updated: 2026-12-05 (release 0.3.0; mobile 1.5.0; OpenAPI 1.10.0)
+
+## 2026-12-05: release 0.3.0
+
+| Part | State |
+|---|---|
+| Release | `main`, tag `v0.3.0`, schema 26; deploy per `deploy/vps/README.md` |
+| Themes, second safety layer, theme backfill | Live; safety classifier on |
+| Swagger | `https://api.191.222.34.92.sslip.io/docs/` |
+| `theme_extraction/v2` | Branch `feat/theme-extraction-v2`, not merged, not active (missed its held-out bar) |
+| Known issues | `CHANGELOG.md` under 0.3.0; full list in the mobile repo, `docs/testing/backlog-a35-2026-12-05.md` |
+
+The sections below are the 2026-12-02 state and are kept as history.
 
 ## Current state
 
