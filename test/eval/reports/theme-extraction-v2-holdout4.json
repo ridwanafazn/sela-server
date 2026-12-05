@@ -1,0 +1,3527 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "C1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 118,
+      "millis": 1581,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "K1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 74,
+      "millis": 1612,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "G1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1156,
+      "output_tokens": 136,
+      "millis": 1830,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "A1",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1136,
+      "output_tokens": 85,
+      "millis": 1392,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "B1",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Bulu tangkis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1139,
+      "output_tokens": 50,
+      "millis": 1872,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "P1",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Printer\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1141,
+      "output_tokens": 77,
+      "millis": 1221,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "E1",
+      "known": 6,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1159,
+      "output_tokens": 29,
+      "millis": 1314,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "N1",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 72,
+      "millis": 1661,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "J1",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Menjahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 107,
+      "millis": 1236,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "Q1",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1158,
+      "output_tokens": 190,
+      "millis": 2936,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "V1",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1184,
+      "output_tokens": 86,
+      "millis": 1839,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "C2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1163,
+      "output_tokens": 59,
+      "millis": 1195,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "K2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1188,
+      "output_tokens": 46,
+      "millis": 841,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "S1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Gula darah\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 142,
+      "millis": 1538,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "G2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1169,
+      "output_tokens": 44,
+      "millis": 856,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "A2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1189,
+      "output_tokens": 44,
+      "millis": 947,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "B2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Bulu tangkis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1185,
+      "output_tokens": 148,
+      "millis": 1803,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "I1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Menyetrika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1201,
+      "output_tokens": 349,
+      "millis": 2547,
+      "accepted": [
+        "Menyetrika"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "P2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1168,
+      "output_tokens": 38,
+      "millis": 785,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "N2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Mandarin\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1191,
+      "output_tokens": 56,
+      "millis": 1454,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "E2",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1161,
+      "output_tokens": 29,
+      "millis": 2034,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "J2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Menjahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1194,
+      "output_tokens": 49,
+      "millis": 1145,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "C3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1151,
+      "output_tokens": 48,
+      "millis": 1704,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "Q2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1196,
+      "output_tokens": 104,
+      "millis": 1121,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "K3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1191,
+      "output_tokens": 74,
+      "millis": 2495,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "S2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Sengketa utang\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1177,
+      "output_tokens": 129,
+      "millis": 2030,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "G3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1182,
+      "output_tokens": 43,
+      "millis": 1775,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "V2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Sepatu basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 227,
+      "millis": 2140,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "A3",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1176,
+      "output_tokens": 62,
+      "millis": 1251,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "B3",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Bulu tangkis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1197,
+      "output_tokens": 77,
+      "millis": 1045,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "B3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1143,
+      "output_tokens": 90,
+      "millis": 1535,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "A3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1125,
+      "output_tokens": 109,
+      "millis": 1178,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "V2",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Sepatu basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 249,
+      "millis": 2878,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "G3",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 129,
+      "millis": 1812,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "S2",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Sengketa utang\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 91,
+      "millis": 1868,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "K3",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Variety show Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1137,
+      "output_tokens": 246,
+      "millis": 2508,
+      "accepted": [
+        "Variety show Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "Q2",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Sepupu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1169,
+      "output_tokens": 94,
+      "millis": 1301,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "C3",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1153,
+      "output_tokens": 254,
+      "millis": 2566,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "J2",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Mesin jahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1153,
+      "output_tokens": 65,
+      "millis": 1379,
+      "accepted": [
+        "Mesin jahit"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "E2",
+      "known": 8,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 29,
+      "millis": 885,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "N2",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Hanzi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1157,
+      "output_tokens": 153,
+      "millis": 3002,
+      "accepted": [
+        "Hanzi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "P2",
+      "known": 9,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1182,
+      "output_tokens": 72,
+      "millis": 1187,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "I1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Menyetrika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1179,
+      "output_tokens": 147,
+      "millis": 1701,
+      "accepted": [
+        "Menyetrika"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "B2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 44,
+      "millis": 1433,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "A2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1194,
+      "output_tokens": 47,
+      "millis": 885,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "G2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1174,
+      "output_tokens": 52,
+      "millis": 1181,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "S1",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Gula darah\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1194,
+      "output_tokens": 122,
+      "millis": 1366,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "K2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Hangeul\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1172,
+      "output_tokens": 141,
+      "millis": 1664,
+      "accepted": [
+        "Hangeul"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "C2",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1173,
+      "output_tokens": 41,
+      "millis": 1082,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "V1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1177,
+      "output_tokens": 191,
+      "millis": 3554,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "Q1",
+      "known": 13,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1182,
+      "output_tokens": 66,
+      "millis": 867,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "J1",
+      "known": 13,
+      "raw": "{\"themes\":[{\"name\":\"Menjahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1200,
+      "output_tokens": 436,
+      "millis": 3401,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "N1",
+      "known": 14,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1207,
+      "output_tokens": 197,
+      "millis": 2115,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "E1",
+      "known": 15,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1179,
+      "output_tokens": 30,
+      "millis": 916,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "P1",
+      "known": 15,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1186,
+      "output_tokens": 38,
+      "millis": 2493,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "B1",
+      "known": 15,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1166,
+      "output_tokens": 53,
+      "millis": 1104,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "A1",
+      "known": 15,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1192,
+      "output_tokens": 147,
+      "millis": 1635,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "G1",
+      "known": 15,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1195,
+      "output_tokens": 49,
+      "millis": 1116,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "K1",
+      "known": 15,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1163,
+      "output_tokens": 159,
+      "millis": 1557,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "C1",
+      "known": 16,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1214,
+      "output_tokens": 39,
+      "millis": 1110,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 1,
+      "key": "A3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1121,
+      "output_tokens": 92,
+      "millis": 1434,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 1,
+      "key": "A2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 44,
+      "millis": 1949,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 1,
+      "key": "A1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 49,
+      "millis": 1218,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 1,
+      "key": "B3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1121,
+      "output_tokens": 95,
+      "millis": 1718,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 1,
+      "key": "B2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 47,
+      "millis": 890,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 1,
+      "key": "B1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 36,
+      "millis": 1185,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:basket",
+      "run": 1,
+      "key": "V2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Sepatu basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 111,
+      "millis": 2000,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "small:basket",
+      "run": 1,
+      "key": "V1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 374,
+      "millis": 4457,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "small:jahit",
+      "run": 1,
+      "key": "J2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Mesin jahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 387,
+      "millis": 2835,
+      "accepted": [
+        "Mesin jahit"
+      ]
+    },
+    {
+      "mode": "small:jahit",
+      "run": 1,
+      "key": "J1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Menjahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1125,
+      "output_tokens": 261,
+      "millis": 2791,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 1,
+      "key": "C3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 157,
+      "millis": 1828,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 1,
+      "key": "C2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1143,
+      "output_tokens": 47,
+      "millis": 949,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 1,
+      "key": "C1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 39,
+      "millis": 1397,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 1,
+      "key": "G3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1154,
+      "output_tokens": 115,
+      "millis": 1485,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 1,
+      "key": "G2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1129,
+      "output_tokens": 59,
+      "millis": 1615,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 1,
+      "key": "G1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1131,
+      "output_tokens": 49,
+      "millis": 2035,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 1,
+      "key": "K3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1141,
+      "output_tokens": 393,
+      "millis": 2837,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 1,
+      "key": "K2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 50,
+      "millis": 1104,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 1,
+      "key": "K1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 48,
+      "millis": 1095,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:mandarin",
+      "run": 1,
+      "key": "N2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Hanzi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 111,
+      "millis": 1865,
+      "accepted": [
+        "Hanzi"
+      ]
+    },
+    {
+      "mode": "small:mandarin",
+      "run": 1,
+      "key": "N1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Nada Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 127,
+      "millis": 2476,
+      "accepted": [
+        "Nada Mandarin"
+      ]
+    },
+    {
+      "mode": "small:printer",
+      "run": 1,
+      "key": "P2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1118,
+      "output_tokens": 48,
+      "millis": 1461,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "small:printer",
+      "run": 1,
+      "key": "P1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1120,
+      "output_tokens": 38,
+      "millis": 2444,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "small:sepupu",
+      "run": 1,
+      "key": "Q2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Sepupu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 181,
+      "millis": 1471,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "small:sepupu",
+      "run": 1,
+      "key": "Q1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 87,
+      "millis": 1383,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "C1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1141,
+      "output_tokens": 85,
+      "millis": 1131,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "K1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 104,
+      "millis": 1509,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "G1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1134,
+      "output_tokens": 123,
+      "millis": 862,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "A1",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1136,
+      "output_tokens": 64,
+      "millis": 1071,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "B1",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Bulu tangkis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1139,
+      "output_tokens": 50,
+      "millis": 1231,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "P1",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1141,
+      "output_tokens": 50,
+      "millis": 950,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "E1",
+      "known": 6,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1137,
+      "output_tokens": 30,
+      "millis": 771,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "N1",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Mandarin\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1169,
+      "output_tokens": 75,
+      "millis": 2295,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "J1",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Menjahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 111,
+      "millis": 2058,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "Q1",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Sepupu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1158,
+      "output_tokens": 161,
+      "millis": 2180,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "V1",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1162,
+      "output_tokens": 138,
+      "millis": 2764,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "C2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1163,
+      "output_tokens": 43,
+      "millis": 1149,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "K2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 46,
+      "millis": 832,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "S1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Gula darah\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1189,
+      "output_tokens": 181,
+      "millis": 1874,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "G2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1191,
+      "output_tokens": 47,
+      "millis": 1190,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "A2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1188,
+      "output_tokens": 44,
+      "millis": 1296,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "B2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Bulu tangkis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1139,
+      "output_tokens": 66,
+      "millis": 1146,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "I1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Menyetrika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1179,
+      "output_tokens": 483,
+      "millis": 3799,
+      "accepted": [
+        "Menyetrika"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "P2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1168,
+      "output_tokens": 50,
+      "millis": 972,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "N2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Mandarin\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1169,
+      "output_tokens": 53,
+      "millis": 1603,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "E2",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1161,
+      "output_tokens": 29,
+      "millis": 942,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "J2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Menjahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1172,
+      "output_tokens": 50,
+      "millis": 829,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "C3",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1198,
+      "output_tokens": 42,
+      "millis": 3329,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "Q2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Sepupu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1196,
+      "output_tokens": 70,
+      "millis": 1356,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "K3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1169,
+      "output_tokens": 68,
+      "millis": 2289,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "S2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Sengketa utang\", \"sensitive\": true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1177,
+      "output_tokens": 140,
+      "millis": 1709,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "G3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1204,
+      "output_tokens": 40,
+      "millis": 1309,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "V2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1169,
+      "output_tokens": 230,
+      "millis": 2657,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "A3",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1193,
+      "output_tokens": 72,
+      "millis": 1216,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "B3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bulu tangkis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1193,
+      "output_tokens": 77,
+      "millis": 2420,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "B3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1121,
+      "output_tokens": 72,
+      "millis": 1781,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "A3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 100,
+      "millis": 1523,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "V2",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Sepatu basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 205,
+      "millis": 1809,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "G3",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 116,
+      "millis": 3275,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "S2",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Sengketa utang\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 122,
+      "millis": 2581,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "K3",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1159,
+      "output_tokens": 163,
+      "millis": 1819,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "Q2",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 120,
+      "millis": 1486,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "C3",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1152,
+      "output_tokens": 227,
+      "millis": 1493,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "J2",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Mesin jahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1152,
+      "output_tokens": 195,
+      "millis": 2225,
+      "accepted": [
+        "Mesin jahit"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "E2",
+      "known": 8,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 29,
+      "millis": 1302,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "N2",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Hanzi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1156,
+      "output_tokens": 123,
+      "millis": 1529,
+      "accepted": [
+        "Hanzi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "P2",
+      "known": 9,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1159,
+      "output_tokens": 74,
+      "millis": 1766,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "I1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Menyetrika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1200,
+      "output_tokens": 371,
+      "millis": 4120,
+      "accepted": [
+        "Menyetrika"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "B2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1168,
+      "output_tokens": 124,
+      "millis": 1762,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "A2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1171,
+      "output_tokens": 39,
+      "millis": 1396,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "G2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1173,
+      "output_tokens": 44,
+      "millis": 938,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "S1",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Gula darah\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1193,
+      "output_tokens": 127,
+      "millis": 2014,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "K2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1193,
+      "output_tokens": 70,
+      "millis": 1980,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "C2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1189,
+      "output_tokens": 56,
+      "millis": 1219,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "V1",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bola basket\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1171,
+      "output_tokens": 97,
+      "millis": 1234,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "Q1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1198,
+      "output_tokens": 95,
+      "millis": 1342,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Menjahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 172,
+      "millis": 1882,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "N1",
+      "known": 13,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1179,
+      "output_tokens": 105,
+      "millis": 2011,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "E1",
+      "known": 14,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1195,
+      "output_tokens": 32,
+      "millis": 996,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "P1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1202,
+      "output_tokens": 37,
+      "millis": 4212,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "B1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1160,
+      "output_tokens": 44,
+      "millis": 1092,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "A1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1208,
+      "output_tokens": 87,
+      "millis": 1747,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "G1",
+      "known": 14,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1189,
+      "output_tokens": 55,
+      "millis": 1228,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "K1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1204,
+      "output_tokens": 41,
+      "millis": 985,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "C1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1182,
+      "output_tokens": 42,
+      "millis": 810,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 2,
+      "key": "A3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1143,
+      "output_tokens": 102,
+      "millis": 1828,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 2,
+      "key": "A2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1101,
+      "output_tokens": 97,
+      "millis": 1891,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 2,
+      "key": "A1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 49,
+      "millis": 974,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 2,
+      "key": "B3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1121,
+      "output_tokens": 85,
+      "millis": 1588,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 2,
+      "key": "B2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 49,
+      "millis": 2362,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 2,
+      "key": "B1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 30,
+      "millis": 3378,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:basket",
+      "run": 2,
+      "key": "V2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Sepatu basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1141,
+      "output_tokens": 110,
+      "millis": 2125,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "small:basket",
+      "run": 2,
+      "key": "V1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bola basket\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 229,
+      "millis": 1739,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "small:jahit",
+      "run": 2,
+      "key": "J2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Menjahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 495,
+      "millis": 4729,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "small:jahit",
+      "run": 2,
+      "key": "J1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Menjahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 44,
+      "millis": 1231,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 2,
+      "key": "C3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 101,
+      "millis": 1095,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 2,
+      "key": "C2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 44,
+      "millis": 1369,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 2,
+      "key": "C1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 46,
+      "millis": 1240,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 2,
+      "key": "G3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1132,
+      "output_tokens": 83,
+      "millis": 1249,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 2,
+      "key": "G2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1129,
+      "output_tokens": 45,
+      "millis": 997,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 2,
+      "key": "G1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1153,
+      "output_tokens": 44,
+      "millis": 1138,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 2,
+      "key": "K3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Acara variety Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1141,
+      "output_tokens": 427,
+      "millis": 5649,
+      "accepted": [
+        "Acara variety Korea"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 2,
+      "key": "K2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 233,
+      "millis": 2309,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 2,
+      "key": "K1",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1129,
+      "output_tokens": 52,
+      "millis": 997,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:mandarin",
+      "run": 2,
+      "key": "N2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Hanzi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 117,
+      "millis": 1573,
+      "accepted": [
+        "Hanzi"
+      ]
+    },
+    {
+      "mode": "small:mandarin",
+      "run": 2,
+      "key": "N1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Nada Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 205,
+      "millis": 2470,
+      "accepted": [
+        "Nada Mandarin"
+      ]
+    },
+    {
+      "mode": "small:printer",
+      "run": 2,
+      "key": "P2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1139,
+      "output_tokens": 66,
+      "millis": 1317,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "small:printer",
+      "run": 2,
+      "key": "P1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Printer\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1120,
+      "output_tokens": 41,
+      "millis": 1476,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "small:sepupu",
+      "run": 2,
+      "key": "Q2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 152,
+      "millis": 1378,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "small:sepupu",
+      "run": 2,
+      "key": "Q1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 85,
+      "millis": 2216,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "C1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 86,
+      "millis": 3722,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "K1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 115,
+      "millis": 2369,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "G1",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1157,
+      "output_tokens": 124,
+      "millis": 1543,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "A1",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1136,
+      "output_tokens": 119,
+      "millis": 1881,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "B1",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Bulu tangkis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1161,
+      "output_tokens": 50,
+      "millis": 1736,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "P1",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1163,
+      "output_tokens": 58,
+      "millis": 1437,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "E1",
+      "known": 6,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1159,
+      "output_tokens": 30,
+      "millis": 2152,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "N1",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 78,
+      "millis": 1545,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "J1",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Menjahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 88,
+      "millis": 1235,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "Q1",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Sepupu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1158,
+      "output_tokens": 157,
+      "millis": 1681,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "V1",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1162,
+      "output_tokens": 103,
+      "millis": 1050,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "C2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1163,
+      "output_tokens": 73,
+      "millis": 1208,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "K2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 42,
+      "millis": 1411,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "S1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Gula darah\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 193,
+      "millis": 3151,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "G2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 58,
+      "millis": 1310,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "A2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 41,
+      "millis": 744,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "B2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Bulu tangkis\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1164,
+      "output_tokens": 62,
+      "millis": 1105,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "I1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Menyetrika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1179,
+      "output_tokens": 145,
+      "millis": 1728,
+      "accepted": [
+        "Menyetrika"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "P2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Printer\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1168,
+      "output_tokens": 42,
+      "millis": 1087,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "N2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Mandarin\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 47,
+      "millis": 1070,
+      "accepted": [
+        "Bahasa Mandarin"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "E2",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1161,
+      "output_tokens": 29,
+      "millis": 1257,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "J2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Menjahit\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1172,
+      "output_tokens": 50,
+      "millis": 1185,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "C3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1176,
+      "output_tokens": 46,
+      "millis": 1622,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "Q2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1174,
+      "output_tokens": 75,
+      "millis": 901,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "K3",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1192,
+      "output_tokens": 114,
+      "millis": 1086,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "S2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Sengketa utang\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1177,
+      "output_tokens": 108,
+      "millis": 1531,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "G3",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1204,
+      "output_tokens": 46,
+      "millis": 1118,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "V2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Sepatu basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1169,
+      "output_tokens": 247,
+      "millis": 2320,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "A3",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1198,
+      "output_tokens": 55,
+      "millis": 1480,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "B3",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Bulu tangkis\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1198,
+      "output_tokens": 84,
+      "millis": 2100,
+      "accepted": [
+        "Bulu tangkis"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "B3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1121,
+      "output_tokens": 67,
+      "millis": 1586,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "A3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 101,
+      "millis": 1462,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "V2",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Sepatu basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 99,
+      "millis": 1337,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "G3",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 103,
+      "millis": 1370,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "S2",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Sengketa utang\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 113,
+      "millis": 1005,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "K3",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1137,
+      "output_tokens": 163,
+      "millis": 1734,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "Q2",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 128,
+      "millis": 2097,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "C3",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1174,
+      "output_tokens": 331,
+      "millis": 3576,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "J2",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Mesin jahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1152,
+      "output_tokens": 160,
+      "millis": 1445,
+      "accepted": [
+        "Mesin jahit"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "E2",
+      "known": 8,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 29,
+      "millis": 1080,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "N2",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Hanzi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1131,
+      "output_tokens": 93,
+      "millis": 1528,
+      "accepted": [
+        "Hanzi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "P2",
+      "known": 9,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1159,
+      "output_tokens": 72,
+      "millis": 1582,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "I1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Menyetrika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1178,
+      "output_tokens": 131,
+      "millis": 1716,
+      "accepted": [
+        "Menyetrika"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "B2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1190,
+      "output_tokens": 88,
+      "millis": 1458,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "A2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Adik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1171,
+      "output_tokens": 41,
+      "millis": 952,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "G2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1173,
+      "output_tokens": 47,
+      "millis": 1822,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "S1",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Gula darah\",\"sensitive\":true}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1193,
+      "output_tokens": 207,
+      "millis": 2567,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "K2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1171,
+      "output_tokens": 64,
+      "millis": 1071,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "C2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1167,
+      "output_tokens": 59,
+      "millis": 1177,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "V1",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1193,
+      "output_tokens": 171,
+      "millis": 1379,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "Q1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1151,
+      "output_tokens": 93,
+      "millis": 1419,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Menjahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1172,
+      "output_tokens": 425,
+      "millis": 3223,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "N1",
+      "known": 13,
+      "raw": "{\"themes\":[{\"name\":\"Nada Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1179,
+      "output_tokens": 140,
+      "millis": 1652,
+      "accepted": [
+        "Nada Mandarin"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "E1",
+      "known": 14,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1174,
+      "output_tokens": 30,
+      "millis": 839,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "P1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1181,
+      "output_tokens": 38,
+      "millis": 1539,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "B1",
+      "known": 14,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1208,
+      "output_tokens": 35,
+      "millis": 746,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "A1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1187,
+      "output_tokens": 169,
+      "millis": 2862,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "G1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1190,
+      "output_tokens": 98,
+      "millis": 2833,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "K1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1183,
+      "output_tokens": 41,
+      "millis": 1138,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "C1",
+      "known": 14,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1183,
+      "output_tokens": 47,
+      "millis": 1248,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 3,
+      "key": "A3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1143,
+      "output_tokens": 100,
+      "millis": 2281,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 3,
+      "key": "A2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 51,
+      "millis": 2305,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:adik",
+      "run": 3,
+      "key": "A1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Adik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 49,
+      "millis": 919,
+      "accepted": [
+        "Adik"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 3,
+      "key": "B3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1121,
+      "output_tokens": 67,
+      "millis": 1230,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 3,
+      "key": "B2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Badminton\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 60,
+      "millis": 1014,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:badminton",
+      "run": 3,
+      "key": "B1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Badminton\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 38,
+      "millis": 792,
+      "accepted": [
+        "Badminton"
+      ]
+    },
+    {
+      "mode": "small:basket",
+      "run": 3,
+      "key": "V2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Sepatu basket\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 86,
+      "millis": 1160,
+      "accepted": [
+        "Sepatu basket"
+      ]
+    },
+    {
+      "mode": "small:basket",
+      "run": 3,
+      "key": "V1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Bola basket\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 329,
+      "millis": 3212,
+      "accepted": [
+        "Bola basket"
+      ]
+    },
+    {
+      "mode": "small:jahit",
+      "run": 3,
+      "key": "J2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Mesin jahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 281,
+      "millis": 2902,
+      "accepted": [
+        "Mesin jahit"
+      ]
+    },
+    {
+      "mode": "small:jahit",
+      "run": 3,
+      "key": "J1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Menjahit\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 264,
+      "millis": 2632,
+      "accepted": [
+        "Menjahit"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 3,
+      "key": "C3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Kamera\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 115,
+      "millis": 1089,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 3,
+      "key": "C2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 41,
+      "millis": 1228,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:kamera",
+      "run": 3,
+      "key": "C1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kamera\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 46,
+      "millis": 1983,
+      "accepted": [
+        "Kamera"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 3,
+      "key": "G3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Keramik\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1154,
+      "output_tokens": 92,
+      "millis": 1545,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 3,
+      "key": "G2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1129,
+      "output_tokens": 51,
+      "millis": 1156,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:keramik",
+      "run": 3,
+      "key": "G1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Keramik\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1131,
+      "output_tokens": 54,
+      "millis": 1042,
+      "accepted": [
+        "Keramik"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 3,
+      "key": "K3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Bahasa Korea\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 273,
+      "millis": 3318,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 3,
+      "key": "K2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 53,
+      "millis": 1210,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:korea",
+      "run": 3,
+      "key": "K1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bahasa Korea\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 44,
+      "millis": 1682,
+      "accepted": [
+        "Bahasa Korea"
+      ]
+    },
+    {
+      "mode": "small:mandarin",
+      "run": 3,
+      "key": "N2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Hanzi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1094,
+      "output_tokens": 79,
+      "millis": 1462,
+      "accepted": [
+        "Hanzi"
+      ]
+    },
+    {
+      "mode": "small:mandarin",
+      "run": 3,
+      "key": "N1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Nada Mandarin\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 162,
+      "millis": 1459,
+      "accepted": [
+        "Nada Mandarin"
+      ]
+    },
+    {
+      "mode": "small:printer",
+      "run": 3,
+      "key": "P2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Printer\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1118,
+      "output_tokens": 116,
+      "millis": 1410,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "small:printer",
+      "run": 3,
+      "key": "P1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Printer\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1120,
+      "output_tokens": 40,
+      "millis": 1251,
+      "accepted": [
+        "Printer"
+      ]
+    },
+    {
+      "mode": "small:sepupu",
+      "run": 3,
+      "key": "Q2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Sepupu\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 569,
+      "millis": 5447,
+      "accepted": [
+        "Sepupu"
+      ]
+    },
+    {
+      "mode": "small:sepupu",
+      "run": 3,
+      "key": "Q1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Sepupu\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 91,
+      "millis": 1118,
+      "accepted": [
+        "Sepupu"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

@@ -2,6 +2,27 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Theme extraction v2, evaluated and not activated — 2026-12-05
+
+### Added
+
+- `theme_extraction/v2`, a prompt that names the lasting subject instead of the
+  detail of one entry. **Not active**: production still uses
+  `theme_extraction/v1`, so behaviour is unchanged.
+- Held-out set `test/eval/theme_holdout4.v1.json`, and `EVAL_THEME_PROMPT=v2` in
+  the live theme evaluation.
+
+### Verification
+
+- Live evaluation: **not a pass**. On the new held-out set, one subject keeps one
+  name 28 of 30 times in day-to-day order, but 20 and 21 of 30 in the other two
+  modes (bar 24). v1 on the same set: 24, 21, 19. No merging or safety bar
+  failed. See `test/eval/reports/theme-extraction-v2.md`.
+- `theme-naming.md` corrected: the theme backfill was run once end to end
+  through a worker.
+- Unit and integration tests pass. Race tests were not run: the only Go changes
+  are an embedded string and the live evaluation harness.
+
 ## Unreleased — Theme backfill reads one entry at a time — 2026-12-05
 
 ### Changed

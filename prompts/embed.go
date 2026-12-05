@@ -59,10 +59,18 @@ var SafetyClassifierV1 string
 // SafetyClassifierVersion is stored with replies the classifier raised.
 const SafetyClassifierVersion = "safety_classifier/v1"
 
-// ThemeExtractionV1 names the subjects one journal entry is about.
+// ThemeExtractionV1 is the active theme prompt. It names the subjects one
+// journal entry is about.
 //
 //go:embed theme_extraction/v1.md
 var ThemeExtractionV1 string
+
+// ThemeExtractionV2 names the lasting subject rather than the detail of one
+// entry. Not active: it missed its held-out bar, see
+// test/eval/reports/theme-extraction-v2.md.
+//
+//go:embed theme_extraction/v2.md
+var ThemeExtractionV2 string
 
 // ThemeExtractionVersion is recorded in extraction logs.
 const ThemeExtractionVersion = "theme_extraction/v1"

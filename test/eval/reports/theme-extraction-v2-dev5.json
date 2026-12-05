@@ -1,0 +1,710 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 70,
+      "millis": 2475,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 30,
+      "millis": 973,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 138,
+      "millis": 2685,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}, {\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1134,
+      "output_tokens": 67,
+      "millis": 1894,
+      "accepted": [
+        "Kedai kopi",
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1155,
+      "output_tokens": 31,
+      "millis": 1544,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 58,
+      "millis": 1464,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 58,
+      "millis": 928,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1155,
+      "output_tokens": 142,
+      "millis": 1807,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1132,
+      "output_tokens": 40,
+      "millis": 873,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1109,
+      "output_tokens": 44,
+      "millis": 1856,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 107,
+      "millis": 1969,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 40,
+      "millis": 1030,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 150,
+      "millis": 2091,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false},{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1156,
+      "output_tokens": 78,
+      "millis": 1406,
+      "accepted": [
+        "Kedai kopi",
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1155,
+      "output_tokens": 42,
+      "millis": 1150,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 97,
+      "millis": 1704,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1150,
+      "output_tokens": 84,
+      "millis": 1201,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1154,
+      "output_tokens": 130,
+      "millis": 1354,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1154,
+      "output_tokens": 40,
+      "millis": 3622,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1156,
+      "output_tokens": 31,
+      "millis": 1066,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 90,
+      "millis": 1983,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 35,
+      "millis": 995,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 140,
+      "millis": 1655,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false},{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1134,
+      "output_tokens": 72,
+      "millis": 1606,
+      "accepted": [
+        "Gitar",
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 37,
+      "millis": 1606,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 81,
+      "millis": 1602,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 34,
+      "millis": 836,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 160,
+      "millis": 1764,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1132,
+      "output_tokens": 29,
+      "millis": 1427,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1156,
+      "output_tokens": 31,
+      "millis": 878,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 106,
+      "millis": 1163,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 40,
+      "millis": 1071,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 147,
+      "millis": 1546,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}, {\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1134,
+      "output_tokens": 73,
+      "millis": 1203,
+      "accepted": [
+        "Gitar",
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 28,
+      "millis": 1795,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 88,
+      "millis": 1497,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1151,
+      "output_tokens": 112,
+      "millis": 1145,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 139,
+      "millis": 1610,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1154,
+      "output_tokens": 40,
+      "millis": 1669,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1134,
+      "output_tokens": 37,
+      "millis": 1275,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 157,
+      "millis": 1977,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 27,
+      "millis": 1018,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1108,
+      "output_tokens": 130,
+      "millis": 1590,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false},{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1109,
+      "output_tokens": 68,
+      "millis": 1269,
+      "accepted": [
+        "Gitar",
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 37,
+      "millis": 1172,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 74,
+      "millis": 1210,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 108,
+      "millis": 1430,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1156,
+      "output_tokens": 163,
+      "millis": 1725,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1154,
+      "output_tokens": 40,
+      "millis": 1053,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1134,
+      "output_tokens": 37,
+      "millis": 5107,
+      "accepted": [
+        "Gitar"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

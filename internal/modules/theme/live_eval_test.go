@@ -8,6 +8,7 @@
 // EVAL_THEME_CORPUS picks another set in test/eval (theme_holdout.v1.json).
 // EVAL_THEME_MODES picks modes, by default "daily,backfill4,backfill1,small".
 // EVAL_THEME_RUNS repeats them (default 1).
+// EVAL_THEME_PROMPT=v2 runs theme_extraction/v2, which is not active.
 // It goes through ProcessJournal, so prompt, input, parsing and filtering are
 // the production ones. Only storage is in memory.
 package theme
@@ -29,6 +30,7 @@ import (
 
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
+	"github.com/ridwanafazn/sela-server/prompts"
 )
 
 type evalEntry struct {
@@ -180,6 +182,10 @@ func TestLiveThemeExtraction(t *testing.T) {
 	report := os.Getenv("EVAL_THEME_REPORT")
 	if baseURL == "" || apiKey == "" || model == "" || report == "" {
 		t.Skip("set AI_BASE_URL, AI_API_KEY, AI_MODEL and EVAL_THEME_REPORT")
+	}
+	if os.Getenv("EVAL_THEME_PROMPT") == "v2" {
+		// Test-only: ProcessJournal reads the active prompt from this variable.
+		prompts.ThemeExtractionV1 = prompts.ThemeExtractionV2
 	}
 	provider := ai.NewOpenAILLM(baseURL, apiKey, model, 120*time.Second, 3)
 	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))

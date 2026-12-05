@@ -1,0 +1,425 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 107,
+      "millis": 2583,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 76,
+      "millis": 1530,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1130,
+      "output_tokens": 28,
+      "millis": 1146,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 104,
+      "millis": 1226,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 36,
+      "millis": 1123,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 37,
+      "millis": 1371,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 107,
+      "millis": 1689,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 103,
+      "millis": 1358,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1152,
+      "output_tokens": 40,
+      "millis": 1289,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 91,
+      "millis": 1283,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1150,
+      "output_tokens": 81,
+      "millis": 1106,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 40,
+      "millis": 1298,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1097,
+      "output_tokens": 82,
+      "millis": 1384,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1103,
+      "output_tokens": 36,
+      "millis": 1538,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1152,
+      "output_tokens": 40,
+      "millis": 1187,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Bermain gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 176,
+      "millis": 1852,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Bermain gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1153,
+      "output_tokens": 78,
+      "millis": 1124,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1150,
+      "output_tokens": 39,
+      "millis": 956,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 97,
+      "millis": 909,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 68,
+      "millis": 1177,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1152,
+      "output_tokens": 40,
+      "millis": 744,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 140,
+      "millis": 1327,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 76,
+      "millis": 984,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 31,
+      "millis": 1268,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1143,
+      "output_tokens": 111,
+      "millis": 1459,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 39,
+      "millis": 1686,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1152,
+      "output_tokens": 40,
+      "millis": 1082,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 138,
+      "millis": 1842,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 75,
+      "millis": 1132,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 40,
+      "millis": 1007,
+      "accepted": [
+        "Gitar"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

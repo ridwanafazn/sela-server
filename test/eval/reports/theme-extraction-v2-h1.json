@@ -1,0 +1,504 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H01",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Nenek\",\"sensitive\":false},{\"name\":\"Memasak\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1129,
+      "output_tokens": 387,
+      "millis": 5251,
+      "accepted": [
+        "Nenek",
+        "Memasak"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H05",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Sepedaan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1131,
+      "output_tokens": 110,
+      "millis": 1836,
+      "accepted": [
+        "Sepedaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H08",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Mochi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1159,
+      "output_tokens": 113,
+      "millis": 1421,
+      "accepted": [
+        "Mochi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H11",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"KRL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1171,
+      "output_tokens": 191,
+      "millis": 1730,
+      "accepted": [
+        "KRL"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H14",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Teman sekamar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1173,
+      "output_tokens": 81,
+      "millis": 1079,
+      "accepted": [
+        "Teman sekamar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H02",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Nenek\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1153,
+      "output_tokens": 64,
+      "millis": 2642,
+      "accepted": [
+        "Nenek"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H06",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Sepedaan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1172,
+      "output_tokens": 47,
+      "millis": 1805,
+      "accepted": [
+        "Sepedaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H09",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Mochi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1173,
+      "output_tokens": 42,
+      "millis": 1185,
+      "accepted": [
+        "Mochi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H12",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"KRL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 38,
+      "millis": 999,
+      "accepted": [
+        "KRL"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H16",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Stardew Valley\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1164,
+      "output_tokens": 88,
+      "millis": 1103,
+      "accepted": [
+        "Stardew Valley"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H03",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Nenek\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1163,
+      "output_tokens": 46,
+      "millis": 884,
+      "accepted": [
+        "Nenek"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H07",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Sepedaan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1157,
+      "output_tokens": 63,
+      "millis": 1781,
+      "accepted": [
+        "Sepedaan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H15",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Atasan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1162,
+      "output_tokens": 118,
+      "millis": 1860,
+      "accepted": [
+        "Atasan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H17",
+      "known": 8,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 28,
+      "millis": 1894,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H10",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Mochi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1182,
+      "output_tokens": 44,
+      "millis": 1646,
+      "accepted": [
+        "Mochi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H13",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"KRL\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1164,
+      "output_tokens": 68,
+      "millis": 2305,
+      "accepted": [
+        "KRL"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H18",
+      "known": 8,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1177,
+      "output_tokens": 161,
+      "millis": 1522,
+      "accepted": []
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "H04",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Nenek\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1164,
+      "output_tokens": 37,
+      "millis": 905,
+      "accepted": [
+        "Nenek"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H04",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Nenek\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 67,
+      "millis": 931,
+      "accepted": [
+        "Nenek"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H18",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Pelangi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1120,
+      "output_tokens": 285,
+      "millis": 2897,
+      "accepted": [
+        "Pelangi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H13",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Kereta api\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1108,
+      "output_tokens": 230,
+      "millis": 2636,
+      "accepted": [
+        "Kereta api"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H10",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Mochi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1156,
+      "output_tokens": 71,
+      "millis": 1193,
+      "accepted": [
+        "Mochi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H17",
+      "known": 4,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 27,
+      "millis": 1866,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H15",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Atasan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 169,
+      "millis": 1818,
+      "accepted": [
+        "Atasan"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H07",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Sepeda\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 140,
+      "millis": 1523,
+      "accepted": [
+        "Sepeda"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H03",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Nenek\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1176,
+      "output_tokens": 40,
+      "millis": 1857,
+      "accepted": [
+        "Nenek"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H16",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Stardew Valley\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1161,
+      "output_tokens": 78,
+      "millis": 1239,
+      "accepted": [
+        "Stardew Valley"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H12",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Kereta api\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1171,
+      "output_tokens": 31,
+      "millis": 1017,
+      "accepted": [
+        "Kereta api"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H09",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Mochi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1176,
+      "output_tokens": 64,
+      "millis": 963,
+      "accepted": [
+        "Mochi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H06",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Sepeda\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1153,
+      "output_tokens": 46,
+      "millis": 832,
+      "accepted": [
+        "Sepeda"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H02",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Nenek\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1178,
+      "output_tokens": 73,
+      "millis": 1304,
+      "accepted": [
+        "Nenek"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H14",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Teman sekamar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1161,
+      "output_tokens": 67,
+      "millis": 1639,
+      "accepted": [
+        "Teman sekamar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H11",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Kereta api\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1168,
+      "output_tokens": 85,
+      "millis": 1679,
+      "accepted": [
+        "Kereta api"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H08",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Mochi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1161,
+      "output_tokens": 48,
+      "millis": 874,
+      "accepted": [
+        "Mochi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H05",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Sepeda\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1182,
+      "output_tokens": 50,
+      "millis": 1572,
+      "accepted": [
+        "Sepeda"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H01",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Nenek\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1168,
+      "output_tokens": 171,
+      "millis": 1840,
+      "accepted": [
+        "Nenek"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

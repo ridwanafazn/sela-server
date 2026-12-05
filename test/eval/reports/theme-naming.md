@@ -123,12 +123,14 @@ theme until it is edited. The per-entry job already treated this as permanent.
 
 - `go test ./...` with `-tags=integration` against a temporary Postgres: pass.
 - `go test -race ./internal/... ./cmd/...` in a `golang:1.26.11` container: pass.
+- End to end through a worker, once, on 2026-12-05 with image `c26034e` and the
+  real model: one `theme.backfill` job, completed, three guitar entries all
+  "Latihan gitar".
 
 ## Not covered
 
 - Entries saved in a burst (offline sync, quick pasting) still go through
   per-entry jobs and can be read together. There is no per-user lock.
-- Not run end to end through a worker process.
 - Short synthetic Indonesian entries, written by one person.
 - Held-out 3 is now used. A prompt change needs a new held-out set.
 
