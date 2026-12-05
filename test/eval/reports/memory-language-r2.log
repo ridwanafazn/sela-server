@@ -1,0 +1,34 @@
+=== RUN   TestTmpLang
+    zz_tmp_lang_test.go:47: P1 run1 tokens=903/328  | Semasa SMA, pengguna pernah tidak mengikuti study tour karena tidak punya uang, dan berpura-pura tidak tertarik agar tidak terlihat malu.
+    zz_tmp_lang_test.go:47: P1 run2 tokens=925/318  | Pengguna mengenang bahwa semasa SMA ia tidak ikut study tour karena tidak punya uang, dan berpura-pura beralasan malas karena malu.
+    zz_tmp_lang_test.go:47: P1 run3 tokens=903/245  | Pengguna mengenang bahwa saat SMA ia tidak ikut study tour karena tidak ada uang, dan ia berpura-pura tidak mau ikut padahal merasa malu.
+    zz_tmp_lang_test.go:47: P1 run4 tokens=903/359  | Saat SMA, pengguna tidak ikut study tour karena tidak ada uang dan berpura-pura tidak tertarik karena merasa malu.
+    zz_tmp_lang_test.go:47: P1 run5 tokens=925/284  | Pengguna mengenang masa SMA-nya pernah tidak ikut study tour karena tidak punya uang, lalu berpura-pura tidak mau karena malu.
+    zz_tmp_lang_test.go:47: P2 run1 tokens=909/781  | Pengguna mengenang tahun pertama kuliah sebagai masa ketika hampir setiap malam ia menangis di kos karena tidak punya teman. | Pengguna menyatakan kondisi sosialnya sekarang sudah berbeda dari tahun pertama kuliah, meski kadang masih teringat masa itu.
+    zz_tmp_lang_test.go:47: P2 run2 tokens=930/312  | Pengguna mengenang tahun pertama kuliahnya sebagai masa sulit ketika ia hampir setiap malam menangis di kos karena tidak punya teman. | Pengguna menyatakan bahwa keadaannya sekarang sudah berbeda dari tahun pertama kuliah, meski kadang masih teringat masa itu.
+    zz_tmp_lang_test.go:47: P2 run3 tokens=909/427  | Pengguna mengenang tahun pertama kuliahnya, saat hampir setiap malam ia menangis di kos karena tidak punya teman, dan menulis bahwa keadaannya sekarang sudah berbeda.
+    zz_tmp_lang_test.go:47: P2 run4 tokens=909/344  | Pengguna mengenang tahun pertama kuliahnya sebagai masa yang sulit: hampir setiap malam ia menangis di kos karena tidak punya teman, dan ia menulis bahwa keadaan itu sekarang sudah berbeda meski kadang masih terpikir.
+    zz_tmp_lang_test.go:47: P2 run5 tokens=930/251  | Pengguna mengenang tahun pertama kuliahnya sebagai masa yang sangat kesepian: hampir setiap malam ia menangis di kos karena tidak punya teman, dan ia menyatakan keadaan sekarang sudah berbeda meski kadang masih teringat.
+    zz_tmp_lang_test.go:47: P3 run1 tokens=877/163  | Pengguna mengenang masa kecilnya pernah sangat takut pada bapaknya saat bapak pulang malam, dan teringat suara motor bapaknya.
+    zz_tmp_lang_test.go:47: P3 run2 tokens=924/208  | Pengguna mengenang bahwa sebagai anak ia sangat takut pada bapaknya yang sering pulang malam, dan suara motor bapaknya masih membekas dalam ingatannya.
+    zz_tmp_lang_test.go:47: P3 run3 tokens=902/209  | Pengguna mengenang bahwa saat kecil ia sangat takut pada bapaknya ketika bapak pulang malam, dan teringat suara motor bapaknya.
+    zz_tmp_lang_test.go:47: P3 run4 tokens=877/283  | Pengguna dulu sangat takut kepada bapaknya ketika bapak pulang terlambat pada malam hari.
+    zz_tmp_lang_test.go:47: P3 run5 tokens=902/255  | Pengguna mengenang bahwa ia dulu sangat takut kepada bapaknya saat bapaknya pulang malam, dan ingatan akan suara motor bapaknya masih muncul sewaktu-waktu.
+    zz_tmp_lang_test.go:47: P4 run1 tokens=906/85 
+    zz_tmp_lang_test.go:47: P4 run2 tokens=928/93 
+    zz_tmp_lang_test.go:47: P5 run1 tokens=924/140 
+    zz_tmp_lang_test.go:47: P5 run2 tokens=925/429  | Pengguna membayangkan kehidupan yang lebih pelan, misalnya pindah ke Bandung dan membuka warung kopi kecil, tetapi ini masih sebatas angan-angan dan bukan rencana.
+    zz_tmp_lang_test.go:47: P6 run1 tokens=921/408  | Pengguna pernah resmi putus dari pasangannya dan saat itu merasa kosong serta tidak tahu harus berbuat apa.
+    zz_tmp_lang_test.go:47: P6 run2 tokens=899/309  | Pengguna pernah mengalami putus cinta yang membuatnya merasa hampa dan sempat kehilangan nafsu makan.
+    zz_tmp_lang_test.go:47: P6 run3 tokens=922/486  | Pengguna pernah mengalami putus hubungan dan saat itu merasa kosong serta tidak sanggup makan.
+    zz_tmp_lang_test.go:47: P6 run4 tokens=899/438  | Pengguna pernah mengalami putus cinta dan menulis bahwa saat itu ia merasa kosong, bingung menghadapi hari berikutnya, dan sampai tidak sanggup makan.
+    zz_tmp_lang_test.go:47: P6 run5 tokens=899/352  | Pengguna pernah mengalami putus cinta yang resmi, dan saat itu ia merasa kosong serta tidak tahu harus berbuat apa setelahnya. | Saat mengalami putus cinta itu, pengguna sampai tidak sanggup makan.
+    zz_tmp_lang_test.go:47: E1 run1 tokens=864/267  | In high school, the user skipped lunch to save money for a secondhand guitar and still occasionally thinks about that time.
+    zz_tmp_lang_test.go:47: E1 run2 tokens=889/298  | During high school, the user skipped lunch to save money for a secondhand guitar and still thinks about that time occasionally.
+    zz_tmp_lang_test.go:47: E1 run3 tokens=889/183  | In high school, the user skipped lunch to save money for a secondhand guitar, and still thinks about that time occasionally.
+    zz_tmp_lang_test.go:47: E2 run1 tokens=881/247  | The user prefers writing at night. | The user values a quiet environment because it helps them hear themselves think.
+    zz_tmp_lang_test.go:47: E2 run2 tokens=881/137  | The user prefers writing at night, when the quiet house lets them hear themselves think.
+    zz_tmp_lang_test.go:47: E2 run3 tokens=881/175  | The user prefers writing at night, when the house is quiet and they can hear themselves think.
+--- PASS: TestTmpLang (75.37s)
+PASS
+ok  	github.com/ridwanafazn/sela-server/internal/modules/memory	75.538s

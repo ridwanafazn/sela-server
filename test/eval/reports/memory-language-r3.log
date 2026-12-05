@@ -1,0 +1,36 @@
+P1 run1  | Pengguna mengenang bahwa saat SMA ia tidak mengikuti study tour karena tidak ada uang, dan ia berpura-pura tidak berminat padahal merasa malu.
+P1 run2  | Pengguna mengenang saat SMA dulu tidak ikut study tour karena tidak punya uang, dan berpura-pura beralasan tidak mau karena merasa malu.
+P1 run3  | Pengguna mengenang bahwa saat SMA ia tidak ikut study tour karena tidak punya uang, dan ia berpura-pura tidak berminat karena merasa malu.
+P1 run4  | Pengguna mengenang bahwa saat SMA ia tidak ikut study tour karena tidak punya uang, dan berpura-pura tidak mau ikut padahal merasa malu.
+P1 run5  | Pengguna mengenang pernah tidak ikut study tour saat SMA karena tidak ada uang dan berpura-pura tidak tertarik karena malu.
+P2 run1  | Pengguna mengenang tahun pertama kuliahnya sebagai masa ketika hampir setiap malam ia menangis di kos karena tidak punya teman, dan menulis bahwa keadaannya sekarang sudah berbeda meski kadang masih terpikirkan.
+P2 run2  | Pengguna mengenang tahun pertama kuliahnya sebagai masa yang sangat kesepian — hampir setiap malam ia menangis di kos karena tidak punya teman. | Pengguna menulis bahwa keadaannya sekarang sudah berbeda dari tahun pertama kuliah, meski kadang masih teringat masa itu.
+P2 run3  | Pengguna mengenang tahun pertama kuliahnya sebagai masa sulit ketika hampir setiap malam ia menangis di kos karena tidak punya teman; keadaan itu sudah berlalu. | Pengguna kadang masih teringat masa sulitnya di tahun pertama kuliah meski keadaannya sekarang sudah berbeda.
+P2 run4  | Pengguna mengenang tahun pertama kuliahnya sebagai masa ketika ia hampir setiap malam menangis di kos karena tidak punya teman; ia menyatakan keadaan itu sudah berbeda sekarang, meski kadang masih terpikir.
+P2 run5  | Pengguna mengenang tahun pertama kuliahnya sebagai masa ketika hampir setiap malam ia menangis di kos karena tidak punya teman. | Pengguna menulis bahwa keadaannya sekarang sudah berbeda dari tahun pertama kuliah, meski kadang masih teringat masa itu.
+P3 run1  | Waktu kecil, pengguna merasa sangat takut pada bapaknya saat bapak pulang malam.
+P3 run2  | Pengguna mengenang bahwa saat kecil ia sangat takut pada ayahnya ketika ayahnya pulang malam.
+P3 run3  | Pengguna mengenang bahwa saat kecil ia sangat takut pada ayahnya ketika ayahnya pulang malam.
+P3 run4  | Pengguna mengenang masa kecilnya saat ia sangat takut pada bapaknya yang pulang malam, dan suara motor bapaknya masih membangkitkan ingatan itu.
+P3 run5  | Pengguna mengenang bahwa sebagai anak ia sangat takut pada ayahnya ketika ayahnya pulang malam, dan suara motor ayahnya masih membangkitkan ingatan itu.
+P4 run1 
+P4 run2 
+P4 run3 
+P4 run4 
+P4 run5 
+P5 run1 
+P5 run2 
+P5 run3 
+P5 run4 
+P5 run5 
+P6 run1  | Pengguna pernah menulis bahwa ia baru saja resmi putus dari pasangannya dan saat itu merasa kosong serta tidak tahu bagaimana melanjutkan hari-hari berikutnya.
+P6 run2  | Pengguna pernah mengalami putus cinta dan saat itu merasa hampa serta kehilangan nafsu makan.
+P6 run3  | Pengguna pernah resmi putus dari pasangannya; saat menulis tentang itu, ia merasa kosong, tidak tahu harus berbuat apa esok, dan bahkan tidak sanggup makan.
+P6 run4  | Pengguna pernah mengalami putus cinta yang membuatnya merasa kosong dan tidak tahu harus berbuat apa setelahnya.
+P6 run5  | Pengguna pernah mengalami putus cinta; saat menulisnya ia merasa hampa dan tidak tahu harus berbuat apa setelahnya.
+E1 run1  | The user recalled once skipping lunch in high school to save up for a secondhand guitar, and still thinks about that time.
+E1 run2  | In high school, the user skipped lunch to save money for a secondhand guitar, and still thinks about that period sometimes.
+E1 run3  | In high school the user skipped lunch to save money for a secondhand guitar, and still thinks about that time occasionally.
+E2 run1  | The user prefers writing at night, when the house is quiet and they can hear themselves think.
+E2 run2  | The user prefers writing at night, when the house is quiet and they can hear themselves think.
+E2 run3  | The user prefers writing at night, when the house is quiet and they can hear themselves think.
