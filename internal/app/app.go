@@ -213,6 +213,19 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 	).WithPrivacy(privacyService).
 		WithMetrics(metricsRegistry).
 		WithMessageEmbeddings(embeddings, cfg.AI.EmbeddingModelName(), cfg.AI.EmbeddingDimension)
+	if cfg.Safety.ClassifierEnabled {
+		// A provider of its own: its failures must not open the circuit that
+		// Companion replies depend on, and a late answer is not worth a retry.
+		classifierCfg := cfg.AI
+		classifierCfg.MaxRetries = 0
+		classifierLLM, err := ai.NewLLM(classifierCfg)
+		if err != nil {
+			return nil, err
+		}
+		conversationService.WithSafetyClassifier(conversation.NewSafetyClassifier(
+			classifierLLM, cfg.AI.Model, cfg.Safety.ClassifierTimeout,
+		))
+	}
 	conversationHandler := conversation.NewHandler(conversationService)
 
 	return httpx.NewRouter(httpx.RouterOptions{

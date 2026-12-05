@@ -529,13 +529,16 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
 - `companion/v3`, `insight/v3`, `journal_analysis/v2`, and
   `memory_extraction/v3` are active (2026-12-05). They treat a record's date as
   the writing date and handle past, hypothetical, and passing-thought writing.
-  Their live model evaluation is still pending.
+  Live evaluation ran on 2026-12-05 (`test/eval/reports/`).
 - Future prompt changes require a new version, evaluation run, and documented
   decision.
 
 ### Safety and Evaluation
 
 - Distress handling combines provider safety controls with application-level escalation.
+- A phrase filter reads each Companion message. An optional second layer
+  (`safety_classifier/v1`, off by default) asks the model about messages the
+  filter passed and may only raise them to elevated.
 - Crisis resources are locale-configurable.
 - Insights without sufficient evidence are not generated.
 - Evaluation includes evidence precision, hallucination rate, tone, privacy leakage, and prompt injection resistance.

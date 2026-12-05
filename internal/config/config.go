@@ -170,6 +170,10 @@ type AI struct {
 // Safety holds crisis resource configuration.
 type Safety struct {
 	ResourcesFile string
+	// ClassifierEnabled turns on the model screening of Companion messages
+	// that the phrase filter let through.
+	ClassifierEnabled bool
+	ClassifierTimeout time.Duration
 }
 
 // EmbeddingModelName returns the effective embedding model identifier.
@@ -386,7 +390,12 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 		RetryBudgetPerMinute:    intValue(lookup, "AI_RETRY_BUDGET_PER_MINUTE", 60, &problems),
 	}
 	safetyCfg := Safety{
-		ResourcesFile: strings.TrimSpace(stringValue(lookup, "SAFETY_RESOURCES_FILE", "")),
+		ResourcesFile:     strings.TrimSpace(stringValue(lookup, "SAFETY_RESOURCES_FILE", "")),
+		ClassifierEnabled: boolValue(lookup, "SAFETY_CLASSIFIER_ENABLED", false, &problems),
+		ClassifierTimeout: durationValue(lookup, "SAFETY_CLASSIFIER_TIMEOUT", 6*time.Second, &problems),
+	}
+	if safetyCfg.ClassifierEnabled && safetyCfg.ClassifierTimeout <= 0 {
+		problems = append(problems, "SAFETY_CLASSIFIER_TIMEOUT must be positive")
 	}
 	emailCfg := Email{
 		Provider:     strings.ToLower(stringValue(lookup, "EMAIL_PROVIDER", "noop")),

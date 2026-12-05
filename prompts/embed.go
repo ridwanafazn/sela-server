@@ -51,6 +51,14 @@ var MemoryExtractionV3 string
 // MemoryExtractionVersion is recorded in extraction job metadata.
 const MemoryExtractionVersion = "memory_extraction/v3"
 
+// SafetyClassifierV1 judges whether one Companion message describes risk.
+//
+//go:embed safety_classifier/v1.md
+var SafetyClassifierV1 string
+
+// SafetyClassifierVersion is stored with replies the classifier raised.
+const SafetyClassifierVersion = "safety_classifier/v1"
+
 // ThemeExtractionV1 names the subjects one journal entry is about.
 //
 //go:embed theme_extraction/v1.md

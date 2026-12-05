@@ -17,14 +17,15 @@ import (
 
 // Operation names.
 const (
-	OperationCompanion           = "companion"
-	OperationMemoryJournal       = "memory.extraction.journal"
-	OperationMemoryMessage       = "memory.extraction.message"
-	OperationInsight             = "insight.generate"
-	OperationJournalAnalysis     = "journal.analysis"
-	OperationConversationSummary = "conversation.summary"
-	OperationEmbedding           = "embedding.journal"
-	OperationThemeJournal        = "theme.extraction.journal"
+	OperationCompanion            = "companion"
+	OperationMemoryJournal        = "memory.extraction.journal"
+	OperationMemoryMessage        = "memory.extraction.message"
+	OperationInsight              = "insight.generate"
+	OperationJournalAnalysis      = "journal.analysis"
+	OperationConversationSummary  = "conversation.summary"
+	OperationEmbedding            = "embedding.journal"
+	OperationThemeJournal         = "theme.extraction.journal"
+	OperationSafetyClassification = "safety.classification"
 )
 
 // Event is one AI operation's operational metadata. It never contains prompt

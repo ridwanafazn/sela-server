@@ -55,13 +55,15 @@ type Service struct {
 	memories  MemoryRetriever
 	jobs      JobEnqueuer
 	safety    *safety.Service
-	usage     *aiusage.Service
-	privacy   PrivacyReader
-	provider  string
-	llm       ai.LLMProvider
-	limiter   *ratelimit.Limiter
-	limits    Limits
-	model     string
+	// classifier is nil unless the second safety layer is enabled.
+	classifier *SafetyClassifier
+	usage      *aiusage.Service
+	privacy    PrivacyReader
+	provider   string
+	llm        ai.LLMProvider
+	limiter    *ratelimit.Limiter
+	limits     Limits
+	model      string
 
 	messageEmbeddings         ai.EmbeddingProvider
 	messageEmbeddingModel     string
@@ -514,6 +516,21 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		}
 	}
 
+	// The second safety layer runs beside retrieval, only for messages the
+	// phrase filter let through.
+	var secondOpinion chan *safety.Assessment
+	if s.classifier != nil && s.safety != nil && assessment.Level == safety.LevelNone {
+		secondOpinion = make(chan *safety.Assessment, 1)
+		go func() {
+			raised, flagged := s.secondOpinion(ctx, userID, conversationID, content)
+			if flagged {
+				secondOpinion <- &raised
+				return
+			}
+			secondOpinion <- nil
+		}()
+	}
+
 	previous := previousUserMessage(recent, content)
 	retrievalQuery := queryunderstanding.Resolve(content, previous)
 	intent := queryunderstanding.Classify(content, time.Now().UTC())
@@ -601,6 +618,14 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 					slog.String("error", err.Error()),
 				)
 			}
+		}
+	}
+
+	flaggedByClassifier := false
+	if secondOpinion != nil {
+		if raised := <-secondOpinion; raised != nil {
+			assessment, flaggedByClassifier = *raised, true
+			safetyNote = s.safety.ElevatedInstruction(language, timezone, assessment.Category)
 		}
 	}
 
@@ -692,6 +717,10 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	if assessment.Level != safety.LevelNone {
 		metadataValues["safety_level"] = assessment.Level
 		metadataValues["safety_category"] = assessment.Category
+	}
+	if flaggedByClassifier {
+		metadataValues["safety_source"] = "classifier"
+		metadataValues["safety_prompt_version"] = prompts.SafetyClassifierVersion
 	}
 	metadata, err := json.Marshal(metadataValues)
 	if err != nil {

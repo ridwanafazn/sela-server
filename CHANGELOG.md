@@ -2,6 +2,22 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Second safety layer — 2026-12-05
+
+### Added
+
+- `safety_classifier/v1`: when the phrase filter says `none`, the model screens
+  the Companion message and may raise it to `elevated`. Off by default
+  (`SAFETY_CLASSIFIER_ENABLED`, `SAFETY_CLASSIFIER_TIMEOUT`). One extra model
+  call per message while on.
+
+### Verification
+
+- Unit and integration tests pass.
+- Live evaluation: on a set written before the classifier existed it flags 9 of
+  10 indirect risk sentences that the phrase filter misses, with no added wrong
+  flags. See `test/eval/reports/safety-classifier-v1.md`.
+
 ## Unreleased — Themes, memory prompt language, crisis filter — 2026-12-05
 
 ### Added
