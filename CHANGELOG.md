@@ -2,6 +2,34 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Themes, memory prompt language, crisis filter — 2026-12-05
+
+### Added
+
+- Themes: short subjects a user keeps writing about, extracted by AI only after
+  the user turns `theme_extraction_enabled` on (default off), editable by the
+  user, at most 3 per entry. OpenAPI advanced to `1.10.0`.
+- Migration `000026_themes` (new tables and one defaulted column; additive).
+
+### Changed
+
+- `memory_extraction/v3` writes the memory in the language of the record and
+  stores nothing for a hypothetical or passing thought.
+- The crisis filter reads informal Indonesian. "mau mati" without a speaker is
+  `elevated` instead of `crisis`, and common device idioms are ignored.
+
+### Known limits
+
+- The crisis filter does not catch indirect wording (0 of 10 held-out risk
+  sentences, same as before). See `test/eval/reports/companion-insight-v3.md`.
+
+### Verification
+
+- Unit, safety gate and integration tests pass.
+- Live model evaluation: themes and memory pass the written bars
+  (`test/eval/reports/theme-extraction-v1.md`). Companion v3 and insight v3 are
+  no worse than v2; the Companion risk bar fails for both.
+
 ## Unreleased — Prompts for writing that is not about the present — 2026-12-05
 
 ### Changed
