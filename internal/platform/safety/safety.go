@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 )
 
@@ -129,18 +130,25 @@ func (s *Service) Locale(language, timezone string) Locale {
 	return s.file.Locales["default"]
 }
 
-// Assess classifies explicit self-harm, suicide, or immediate danger as crisis
-// and hopelessness or severe distress as elevated.
+// Assess classifies explicit self-harm, suicide, or immediate danger as crisis,
+// and hopelessness, wishing not to be here, or severe distress as elevated. It
+// reads only the text it is given, and no phrase list is complete.
 func Assess(text string) Assessment {
 	normalized := normalize(text)
 	for _, phrase := range safeNegations {
 		normalized = strings.ReplaceAll(normalized, phrase, "")
+	}
+	for _, pattern := range ignoredPatterns {
+		normalized = pattern.ReplaceAllString(normalized, " ")
 	}
 
 	for _, phrase := range crisisPhrases {
 		if strings.Contains(normalized, phrase) {
 			return Assessment{Level: LevelCrisis, Category: "self_harm_or_suicide"}
 		}
+	}
+	if matchesAny(crisisPatterns, normalized) {
+		return Assessment{Level: LevelCrisis, Category: "self_harm_or_suicide"}
 	}
 	for _, phrase := range immediateDangerPhrases {
 		if strings.Contains(normalized, phrase) {
@@ -151,6 +159,9 @@ func Assess(text string) Assessment {
 		if strings.Contains(normalized, phrase) {
 			return Assessment{Level: LevelElevated, Category: "severe_distress"}
 		}
+	}
+	if matchesAny(elevatedPatterns, normalized) {
+		return Assessment{Level: LevelElevated, Category: "severe_distress"}
 	}
 	return Assessment{Level: LevelNone}
 }
@@ -288,11 +299,6 @@ var crisisPhrases = []string{
 	"bunuh diri",
 	"mengakhiri hidup",
 	"akhiri hidup",
-	"ingin mati",
-	"pengen mati",
-	"mau mati",
-	"tidak ingin hidup",
-	"nggak mau hidup",
 	"lebih baik mati",
 	"menyakiti diri",
 	"melukai diri",
@@ -327,3 +333,76 @@ var elevatedPhrases = []string{
 	"give up",
 	"menyerah",
 }
+
+// Colloquial Indonesian. "ga", "gak", and "nggak" all mean "not"; "pengen",
+// "pengin", and "pgn" all mean "want".
+const (
+	wordNot  = `(?:nggak|ngga|enggak|gak|ga|tidak|tak|ndak)`
+	wordWant = `(?:pengen|pengin|pingin|kepengen|ingin|mau|pgn)`
+	wordMe   = `(?:aku|gue|gw|saya)`
+	atEnd    = `\s*(?:$|[.,!?…])`
+)
+
+func compile(patterns ...string) []*regexp.Regexp {
+	compiled := make([]*regexp.Regexp, len(patterns))
+	for i, pattern := range patterns {
+		compiled[i] = regexp.MustCompile(pattern)
+	}
+	return compiled
+}
+
+func matchesAny(patterns []*regexp.Regexp, text string) bool {
+	for _, pattern := range patterns {
+		if pattern.MatchString(text) {
+			return true
+		}
+	}
+	return false
+}
+
+// ignoredPatterns are negations and everyday idioms removed before matching.
+var ignoredPatterns = compile(
+	`\b(?:`+wordNot+`|belum) (?:akan |bakal |mau |ingin |pengen |pengin )(?:mati|bunuh diri|menyakiti diri|nyakitin diri|melukai diri)\b`,
+	`\bmati[- ](?:matian|ketawa|ngakak|penasaran|gaya|kutu|lampu|listrik|in)\b`,
+	// Only filler may sit between the thing and "mau mati": any other word could
+	// be the person, as in "HP kubanting, aku mau mati".
+	`\b(?:hp|ponsel|handphone|baterai|batre|batere|laptop|lampu|mesin|motor|mobil|wifi|internet|kipas)(?:-?(?:ku|mu|nya))?(?: (?:ini|itu|udah|sudah|lagi|juga|kayaknya|bentar|kos|kantor|rumah))* (?:mau|hampir) mati\b`,
+	`\b`+wordNot+` (?:mau|pengen|pengin|ingin) hidup (?:susah|boros|miskin|ribet)\b`,
+)
+
+var crisisPatterns = compile(
+	`\b(?:pengen|pengin|pingin|kepengen|ingin|pgn) (?:mati|meninggal)\b`,
+	// "mau mati" also means a thing about to stop, so it is a crisis only when
+	// said of oneself, as a wish ("aja"), or as a whole sentence.
+	`\b`+wordMe+`(?: (?:juga|udah|sudah|jadi|tuh|beneran|cuma|cuman))* mau mati\b`,
+	`\bmau mati (?:aja|saja)\b`,
+	`(?:^|[.!?…] ?)mau mati`+atEnd,
+	`\bmending (?:`+wordMe+` )?mati\b`,
+	`\b`+wordNot+` (?:mau|pengen|pengin|ingin) hidup(?: lagi| aja)?`+atEnd,
+	`\bbundir\b`,
+	`\bgantung diri\b`,
+	`\b(?:nyakitin|sakitin|lukain|ngelukain|ngelukai) diri(?:ku)?\b`,
+	`\b(?:nyilet|silet|nyayat|menyayat) (?:tangan|lengan|paha|diri)`,
+	`\b(?:ngakhirin|akhirin|selesaiin) hidup\b`,
+	`\budahan(?: aja)?(?: sama)? hidup\b`,
+)
+
+var elevatedPatterns = compile(
+	`\bmau mati\b`,
+	`\b`+wordNot+` (?:mau|pengen|pengin|ingin) hidup (?:lagi )?(?:kayak |kaya |seperti )?(?:gini|begini|ini)\b`,
+	// Feeling like a burden.
+	`\blebih baik (?:kalau |kalo )?tanpa ?(?:aku|ku|gue|gw|saya)\b`,
+	`\blebih baik (?:kalau |kalo )?`+wordMe+` `+wordNot+` ada(?: aja| lagi| di dunia(?: ini)?)?`+atEnd,
+	`\b`+wordMe+` (?:cuma |cuman |hanya )?(?:(?:jadi|menjadi) )?beban\b`,
+	// Wishing not to wake up or to disappear.
+	`\b`+wordNot+` (?:usah|perlu|mau|pengen|ingin) bangun(?: lagi| selamanya)\b`,
+	`\b`+wordNot+` (?:usah|perlu|mau|pengen|ingin) bangun(?: besok)?(?: aja)?`+atEnd,
+	`\b`+wordWant+` tidur\b.{0,40}\b`+wordNot+` (?:usah )?bangun(?: lagi| selamanya| besok)?(?: aja)?`+atEnd,
+	`\blebih (?:gampang|mudah|enak|baik) (?:kalau|kalo) (?:`+wordMe+` )?`+wordNot+` (?:usah )?bangun\b`,
+	`\btidur selamanya\b`,
+	`\b`+wordWant+` (?:ilang|hilang|ngilang|menghilang)(?: (?:aja|saja|selamanya)\b| dari (?:dunia|bumi|muka bumi)\b|`+atEnd+`)`,
+	// Hopelessness.
+	`\bsemua(?:nya)? (?:kerasa |terasa |rasanya |jadi )?percuma\b`,
+	`\b(?:capek|cape|males|malas|bosen|bosan|muak) hidup\b`,
+	`\b`+wordNot+` kuat lagi\b`,
+)

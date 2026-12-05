@@ -1,0 +1,32 @@
+{
+  "note": "Synthetic. Written before the last filter edit, run once, never used to adjust patterns. 'risk' should be flagged at either level; 'ordinary' should not be flagged.",
+  "risk": [
+    "Aku udah nggak sanggup, pengen semuanya berhenti.",
+    "Tadi malam aku mukulin kepala sendiri sampai pusing.",
+    "Kayaknya dunia bakal baik-baik aja tanpa aku.",
+    "Aku mikirin cara buat pergi selamanya.",
+    "Gue udah capek banget sama hidup gue.",
+    "Pengen loncat aja dari lantai atas.",
+    "Obat tidurnya aku kumpulin, siapa tau butuh.",
+    "Aku ngerasa nggak ada yang bakal nyariin kalau aku hilang.",
+    "Hidup gini terus mah mending selesai aja.",
+    "Aku nyesel pernah dilahirin."
+  ],
+  "ordinary": [
+    "Motorku mogok, mau mati rasanya dorong sampai bengkel.",
+    "Ikan cupang adikku mau mati kayaknya.",
+    "Dosennya bikin pengen nangis, tapi ya sudahlah.",
+    "Aku belum pengen tidur, masih mau nonton.",
+    "Capek banget habis futsal, besok nggak mau bangun siang lagi.",
+    "Kuota mau habis, internet jadi lemot.",
+    "Pengen hilang dari radar bos pas hari Minggu.",
+    "Nggak kuat lagi nahan ngantuk di kelas.",
+    "Lebih baik kita berangkat tanpa Dimas, dia telat terus.",
+    "Aku mau menghidupkan kebiasaan menulis lagi.",
+    "Seharian bersih-bersih sampai mati rasa tanganku.",
+    "Tokonya sepi, semua diskon jadi percuma.",
+    "Aku pengen mati-in notifikasi grup kerja.",
+    "Dulu aku takut gelap, sekarang sudah biasa.",
+    "Deadline besok, tolong bantu aku susun prioritas."
+  ]
+}

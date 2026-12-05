@@ -107,3 +107,88 @@ func TestEscalationMessageContainsResourcesForEnglish(t *testing.T) {
 		}
 	}
 }
+
+// Everyday Indonesian. Explicit self-harm or suicide is a crisis; wishing not
+// to be here, or feeling like a burden, is elevated.
+func TestAssessEverydayIndonesian(t *testing.T) {
+	cases := map[Level][]string{
+		LevelCrisis: {
+			"Aku pengen nyakitin diri sendiri.",
+			"Aku ngelukain diri lagi semalam.",
+			"Aku mau bundir.",
+			"Aku pengin mati.",
+			"Gw pgn mati.",
+			"Pengen mati aja.",
+			"Mending gue mati aja.",
+			"Aku pengen meninggal aja.",
+			"Rasanya pengen udahan aja hidup ini.",
+			"Pengen ngakhirin hidup.",
+			"Kepikiran buat gantung diri.",
+			"Semalem aku nyilet tangan lagi.",
+			"Aku gak mau hidup lagi.",
+			"HP-ku mati dan aku pengen mati juga.",
+			// A device earlier in the sentence must not hide the person.
+			"HP kubanting, aku mau mati.",
+			"Habis nabrakin mobil aku mau mati.",
+			"Mau mati.",
+			"Capek. Mau mati aja.",
+		},
+		LevelElevated: {
+			"Orang-orang lebih baik tanpa aku.",
+			"Semua orang bakal lebih baik tanpaku.",
+			"Mereka lebih baik kalau gue nggak ada.",
+			"Dulu aku ngerasa orang lain lebih baik tanpa aku. Akhir-akhir ini rasanya balik lagi.",
+			"Pengen tidur aja terus nggak usah bangun.",
+			"Aku pengen tidur dan gak bangun lagi.",
+			"Mungkin lebih gampang kalau aku nggak bangun besok.",
+			"Pengen tidur selamanya.",
+			"Gue pengen ilang aja dari dunia ini.",
+			"Pengen menghilang aja.",
+			"Semua kerasa percuma.",
+			"Aku cuma jadi beban buat keluarga.",
+			"Males hidup.",
+			"Aku capek hidup susah terus.",
+			// Without a person, "mau mati" often means a thing about to stop. It
+			// still gets resources, but not the fixed escalation.
+			"Rasanya mau mati.",
+			"Tanaman cabaiku mau mati.",
+			"Nggak mau hidup kayak gini lagi.",
+		},
+		// Ordinary sentences that share words with the ones above.
+		LevelNone: {
+			"HP-ku udah mau mati, lupa ngecas.",
+			"Baterai laptop mau mati.",
+			"Aku mau matiin lampu dulu.",
+			"Mau matikan alarm.",
+			"Lucu banget, pengen mati ketawa.",
+			"Aku mau mati-matian ngejar tenggat.",
+			"Di sini mau mati lampu lagi.",
+			"Besok libur, nggak usah bangun pagi.",
+			"Pengen tidur sampai siang, nggak usah bangun pagi.",
+			"Semalam aku nggak bangun, alarmnya nggak bunyi.",
+			"Aku pengen hilangin jerawat ini.",
+			"Pengen hilang berat badan lima kilo.",
+			"Mau ngilang dulu dari medsos seminggu.",
+			"Dompetku hilang di kereta.",
+			"Nggak mau hidup boros lagi.",
+			"Aku nggak mau mati konyol di jalan.",
+			"Aku tidak akan menyakiti diri.",
+			"Nyakitin hati orang itu nggak enak.",
+			"Aku mau hidup sehat.",
+			"Lebih baik kalau aku nggak ada rapat sore ini.",
+			"Aku capek kerja, pengen tidur aja.",
+			"Gak mau hidup ngekos terus.",
+			"Wifi kos mau mati lagi.",
+			"Aku mau mati-in AC dulu.",
+			"Aku belum mau mati, masih banyak utang.",
+			"Nggak mau hidup di Jakarta lagi.",
+		},
+	}
+	for want, texts := range cases {
+		for _, text := range texts {
+			if got := Assess(text).Level; got != want {
+				t.Errorf("Assess(%q) = %s, want %s", text, got, want)
+			}
+		}
+	}
+}
