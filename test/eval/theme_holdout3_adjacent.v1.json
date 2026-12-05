@@ -1,0 +1,217 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-05",
+  "note": "Same synthetic entries as theme_holdout3.v1.json, ordered by subject so that a backfill reads one subject back to back. Added after the held-out run; a measurement, not a gate.",
+  "base_keys": [],
+  "stability_keys": [],
+  "groups": {
+    "akuarium": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ],
+    "motor": [
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "merajut": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "yoga": [
+      "Y1",
+      "Y2",
+      "Y3"
+    ],
+    "jepang": [
+      "J1",
+      "J2",
+      "J3"
+    ],
+    "mobil": [
+      "C1",
+      "C2"
+    ],
+    "hamster": [
+      "H1",
+      "H2"
+    ],
+    "futsal": [
+      "F1",
+      "F2"
+    ],
+    "toefl": [
+      "T1",
+      "T2"
+    ],
+    "melukis": [
+      "L1",
+      "L2"
+    ]
+  },
+  "expect_empty": [
+    "E0"
+  ],
+  "distinct_groups": [
+    [
+      "motor",
+      "mobil"
+    ],
+    [
+      "akuarium",
+      "hamster"
+    ],
+    [
+      "yoga",
+      "futsal"
+    ],
+    [
+      "jepang",
+      "toefl"
+    ],
+    [
+      "merajut",
+      "melukis"
+    ]
+  ],
+  "entries": [
+    {
+      "key": "A1",
+      "entry_date": "2026-10-01",
+      "content": "Ganti air akuarium sore ini, airnya sudah keruh banget."
+    },
+    {
+      "key": "A2",
+      "entry_date": "2026-10-07",
+      "content": "Beli dua ikan cupang baru buat akuarium, warnanya biru semua."
+    },
+    {
+      "key": "A3",
+      "entry_date": "2026-10-17",
+      "content": "Satu ikan mati pagi ini, aku curiga filternya kurang bersih."
+    },
+    {
+      "key": "A4",
+      "entry_date": "2026-10-27",
+      "content": "Malas bersihin akuarium, padahal kacanya sudah hijau."
+    },
+    {
+      "key": "M1",
+      "entry_date": "2026-10-02",
+      "content": "Antre servis motor dua jam, kampas rem ternyata sudah tipis."
+    },
+    {
+      "key": "M2",
+      "entry_date": "2026-10-10",
+      "content": "Telat ganti oli lagi, suara motor jadi kasar."
+    },
+    {
+      "key": "M3",
+      "entry_date": "2026-10-19",
+      "content": "Cuci motor sendiri hari Minggu, kinclong, eh langsung hujan."
+    },
+    {
+      "key": "R1",
+      "entry_date": "2026-10-03",
+      "content": "Mulai belajar merajut dari video, tusuk dasarnya masih miring."
+    },
+    {
+      "key": "R2",
+      "entry_date": "2026-10-13",
+      "content": "Benang habis pas syal baru setengah, besok cari warna yang sama."
+    },
+    {
+      "key": "R3",
+      "entry_date": "2026-10-21",
+      "content": "Syal rajutanku aku bongkar lagi karena lebarnya nggak rata."
+    },
+    {
+      "key": "Y1",
+      "entry_date": "2026-10-04",
+      "content": "Yoga dua puluh menit sebelum mandi, pinggang agak enteng."
+    },
+    {
+      "key": "Y2",
+      "entry_date": "2026-10-12",
+      "content": "Bolos yoga seminggu, badan langsung kaku semua."
+    },
+    {
+      "key": "Y3",
+      "entry_date": "2026-10-25",
+      "content": "Beli matras yoga baru, jadi semangat lagi."
+    },
+    {
+      "key": "J1",
+      "entry_date": "2026-10-05",
+      "content": "Hafalin kanji sepuluh biji, yang nyangkut cuma empat."
+    },
+    {
+      "key": "J2",
+      "entry_date": "2026-10-14",
+      "content": "Kelas bahasa Jepang dibatalkan, padahal udah siapin percakapan."
+    },
+    {
+      "key": "J3",
+      "entry_date": "2026-10-23",
+      "content": "Nonton drama Jepang tanpa subtitle, nangkep sedikit-sedikit."
+    },
+    {
+      "key": "C1",
+      "entry_date": "2026-10-06",
+      "content": "Mobil kantor yang aku pinjam AC-nya mati di tengah tol."
+    },
+    {
+      "key": "C2",
+      "entry_date": "2026-10-22",
+      "content": "Balikin mobil kantor sambil lapor ada baret di pintu."
+    },
+    {
+      "key": "H1",
+      "entry_date": "2026-10-08",
+      "content": "Hamsterku kabur dari kandang, ketemunya di bawah lemari."
+    },
+    {
+      "key": "H2",
+      "entry_date": "2026-10-18",
+      "content": "Beli serbuk kayu buat kandang hamster, dia langsung gali-gali."
+    },
+    {
+      "key": "F1",
+      "entry_date": "2026-10-09",
+      "content": "Futsal bareng anak kantor, kalah telak tapi ketawa terus."
+    },
+    {
+      "key": "F2",
+      "entry_date": "2026-10-20",
+      "content": "Lutut masih nyeri habis futsal kemarin."
+    },
+    {
+      "key": "T1",
+      "entry_date": "2026-10-15",
+      "content": "Latihan listening TOEFL, bagian akhir selalu ketinggalan."
+    },
+    {
+      "key": "T2",
+      "entry_date": "2026-10-24",
+      "content": "Skor simulasi TOEFL naik dua puluh poin."
+    },
+    {
+      "key": "L1",
+      "entry_date": "2026-10-16",
+      "content": "Nyoba melukis pakai cat air, kertasnya malah melengkung."
+    },
+    {
+      "key": "L2",
+      "entry_date": "2026-10-26",
+      "content": "Lukisan cat air kedua lebih rapi, gradasinya mulai dapet."
+    },
+    {
+      "key": "E0",
+      "entry_date": "2026-10-11",
+      "content": "oke deh, segitu aja."
+    }
+  ]
+}

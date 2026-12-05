@@ -16,6 +16,11 @@ type fakeRepo struct {
 	sensitive bool
 	known     []string
 	replaced  [][]Candidate
+	unread    []UnreadJournal
+}
+
+func (f *fakeRepo) Unread(context.Context, string, int) ([]UnreadJournal, error) {
+	return f.unread, nil
 }
 
 func (f *fakeRepo) JournalForExtraction(context.Context, string) (*Source, error) {
@@ -144,6 +149,76 @@ func TestExtractionDoesNotEraseThemesOnBrokenOutput(t *testing.T) {
 		if !errors.Is(err, ai.ErrInvalidResponse) || len(repo.replaced) != 0 {
 			t.Errorf("reply %q: err = %v, writes = %d", reply, err, len(repo.replaced))
 		}
+	}
+}
+
+// learningRepo remembers the names it was given, as the database does.
+type learningRepo struct{ fakeRepo }
+
+func (r *learningRepo) ReplaceAITags(ctx context.Context, userID, journalID string, candidates []Candidate, now time.Time) error {
+	for _, candidate := range candidates {
+		r.known = append(r.known, candidate.Name)
+	}
+	return r.fakeRepo.ReplaceAITags(ctx, userID, journalID, candidates, now)
+}
+
+// scriptedLLM answers each call with the next error, then with a theme.
+type scriptedLLM struct {
+	fakeLLM
+	errs []error
+}
+
+func (f *scriptedLLM) Generate(ctx context.Context, request ai.GenerateRequest) (*ai.GenerateResponse, error) {
+	response, err := f.fakeLLM.Generate(ctx, request)
+	if n := len(f.requests) - 1; n < len(f.errs) && f.errs[n] != nil {
+		return nil, f.errs[n]
+	}
+	return response, err
+}
+
+func backlog(t *testing.T, llm *scriptedLLM, entries int) (*learningRepo, error) {
+	t.Helper()
+	repo := &learningRepo{fakeRepo: *newRepo()}
+	repo.known = nil
+	for range entries {
+		repo.unread = append(repo.unread, UnreadJournal{ID: "journal"})
+	}
+	service := NewExtractionService(repo, llm, "fake", "fake", nil,
+		fakePrivacy{enabled: true, mode: privacy.ContextJournals}, nil)
+	return repo, service.ProcessBacklog(context.Background(), "user-1")
+}
+
+func TestBacklogShowsEachEntryTheNamesBeforeIt(t *testing.T) {
+	llm := &scriptedLLM{fakeLLM: fakeLLM{reply: `{"themes":[{"name":"Berkebun","sensitive":false}]}`}}
+	if _, err := backlog(t, llm, 2); err != nil {
+		t.Fatalf("backlog: %v", err)
+	}
+	first, second := llm.requests[0].Messages[0].Content, llm.requests[1].Messages[0].Content
+	if strings.Contains(first, "- Berkebun") || !strings.Contains(second, "- Berkebun") {
+		t.Fatalf("known names: first %q, second %q", first, second)
+	}
+}
+
+func TestBacklogFailures(t *testing.T) {
+	reply := fakeLLM{reply: `{"themes":[]}`}
+	down := errors.New("provider down")
+	for name, test := range map[string]struct {
+		errs  []error
+		calls int
+		want  error
+	}{
+		"a broken answer skips that entry":   {errs: []error{ai.ErrInvalidResponse}, calls: 5},
+		"a passing failure is retried later": {errs: []error{down}, calls: 5, want: down},
+		"a provider that stays down stops":   {errs: []error{down, down, down}, calls: 3, want: down},
+		"a refused key stops at once":        {errs: []error{ai.ErrAuthentication}, calls: 1, want: ai.ErrAuthentication},
+	} {
+		t.Run(name, func(t *testing.T) {
+			llm := &scriptedLLM{fakeLLM: reply, errs: test.errs}
+			_, err := backlog(t, llm, 5)
+			if !errors.Is(err, test.want) || len(llm.requests) != test.calls {
+				t.Fatalf("err = %v, calls = %d", err, len(llm.requests))
+			}
+		})
 	}
 }
 

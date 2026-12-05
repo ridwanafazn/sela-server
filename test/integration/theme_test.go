@@ -91,11 +91,11 @@ func newExtraction(db *database.DB, llm *themeLLM) *theme.ExtractionService {
 	)
 }
 
-func countJobs(t *testing.T, db *database.DB, userID string) int {
+func countJobs(t *testing.T, db *database.DB, userID, jobType string) int {
 	t.Helper()
 	var count int
 	if err := db.SQL.QueryRow(
-		`SELECT count(*) FROM scheduled_jobs WHERE user_id = $1 AND job_type = 'journal.theme_extraction'`, userID,
+		`SELECT count(*) FROM scheduled_jobs WHERE user_id = $1 AND job_type = $2`, userID, jobType,
 	).Scan(&count); err != nil {
 		t.Fatalf("count theme jobs: %v", err)
 	}
@@ -126,13 +126,14 @@ func TestThemesStayAsTheUserLeftThem(t *testing.T) {
 		t.Fatalf("themes were read before the user allowed it")
 	}
 
-	// Turning it on queues the earlier entry again under a new key.
-	before := countJobs(t, db, user.User.ID)
+	// Turning it on queues one job for the entries written before.
 	themeCall(t, router, http.MethodPut, "/me/privacy", token, map[string]any{"theme_extraction_enabled": true}, http.StatusOK)
-	if got := countJobs(t, db, user.User.ID); got != before+1 {
-		t.Fatalf("jobs after allowing = %d, want %d", got, before+1)
+	if got := countJobs(t, db, user.User.ID, "theme.backfill"); got != 1 {
+		t.Fatalf("backfill jobs after allowing = %d, want 1", got)
 	}
-	run(entry.ID)
+	if err := extraction.ProcessBacklog(ctx, user.User.ID); err != nil {
+		t.Fatalf("read the backlog: %v", err)
+	}
 	if got := names(t, router, token, entry.ID); !slices.Equal(got, []string{"Revisi klien", "Susah tidur"}) {
 		t.Fatalf("themes = %v", got)
 	}

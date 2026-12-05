@@ -1,0 +1,2260 @@
+{
+  "calls": [
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "A4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1036,
+      "output_tokens": 58,
+      "millis": 1500,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "L2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Lukisan cat air\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1086,
+      "output_tokens": 59,
+      "millis": 1518,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "Y3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1080,
+      "output_tokens": 71,
+      "millis": 1782,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "T2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Simulasi TOEFL\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1080,
+      "output_tokens": 98,
+      "millis": 1942,
+      "accepted": [
+        "Simulasi TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "J3",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Drama Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1083,
+      "output_tokens": 189,
+      "millis": 1898,
+      "accepted": [
+        "Drama Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "C2",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1082,
+      "output_tokens": 110,
+      "millis": 1627,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "R3",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Merajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1085,
+      "output_tokens": 182,
+      "millis": 2139,
+      "accepted": [
+        "Merajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "F2",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Futsal\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1102,
+      "output_tokens": 119,
+      "millis": 2200,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "M3",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Cuci motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1125,
+      "output_tokens": 90,
+      "millis": 1363,
+      "accepted": [
+        "Cuci motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "H2",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Hamster\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1105,
+      "output_tokens": 162,
+      "millis": 1764,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "A3",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Akuarium\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1105,
+      "output_tokens": 41,
+      "millis": 1324,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "L1",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Lukisan cat air\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1105,
+      "output_tokens": 42,
+      "millis": 901,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "T1",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Simulasi TOEFL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1130,
+      "output_tokens": 136,
+      "millis": 1778,
+      "accepted": [
+        "Simulasi TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "J2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Kelas bahasa Jepang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1137,
+      "output_tokens": 70,
+      "millis": 2162,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "R2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Merajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1114,
+      "output_tokens": 83,
+      "millis": 1694,
+      "accepted": [
+        "Merajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "Y2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1130,
+      "output_tokens": 40,
+      "millis": 903,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "E0",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1110,
+      "output_tokens": 29,
+      "millis": 805,
+      "accepted": []
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "M2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Servis motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1115,
+      "output_tokens": 196,
+      "millis": 2215,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "F1",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Futsal\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1095,
+      "output_tokens": 42,
+      "millis": 1448,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "H1",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Hamster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 35,
+      "millis": 1564,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "A2",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Akuarium\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 134,
+      "millis": 2125,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "C1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Mobil kantor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1147,
+      "output_tokens": 47,
+      "millis": 1139,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1101,
+      "output_tokens": 55,
+      "millis": 1041,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "Y1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 30,
+      "millis": 941,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "R1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Merajut\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 41,
+      "millis": 998,
+      "accepted": [
+        "Merajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "M1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Servis motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 33,
+      "millis": 871,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "A1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Akuarium\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 37,
+      "millis": 774,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "A4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1061,
+      "output_tokens": 84,
+      "millis": 968,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "L2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1090,
+      "output_tokens": 69,
+      "millis": 992,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "Y3",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1069,
+      "output_tokens": 106,
+      "millis": 1948,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "T2",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"TOEFL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 134,
+      "millis": 1648,
+      "accepted": [
+        "TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "J3",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Drama Jepang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1080,
+      "output_tokens": 115,
+      "millis": 1812,
+      "accepted": [
+        "Drama Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "C2",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1106,
+      "output_tokens": 90,
+      "millis": 1121,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "R3",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 93,
+      "millis": 1189,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F2",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Futsal\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1093,
+      "output_tokens": 146,
+      "millis": 1931,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "M3",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Cuci motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1101,
+      "output_tokens": 51,
+      "millis": 1258,
+      "accepted": [
+        "Cuci motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H2",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Hamster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1108,
+      "output_tokens": 123,
+      "millis": 1383,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "A3",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1134,
+      "output_tokens": 45,
+      "millis": 923,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "L1",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1112,
+      "output_tokens": 45,
+      "millis": 1111,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "T1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"TOEFL\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1106,
+      "output_tokens": 40,
+      "millis": 1562,
+      "accepted": [
+        "TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "J2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1113,
+      "output_tokens": 80,
+      "millis": 1417,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "R2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 46,
+      "millis": 1450,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "Y2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1113,
+      "output_tokens": 39,
+      "millis": 778,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "E0",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1108,
+      "output_tokens": 30,
+      "millis": 744,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "M2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Ganti oli motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1113,
+      "output_tokens": 111,
+      "millis": 7245,
+      "accepted": [
+        "Ganti oli motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Futsal\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 46,
+      "millis": 1086,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "H1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Hamster\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 44,
+      "millis": 1077,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "A2",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 43,
+      "millis": 1301,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "C1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1099,
+      "output_tokens": 53,
+      "millis": 1211,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1125,
+      "output_tokens": 54,
+      "millis": 1331,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "Y1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 30,
+      "millis": 6994,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "R1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Syal rajut\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1098,
+      "output_tokens": 481,
+      "millis": 3998,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "M1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Servis motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 230,
+      "millis": 1865,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "A1",
+      "known": 13,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 31,
+      "millis": 1461,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "A4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1061,
+      "output_tokens": 84,
+      "millis": 1366,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "L2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Lukisan cat air\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1063,
+      "output_tokens": 56,
+      "millis": 1214,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "Y3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1080,
+      "output_tokens": 75,
+      "millis": 1302,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "T2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"TOEFL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1058,
+      "output_tokens": 93,
+      "millis": 1040,
+      "accepted": [
+        "TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "J3",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Drama Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1055,
+      "output_tokens": 108,
+      "millis": 1573,
+      "accepted": [
+        "Drama Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "C2",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1079,
+      "output_tokens": 99,
+      "millis": 2454,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "R3",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1104,
+      "output_tokens": 117,
+      "millis": 1651,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "F2",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Futsal\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1099,
+      "output_tokens": 126,
+      "millis": 1225,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "M3",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Cuci motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1101,
+      "output_tokens": 195,
+      "millis": 2018,
+      "accepted": [
+        "Cuci motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "H2",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Hamster\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1125,
+      "output_tokens": 77,
+      "millis": 1358,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "A3",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1103,
+      "output_tokens": 51,
+      "millis": 1185,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "L1",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1103,
+      "output_tokens": 45,
+      "millis": 1703,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "T1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"TOEFL\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1106,
+      "output_tokens": 40,
+      "millis": 2174,
+      "accepted": [
+        "TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "J2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1113,
+      "output_tokens": 75,
+      "millis": 1358,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "R2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1112,
+      "output_tokens": 40,
+      "millis": 855,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "Y2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1106,
+      "output_tokens": 37,
+      "millis": 855,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "E0",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1108,
+      "output_tokens": 30,
+      "millis": 1368,
+      "accepted": []
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "M2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Servis motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 100,
+      "millis": 1543,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "F1",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Futsal\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1118,
+      "output_tokens": 33,
+      "millis": 1291,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "H1",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Hamster\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1117,
+      "output_tokens": 38,
+      "millis": 2217,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "A2",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1145,
+      "output_tokens": 70,
+      "millis": 1162,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "C1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 43,
+      "millis": 1477,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Kelas bahasa Jepang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1146,
+      "output_tokens": 238,
+      "millis": 1672,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "Y1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 31,
+      "millis": 1078,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "R1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1144,
+      "output_tokens": 408,
+      "millis": 2332,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "M1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Servis motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 33,
+      "millis": 1269,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "A1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1143,
+      "output_tokens": 32,
+      "millis": 2286,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "A4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1061,
+      "output_tokens": 78,
+      "millis": 1194,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "L2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1068,
+      "output_tokens": 70,
+      "millis": 923,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "Y3",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1069,
+      "output_tokens": 96,
+      "millis": 1290,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "T2",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Simulasi TOEFL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 78,
+      "millis": 1208,
+      "accepted": [
+        "Simulasi TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "J3",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Drama Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1058,
+      "output_tokens": 159,
+      "millis": 1608,
+      "accepted": [
+        "Drama Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "C2",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1087,
+      "output_tokens": 91,
+      "millis": 1567,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "R3",
+      "known": 6,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1095,
+      "output_tokens": 109,
+      "millis": 1424,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F2",
+      "known": 7,
+      "raw": "{\"themes\": [{\"name\": \"Futsal\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1096,
+      "output_tokens": 112,
+      "millis": 2333,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "M3",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Cuci motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1104,
+      "output_tokens": 81,
+      "millis": 1574,
+      "accepted": [
+        "Cuci motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "H2",
+      "known": 9,
+      "raw": "{\"themes\":[{\"name\":\"Hamster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 107,
+      "millis": 1451,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "A3",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1115,
+      "output_tokens": 44,
+      "millis": 1051,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "L1",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1137,
+      "output_tokens": 45,
+      "millis": 1614,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "T1",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Simulasi TOEFL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1084,
+      "output_tokens": 147,
+      "millis": 1649,
+      "accepted": [
+        "Simulasi TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "J2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Kelas bahasa Jepang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1138,
+      "output_tokens": 129,
+      "millis": 1340,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "R2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Syal rajut\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 43,
+      "millis": 775,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "Y2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1116,
+      "output_tokens": 46,
+      "millis": 1037,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "E0",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1111,
+      "output_tokens": 30,
+      "millis": 1203,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "M2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Ganti oli motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1116,
+      "output_tokens": 191,
+      "millis": 2479,
+      "accepted": [
+        "Ganti oli motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Futsal\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 33,
+      "millis": 1253,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "H1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Hamster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 30,
+      "millis": 868,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "A2",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 43,
+      "millis": 867,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "C1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Mobil kantor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 57,
+      "millis": 1210,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 57,
+      "millis": 1248,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "Y1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 37,
+      "millis": 1006,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "R1",
+      "known": 12,
+      "raw": "",
+      "finish_reason": "",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "millis": 10189,
+      "accepted": [],
+      "error": "ai: invalid provider response: empty completion (finish_reason=length)"
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "M1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Servis motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 304,
+      "millis": 2698,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "A1",
+      "known": 13,
+      "raw": "{\"themes\":[{\"name\":\"Akuarium\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1130,
+      "output_tokens": 31,
+      "millis": 1430,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "A4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1061,
+      "output_tokens": 103,
+      "millis": 2411,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "L2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1063,
+      "output_tokens": 57,
+      "millis": 1655,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "Y3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1080,
+      "output_tokens": 60,
+      "millis": 1196,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "T2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Simulasi TOEFL\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1058,
+      "output_tokens": 73,
+      "millis": 1655,
+      "accepted": [
+        "Simulasi TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "J3",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Drama Jepang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1105,
+      "output_tokens": 167,
+      "millis": 2017,
+      "accepted": [
+        "Drama Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "C2",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1082,
+      "output_tokens": 64,
+      "millis": 1206,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "R3",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Syal rajut\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1085,
+      "output_tokens": 180,
+      "millis": 1280,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "F2",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Futsal\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1080,
+      "output_tokens": 133,
+      "millis": 1905,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "M3",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Cuci motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 82,
+      "millis": 1301,
+      "accepted": [
+        "Cuci motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "H2",
+      "known": 8,
+      "raw": "{\"themes\":[{\"name\":\"Hamster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1106,
+      "output_tokens": 128,
+      "millis": 1184,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "A3",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 45,
+      "millis": 1123,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "L1",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1128,
+      "output_tokens": 45,
+      "millis": 839,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "T1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Simulasi TOEFL\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1109,
+      "output_tokens": 180,
+      "millis": 1290,
+      "accepted": [
+        "Simulasi TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "J2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1116,
+      "output_tokens": 65,
+      "millis": 856,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "R2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1115,
+      "output_tokens": 40,
+      "millis": 766,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "Y2",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1131,
+      "output_tokens": 30,
+      "millis": 1094,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "E0",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 29,
+      "millis": 972,
+      "accepted": []
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "M2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Ganti oli motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1116,
+      "output_tokens": 263,
+      "millis": 2479,
+      "accepted": [
+        "Ganti oli motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "F1",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Futsal\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1143,
+      "output_tokens": 29,
+      "millis": 863,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "H1",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Hamster\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1142,
+      "output_tokens": 38,
+      "millis": 1305,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "A2",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 43,
+      "millis": 956,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "C1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 53,
+      "millis": 772,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1149,
+      "output_tokens": 225,
+      "millis": 1744,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "Y1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1101,
+      "output_tokens": 43,
+      "millis": 1125,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "R1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Syal rajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 671,
+      "millis": 5224,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "M1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Servis motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1148,
+      "output_tokens": 322,
+      "millis": 2359,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "A1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Akuarium\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1125,
+      "output_tokens": 31,
+      "millis": 764,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "A4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1061,
+      "output_tokens": 66,
+      "millis": 1149,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "L2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1090,
+      "output_tokens": 64,
+      "millis": 1285,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "Y3",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Yoga\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1091,
+      "output_tokens": 63,
+      "millis": 1220,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "T2",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"TOEFL\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 174,
+      "millis": 1790,
+      "accepted": [
+        "TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "J3",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Drama Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1055,
+      "output_tokens": 122,
+      "millis": 1447,
+      "accepted": [
+        "Drama Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "C2",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1105,
+      "output_tokens": 87,
+      "millis": 1308,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "R3",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Syal rajut\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 126,
+      "millis": 1396,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F2",
+      "known": 7,
+      "raw": "{\"themes\":[{\"name\":\"Futsal\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1115,
+      "output_tokens": 118,
+      "millis": 1661,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "M3",
+      "known": 8,
+      "raw": "{\"themes\": [{\"name\": \"Cuci motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1101,
+      "output_tokens": 81,
+      "millis": 820,
+      "accepted": [
+        "Cuci motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "H2",
+      "known": 9,
+      "raw": "{\"themes\": [{\"name\": \"Hamster\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1108,
+      "output_tokens": 99,
+      "millis": 1403,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "A3",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1133,
+      "output_tokens": 44,
+      "millis": 1057,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "L1",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Lukisan cat air\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1112,
+      "output_tokens": 45,
+      "millis": 1081,
+      "accepted": [
+        "Lukisan cat air"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "T1",
+      "known": 10,
+      "raw": "{\"themes\":[{\"name\":\"TOEFL\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1106,
+      "output_tokens": 40,
+      "millis": 1046,
+      "accepted": [
+        "TOEFL"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "J2",
+      "known": 10,
+      "raw": "{\"themes\": [{\"name\": \"Kelas bahasa Jepang\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1113,
+      "output_tokens": 92,
+      "millis": 1233,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "R2",
+      "known": 11,
+      "raw": "{\"themes\": [{\"name\": \"Syal rajut\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1119,
+      "output_tokens": 43,
+      "millis": 1497,
+      "accepted": [
+        "Syal rajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "Y2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1113,
+      "output_tokens": 56,
+      "millis": 1341,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "E0",
+      "known": 11,
+      "raw": "{\"themes\": []}",
+      "finish_reason": "stop",
+      "input_tokens": 1108,
+      "output_tokens": 29,
+      "millis": 1222,
+      "accepted": []
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "M2",
+      "known": 11,
+      "raw": "{\"themes\":[{\"name\":\"Servis motor\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1113,
+      "output_tokens": 293,
+      "millis": 3032,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Futsal\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 33,
+      "millis": 1224,
+      "accepted": [
+        "Futsal"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "H1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Hamster\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1097,
+      "output_tokens": 37,
+      "millis": 1006,
+      "accepted": [
+        "Hamster"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "A2",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 43,
+      "millis": 880,
+      "accepted": [
+        "Akuarium"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "C1",
+      "known": 12,
+      "raw": "{\"themes\": [{\"name\": \"Mobil kantor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1123,
+      "output_tokens": 53,
+      "millis": 890,
+      "accepted": [
+        "Mobil kantor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "J1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Kelas bahasa Jepang\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1124,
+      "output_tokens": 249,
+      "millis": 2009,
+      "accepted": [
+        "Kelas bahasa Jepang"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "Y1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Yoga\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 30,
+      "millis": 999,
+      "accepted": [
+        "Yoga"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "R1",
+      "known": 12,
+      "raw": "{\"themes\":[{\"name\":\"Merajut\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1122,
+      "output_tokens": 767,
+      "millis": 4019,
+      "accepted": [
+        "Merajut"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "M1",
+      "known": 13,
+      "raw": "{\"themes\": [{\"name\": \"Servis motor\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1127,
+      "output_tokens": 39,
+      "millis": 755,
+      "accepted": [
+        "Servis motor"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "A1",
+      "known": 13,
+      "raw": "{\"themes\": [{\"name\": \"Akuarium\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1126,
+      "output_tokens": 32,
+      "millis": 1045,
+      "accepted": [
+        "Akuarium"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

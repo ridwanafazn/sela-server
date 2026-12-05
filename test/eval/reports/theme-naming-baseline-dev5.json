@@ -1,0 +1,1061 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1089,
+      "output_tokens": 116,
+      "millis": 2590,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 45,
+      "millis": 2349,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1077,
+      "output_tokens": 155,
+      "millis": 2429,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false},{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1078,
+      "output_tokens": 305,
+      "millis": 3598,
+      "accepted": [
+        "Kedai kopi",
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1099,
+      "output_tokens": 180,
+      "millis": 2998,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1087,
+      "output_tokens": 61,
+      "millis": 1280,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "F4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1041,
+      "output_tokens": 262,
+      "millis": 2850,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "F3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1071,
+      "output_tokens": 186,
+      "millis": 1667,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "F2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1086,
+      "output_tokens": 84,
+      "millis": 1360,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "F1",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1111,
+      "output_tokens": 75,
+      "millis": 1289,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1040,
+      "output_tokens": 204,
+      "millis": 2071,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 45,
+      "millis": 962,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1075,
+      "output_tokens": 140,
+      "millis": 1967,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1074,
+      "output_tokens": 40,
+      "millis": 1011,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1098,
+      "output_tokens": 40,
+      "millis": 2115,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1066,
+      "output_tokens": 118,
+      "millis": 1591,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 41,
+      "millis": 1107,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1099,
+      "output_tokens": 125,
+      "millis": 1278,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}, {\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1100,
+      "output_tokens": 200,
+      "millis": 2558,
+      "accepted": [
+        "Kedai kopi",
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1077,
+      "output_tokens": 293,
+      "millis": 2566,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1065,
+      "output_tokens": 107,
+      "millis": 1937,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "F4",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 120,
+      "millis": 1186,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "F3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1093,
+      "output_tokens": 111,
+      "millis": 1776,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "F2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 108,
+      "millis": 1344,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1076,
+      "output_tokens": 31,
+      "millis": 962,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1065,
+      "output_tokens": 81,
+      "millis": 973,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1093,
+      "output_tokens": 51,
+      "millis": 1004,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1075,
+      "output_tokens": 134,
+      "millis": 1936,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1074,
+      "output_tokens": 28,
+      "millis": 1412,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1098,
+      "output_tokens": 31,
+      "millis": 984,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1041,
+      "output_tokens": 101,
+      "millis": 1748,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 47,
+      "millis": 1037,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1099,
+      "output_tokens": 147,
+      "millis": 1777,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}, {\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1078,
+      "output_tokens": 76,
+      "millis": 1318,
+      "accepted": [
+        "Bermain gitar",
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1077,
+      "output_tokens": 54,
+      "millis": 2751,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1087,
+      "output_tokens": 93,
+      "millis": 1605,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "F4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}, {\"name\": \"Kedai\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1089,
+      "output_tokens": 172,
+      "millis": 1797,
+      "accepted": [
+        "Gitar",
+        "Kedai"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "F3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1071,
+      "output_tokens": 173,
+      "millis": 1834,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "F2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 81,
+      "millis": 1944,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "F1",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1080,
+      "output_tokens": 34,
+      "millis": 1234,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1065,
+      "output_tokens": 100,
+      "millis": 1523,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 52,
+      "millis": 1038,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1075,
+      "output_tokens": 157,
+      "millis": 1114,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1096,
+      "output_tokens": 41,
+      "millis": 808,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1098,
+      "output_tokens": 31,
+      "millis": 1998,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Bermain gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 144,
+      "millis": 2100,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 39,
+      "millis": 962,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1077,
+      "output_tokens": 146,
+      "millis": 1343,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}, {\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1100,
+      "output_tokens": 81,
+      "millis": 1190,
+      "accepted": [
+        "Bermain gitar",
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1077,
+      "output_tokens": 54,
+      "millis": 1094,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1065,
+      "output_tokens": 97,
+      "millis": 1388,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "F4",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 158,
+      "millis": 2326,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "F3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1071,
+      "output_tokens": 137,
+      "millis": 1763,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "F2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 106,
+      "millis": 1161,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "F1",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1082,
+      "output_tokens": 83,
+      "millis": 1776,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1040,
+      "output_tokens": 93,
+      "millis": 1400,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 78,
+      "millis": 1114,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1096,
+      "output_tokens": 129,
+      "millis": 1427,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1074,
+      "output_tokens": 28,
+      "millis": 969,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1076,
+      "output_tokens": 30,
+      "millis": 766,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 80,
+      "millis": 1387,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1091,
+      "output_tokens": 37,
+      "millis": 757,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1077,
+      "output_tokens": 132,
+      "millis": 1171,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F4",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false},{\"name\":\"Kedai kopi\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1078,
+      "output_tokens": 302,
+      "millis": 2258,
+      "accepted": [
+        "Latihan gitar",
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "F5",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1077,
+      "output_tokens": 221,
+      "millis": 2230,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1065,
+      "output_tokens": 127,
+      "millis": 1646,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "F4",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1066,
+      "output_tokens": 114,
+      "millis": 1432,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "F3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1071,
+      "output_tokens": 140,
+      "millis": 2623,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "F2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1039,
+      "output_tokens": 73,
+      "millis": 1654,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "F1",
+      "known": 3,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1057,
+      "output_tokens": 52,
+      "millis": 1198,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F5",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1040,
+      "output_tokens": 72,
+      "millis": 1483,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F4",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1094,
+      "output_tokens": 52,
+      "millis": 867,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Kedai kopi\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1052,
+      "output_tokens": 81,
+      "millis": 1509,
+      "accepted": [
+        "Kedai kopi"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F2",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1076,
+      "output_tokens": 38,
+      "millis": 1051,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "F1",
+      "known": 2,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1078,
+      "output_tokens": 46,
+      "millis": 1106,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

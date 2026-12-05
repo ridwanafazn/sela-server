@@ -1,0 +1,46 @@
+{
+ "version": "1.0.0",
+ "created_at": "2026-12-05",
+ "note": "Synthetic. The five entries of the first phone test on 2026-12-05. Development set.",
+ "base_keys": [],
+ "stability_keys": [],
+ "groups": {
+  "gitar": [
+   "F1",
+   "F2",
+   "F4",
+   "F5"
+  ],
+  "kedai": [
+   "F3",
+   "F4"
+  ]
+ },
+ "entries": [
+  {
+   "key": "F1",
+   "entry_date": "2026-12-01",
+   "content": "Tadi sore latihan gitar lagi, jari masih sakit waktu tekan senar untuk chord F."
+  },
+  {
+   "key": "F2",
+   "entry_date": "2026-12-02",
+   "content": "Latihan gitar malam ini lebih lancar, chord F mulai bunyi bersih."
+  },
+  {
+   "key": "F3",
+   "entry_date": "2026-12-03",
+   "content": "Pelanggan kedai minta menu kopi susu aren, tapi stok aren kedaiku keburu habis."
+  },
+  {
+   "key": "F4",
+   "entry_date": "2026-12-04",
+   "content": "Kedai sepi karena hujan, aku iseng main gitar di belakang kasir."
+  },
+  {
+   "key": "F5",
+   "entry_date": "2026-12-05",
+   "content": "Malam ini iseng ganti senar gitar, bunyinya jadi lebih terang."
+  }
+ ]
+}

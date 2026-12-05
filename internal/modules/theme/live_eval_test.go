@@ -6,6 +6,8 @@
 //	  go test -tags liveeval -run TestLiveThemeExtraction -timeout 30m ./internal/modules/theme
 //
 // EVAL_THEME_CORPUS picks another set in test/eval (theme_holdout.v1.json).
+// EVAL_THEME_MODES picks modes, by default "daily,backfill4,backfill1,small".
+// EVAL_THEME_RUNS repeats them (default 1).
 // It goes through ProcessJournal, so prompt, input, parsing and filtering are
 // the production ones. Only storage is in memory.
 package theme
@@ -15,8 +17,12 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"maps"
 	"os"
+	"slices"
 	"sort"
+	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -33,6 +39,7 @@ type evalEntry struct {
 
 type evalCall struct {
 	Mode     string   `json:"mode"`
+	Run      int      `json:"run"`
 	Key      string   `json:"key"`
 	Known    int      `json:"known"`
 	Raw      string   `json:"raw"`
@@ -53,6 +60,9 @@ type evalRepo struct {
 func (r *evalRepo) JournalForExtraction(context.Context, string) (*Source, error) {
 	source := r.source
 	return &source, nil
+}
+func (r *evalRepo) Unread(context.Context, string, int) ([]UnreadJournal, error) {
+	return nil, nil
 }
 func (r *evalRepo) SensitiveConsent(context.Context, string) (bool, error) { return false, nil }
 func (r *evalRepo) Names(context.Context, string, bool, int) ([]string, error) {
@@ -125,7 +135,7 @@ func (n *evalNames) list() []string {
 	return names
 }
 
-func evalLoad(t *testing.T) ([]evalEntry, []string) {
+func evalLoad(t *testing.T) ([]evalEntry, []string, map[string][]string) {
 	t.Helper()
 	read := func(path string, into any) {
 		raw, err := os.ReadFile(path)
@@ -140,9 +150,10 @@ func evalLoad(t *testing.T) ([]evalEntry, []string) {
 		Journals []evalEntry `json:"journals"`
 	}
 	var extra struct {
-		BaseKeys      []string    `json:"base_keys"`
-		StabilityKeys []string    `json:"stability_keys"`
-		Entries       []evalEntry `json:"entries"`
+		BaseKeys      []string            `json:"base_keys"`
+		StabilityKeys []string            `json:"stability_keys"`
+		Entries       []evalEntry         `json:"entries"`
+		Groups        map[string][]string `json:"groups"`
 	}
 	read("../../../test/eval/dataset.v1.json", &base)
 	corpus := os.Getenv("EVAL_THEME_CORPUS")
@@ -161,7 +172,7 @@ func evalLoad(t *testing.T) ([]evalEntry, []string) {
 		}
 	}
 	sort.SliceStable(entries, func(i, j int) bool { return entries[i].EntryDate < entries[j].EntryDate })
-	return entries, extra.StabilityKeys
+	return entries, extra.StabilityKeys, extra.Groups
 }
 
 func TestLiveThemeExtraction(t *testing.T) {
@@ -172,7 +183,16 @@ func TestLiveThemeExtraction(t *testing.T) {
 	}
 	provider := ai.NewOpenAILLM(baseURL, apiKey, model, 120*time.Second, 3)
 	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
-	entries, stabilityKeys := evalLoad(t)
+	entries, stabilityKeys, groups := evalLoad(t)
+	modes := os.Getenv("EVAL_THEME_MODES")
+	if modes == "" {
+		modes = "daily,backfill4,backfill1,small"
+	}
+	wanted := func(mode string) bool { return slices.Contains(strings.Split(modes, ","), mode) }
+	runs, err := strconv.Atoi(os.Getenv("EVAL_THEME_RUNS"))
+	if err != nil || runs < 1 {
+		runs = 1
+	}
 
 	run := func(mode string, entry evalEntry, known []string) evalCall {
 		date, err := time.Parse(dateLayout, entry.EntryDate)
@@ -209,40 +229,59 @@ func TestLiveThemeExtraction(t *testing.T) {
 		}
 	}
 
-	// Day-to-day writing: one entry at a time, oldest first.
-	names := newEvalNames()
-	for _, entry := range entries {
-		call := run("daily", entry, names.list())
-		names.add(call.Accepted)
-		calls = append(calls, call)
-		save()
-	}
-
-	// Turning themes on: newest 30, newest first, four workers sharing what
-	// was known before their group started.
-	newest := make([]evalEntry, 0, backfillLimit)
+	newest := make([]evalEntry, 0, len(entries))
 	for i := len(entries) - 1; i >= 0 && len(newest) < backfillLimit; i-- {
 		newest = append(newest, entries[i])
 	}
-	names = newEvalNames()
-	for start := 0; start < len(newest); start += 4 {
-		group := newest[start:min(start+4, len(newest))]
-		known := names.list()
-		results := make([]evalCall, len(group))
-		var wait sync.WaitGroup
-		for i, entry := range group {
-			wait.Add(1)
-			go func() {
-				defer wait.Done()
-				results[i] = run("backfill", entry, known)
-			}()
+	// feed reads entries in groups of size; a group shares what was known
+	// before it started.
+	feed := func(number int, mode string, list []evalEntry, size int) {
+		names := newEvalNames()
+		for start := 0; start < len(list); start += size {
+			group := list[start:min(start+size, len(list))]
+			known := names.list()
+			results := make([]evalCall, len(group))
+			var wait sync.WaitGroup
+			for i, entry := range group {
+				wait.Add(1)
+				go func() {
+					defer wait.Done()
+					results[i] = run(mode, entry, known)
+				}()
+			}
+			wait.Wait()
+			for _, call := range results {
+				call.Run = number
+				names.add(call.Accepted)
+				calls = append(calls, call)
+			}
+			save()
 		}
-		wait.Wait()
-		for _, call := range results {
-			names.add(call.Accepted)
-			calls = append(calls, call)
+	}
+	for number := 1; number <= runs; number++ {
+		// Day-to-day writing: one entry at a time, oldest first.
+		if wanted("daily") {
+			feed(number, "daily", entries, 1)
 		}
-		save()
+		// Turning themes on, four consumers at once and one at a time.
+		if wanted("backfill4") {
+			feed(number, "backfill4", newest, 4)
+		}
+		if wanted("backfill1") {
+			feed(number, "backfill1", newest, 1)
+		}
+		// One subject alone, from nothing known.
+		if wanted("small") {
+			for _, group := range slices.Sorted(maps.Keys(groups)) {
+				list := []evalEntry{}
+				for _, entry := range newest {
+					if slices.Contains(groups[group], entry.Key) {
+						list = append(list, entry)
+					}
+				}
+				feed(number, "small:"+group, list, 1)
+			}
+		}
 	}
 
 	// Same entry, nothing known, three times.

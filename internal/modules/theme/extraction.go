@@ -25,6 +25,11 @@ const (
 	maxKnownNames          = 40
 	extractionMaxTokens    = 1500
 	extractionTemperature  = 0.1
+	// One backfill job must end well inside the queue's stale lock, or a
+	// second worker would take it over.
+	backlogBudget       = 8 * time.Minute
+	backlogEntryTimeout = time.Minute
+	backlogMaxFailures  = 3
 )
 
 var extractionSchema = json.RawMessage(`{
@@ -55,6 +60,7 @@ type Candidate struct {
 // ExtractionRepository is the persistence the extraction worker needs.
 type ExtractionRepository interface {
 	JournalForExtraction(ctx context.Context, journalID string) (*Source, error)
+	Unread(ctx context.Context, userID string, limit int) ([]UnreadJournal, error)
 	SensitiveConsent(ctx context.Context, userID string) (bool, error)
 	Names(ctx context.Context, userID string, includeSensitive bool, limit int) ([]string, error)
 	ReplaceAITags(ctx context.Context, userID, journalID string, candidates []Candidate, now time.Time) error
@@ -175,6 +181,48 @@ func (s *ExtractionService) ProcessJournal(ctx context.Context, journalID string
 		slog.Int("accepted", len(candidates)),
 	)
 	return nil
+}
+
+// ProcessBacklog reads the user's journals that have no theme, one at a time,
+// so each sees the names chosen for the ones before it. Read together they
+// would name one subject several ways.
+//
+// A failure that may pass is returned after the other entries were tried, so
+// the job runs again for what is left.
+func (s *ExtractionService) ProcessBacklog(ctx context.Context, userID string) error {
+	ctx, cancel := context.WithTimeout(ctx, backlogBudget)
+	defer cancel()
+
+	journals, err := s.repo.Unread(ctx, userID, backfillLimit)
+	if err != nil {
+		return err
+	}
+	var retry error
+	failures := 0
+	for _, journal := range journals {
+		if err := ctx.Err(); err != nil {
+			return fmt.Errorf("theme backfill ran out of time: %w", err)
+		}
+		entryCtx, done := context.WithTimeout(ctx, backlogEntryTimeout)
+		err := s.ProcessJournal(entryCtx, journal.ID)
+		done()
+		switch {
+		case err == nil:
+			failures = 0
+		case errors.Is(err, ai.ErrAuthentication):
+			return err
+		case errors.Is(err, ai.ErrInvalidResponse), errors.Is(err, ai.ErrInvalidRequest):
+			s.log.WarnContext(ctx, "theme backfill skipped a journal",
+				slog.String("journal_id", journal.ID),
+				slog.String("error_category", ai.ErrorCategory(err)))
+		default:
+			retry = err
+			if failures++; failures == backlogMaxFailures {
+				return retry
+			}
+		}
+	}
+	return retry
 }
 
 // allowed fails closed: a lookup error is retried rather than treated as yes.

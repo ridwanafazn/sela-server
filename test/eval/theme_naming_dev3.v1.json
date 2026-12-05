@@ -1,0 +1,31 @@
+{
+ "version": "1.0.0",
+ "created_at": "2026-12-05",
+ "note": "Synthetic. The three entries that split on a phone on 2026-12-05, all allowed at once. Development set.",
+ "base_keys": [],
+ "stability_keys": [],
+ "groups": {
+  "gitar": [
+   "D1",
+   "D2",
+   "D3"
+  ]
+ },
+ "entries": [
+  {
+   "key": "D1",
+   "entry_date": "2026-12-05",
+   "content": "Latihan gitar malam ini lebih lancar, chord F mulai bunyi bersih."
+  },
+  {
+   "key": "D2",
+   "entry_date": "2026-12-05",
+   "content": "Kedai sepi karena hujan, aku iseng main gitar di belakang kasir."
+  },
+  {
+   "key": "D3",
+   "entry_date": "2026-12-05",
+   "content": "Sebelum tidur latihan gitar lagi sepuluh menit, jari sudah tidak terlalu sakit."
+  }
+ ]
+}

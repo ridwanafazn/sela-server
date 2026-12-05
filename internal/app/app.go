@@ -132,7 +132,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 	searchHandler := search.NewHandler(searchService)
 
 	queue := job.NewQueue(db.Gorm)
-	themeService.WithBackfill(queue, journal.ContentHash)
+	themeService.WithBackfill(queue)
 	privacyService.WithThemesAllowed(themeService.Backfill)
 	accountService := account.NewService(
 		account.NewRepository(db.Gorm),

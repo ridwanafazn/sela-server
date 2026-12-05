@@ -535,15 +535,14 @@ func (r *Repository) ReplaceAITags(ctx context.Context, userID, journalID string
 
 // UnreadJournal is a published journal that has no theme yet.
 type UnreadJournal struct {
-	ID      string
-	Content string
+	ID string
 }
 
 // Unread returns the newest published journals without any theme link.
 func (r *Repository) Unread(ctx context.Context, userID string, limit int) ([]UnreadJournal, error) {
 	var journals []UnreadJournal
 	if err := r.db.WithContext(ctx).Raw(
-		`SELECT j.id, j.content FROM journals j
+		`SELECT j.id FROM journals j
 		 WHERE j.user_id = ? AND j.deleted_at IS NULL AND j.status = 'active'
 		   AND NOT EXISTS (SELECT 1 FROM journal_themes jt WHERE jt.journal_id = j.id)
 		 ORDER BY j.entry_date DESC, j.created_at DESC

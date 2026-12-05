@@ -1,0 +1,636 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1086,
+      "output_tokens": 91,
+      "millis": 5428,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 57,
+      "millis": 1016,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 28,
+      "millis": 1553,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1068,
+      "output_tokens": 84,
+      "millis": 1224,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "D2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}, {\"name\": \"Kedai\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1066,
+      "output_tokens": 212,
+      "millis": 2403,
+      "accepted": [
+        "Gitar",
+        "Kedai"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 1,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1039,
+      "output_tokens": 71,
+      "millis": 1284,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1068,
+      "output_tokens": 103,
+      "millis": 2222,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 190,
+      "millis": 2384,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 45,
+      "millis": 1734,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 128,
+      "millis": 2038,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1094,
+      "output_tokens": 290,
+      "millis": 2864,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 2,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1049,
+      "output_tokens": 41,
+      "millis": 977,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1090,
+      "output_tokens": 96,
+      "millis": 2715,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "D2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Bermain gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 160,
+      "millis": 3760,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 2,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 107,
+      "millis": 1826,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1090,
+      "output_tokens": 91,
+      "millis": 1242,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 280,
+      "millis": 3653,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 2,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 44,
+      "millis": 1787,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 185,
+      "millis": 2110,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 69,
+      "millis": 1249,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 3,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 44,
+      "millis": 1078,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1068,
+      "output_tokens": 106,
+      "millis": 2636,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "D2",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1066,
+      "output_tokens": 219,
+      "millis": 2187,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 3,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Bermain gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 106,
+      "millis": 1714,
+      "accepted": [
+        "Bermain gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1090,
+      "output_tokens": 91,
+      "millis": 1274,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1095,
+      "output_tokens": 209,
+      "millis": 2275,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 3,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 37,
+      "millis": 1657,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 102,
+      "millis": 1773,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 46,
+      "millis": 1301,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 4,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 40,
+      "millis": 956,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1090,
+      "output_tokens": 78,
+      "millis": 2653,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "D2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 210,
+      "millis": 2366,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 4,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 108,
+      "millis": 1419,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1068,
+      "output_tokens": 96,
+      "millis": 1683,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1093,
+      "output_tokens": 296,
+      "millis": 3970,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 4,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1093,
+      "output_tokens": 46,
+      "millis": 1194,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1064,
+      "output_tokens": 132,
+      "millis": 1860,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1070,
+      "output_tokens": 54,
+      "millis": 4508,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 5,
+      "key": "D3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 41,
+      "millis": 1034,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1089,
+      "output_tokens": 120,
+      "millis": 1911,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "D2",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1066,
+      "output_tokens": 174,
+      "millis": 1990,
+      "accepted": [
+        "Gitar"
+      ]
+    },
+    {
+      "mode": "backfill4",
+      "run": 5,
+      "key": "D1",
+      "known": 0,
+      "raw": "{\"themes\":[{\"name\":\"Latihan gitar\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1085,
+      "output_tokens": 101,
+      "millis": 1650,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "D3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1068,
+      "output_tokens": 102,
+      "millis": 2785,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "D2",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1072,
+      "output_tokens": 146,
+      "millis": 998,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 5,
+      "key": "D1",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Latihan gitar\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1091,
+      "output_tokens": 41,
+      "millis": 1200,
+      "accepted": [
+        "Latihan gitar"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

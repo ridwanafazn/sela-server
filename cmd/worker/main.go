@@ -267,6 +267,12 @@ func run() error {
 			}
 			return themeExtraction.ProcessJournal(ctx, payload.JournalID)
 		}),
+		job.TypeThemeBackfill: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
+			if claimed.UserID == nil || *claimed.UserID == "" {
+				return fmt.Errorf("%w: theme backfill job is missing user_id", ai.ErrInvalidRequest)
+			}
+			return themeExtraction.ProcessBacklog(ctx, *claimed.UserID)
+		}),
 		job.TypeMessageMemoryExtraction: job.HandlerFunc(func(ctx context.Context, claimed *job.Job) error {
 			var payload struct {
 				MessageID string `json:"message_id"`

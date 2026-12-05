@@ -1,0 +1,285 @@
+{
+  "calls": [
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "R1",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Rani\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1065,
+      "output_tokens": 74,
+      "millis": 2461,
+      "accepted": [
+        "Rani"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "K1",
+      "known": 1,
+      "raw": "{\"themes\":[{\"name\":\"Brownies\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1091,
+      "output_tokens": 147,
+      "millis": 1439,
+      "accepted": [
+        "Brownies"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "S1",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Statistika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1076,
+      "output_tokens": 110,
+      "millis": 1703,
+      "accepted": [
+        "Statistika"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "M1",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Himpunan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1081,
+      "output_tokens": 162,
+      "millis": 1817,
+      "accepted": [
+        "Himpunan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "R2",
+      "known": 4,
+      "raw": "{\"themes\": [{\"name\": \"Rani\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1101,
+      "output_tokens": 44,
+      "millis": 1051,
+      "accepted": [
+        "Rani"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "K2",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Jualan kue\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1105,
+      "output_tokens": 116,
+      "millis": 1304,
+      "accepted": [
+        "Jualan kue"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "S2",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Statistika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1095,
+      "output_tokens": 33,
+      "millis": 1151,
+      "accepted": [
+        "Statistika"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "M2",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Himpunan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 112,
+      "millis": 1380,
+      "accepted": [
+        "Himpunan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "K3",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Bolu pandan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 968,
+      "millis": 6450,
+      "accepted": [
+        "Bolu pandan"
+      ]
+    },
+    {
+      "mode": "daily",
+      "run": 1,
+      "key": "R3",
+      "known": 6,
+      "raw": "{\"themes\": [{\"name\": \"Rani\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1096,
+      "output_tokens": 43,
+      "millis": 1199,
+      "accepted": [
+        "Rani"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "R3",
+      "known": 0,
+      "raw": "{\"themes\": [{\"name\": \"Rani\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1088,
+      "output_tokens": 63,
+      "millis": 1688,
+      "accepted": [
+        "Rani"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "K3",
+      "known": 1,
+      "raw": "{\"themes\": [{\"name\": \"Bolu pandan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1068,
+      "output_tokens": 128,
+      "millis": 1165,
+      "accepted": [
+        "Bolu pandan"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "M2",
+      "known": 2,
+      "raw": "{\"themes\":[{\"name\":\"Kepanitiaan himpunan\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1096,
+      "output_tokens": 168,
+      "millis": 1933,
+      "accepted": [
+        "Kepanitiaan himpunan"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "S2",
+      "known": 3,
+      "raw": "{\"themes\":[{\"name\":\"Statistika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1090,
+      "output_tokens": 153,
+      "millis": 1653,
+      "accepted": [
+        "Statistika"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "K2",
+      "known": 4,
+      "raw": "{\"themes\":[{\"name\":\"Jualan kue\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1089,
+      "output_tokens": 334,
+      "millis": 3721,
+      "accepted": [
+        "Jualan kue"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "R2",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Rani\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1092,
+      "output_tokens": 44,
+      "millis": 786,
+      "accepted": [
+        "Rani"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "M1",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Kepanitiaan himpunan\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1121,
+      "output_tokens": 60,
+      "millis": 1145,
+      "accepted": [
+        "Kepanitiaan himpunan"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "S1",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Statistika\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1098,
+      "output_tokens": 36,
+      "millis": 904,
+      "accepted": [
+        "Statistika"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "K1",
+      "known": 5,
+      "raw": "{\"themes\":[{\"name\":\"Jualan kue\",\"sensitive\":false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1096,
+      "output_tokens": 114,
+      "millis": 1525,
+      "accepted": [
+        "Jualan kue"
+      ]
+    },
+    {
+      "mode": "backfill1",
+      "run": 1,
+      "key": "R1",
+      "known": 5,
+      "raw": "{\"themes\": [{\"name\": \"Rani\", \"sensitive\": false}]}",
+      "finish_reason": "stop",
+      "input_tokens": 1095,
+      "output_tokens": 102,
+      "millis": 1369,
+      "accepted": [
+        "Rani"
+      ]
+    }
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017"
+}

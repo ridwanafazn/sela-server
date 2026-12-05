@@ -2,6 +2,33 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased — Theme backfill reads one entry at a time — 2026-12-05
+
+### Changed
+
+- Turning themes on adds one `theme.backfill` job per user instead of one job
+  per entry. It reads up to 30 entries newest first, one at a time, so each sees
+  the theme names chosen before it. The first themes appear as before; the last
+  of 30 takes about a minute.
+
+### Rollback
+
+- A worker older than this change has no `theme.backfill` handler. Jobs of that
+  type still pending at rollback fail; turning themes off and on adds a new one.
+
+### Known limits
+
+- Names that follow the detail of one entry still split a subject ("Servis
+  motor", "Cuci motor").
+- Entries saved in a burst can still be read at the same time.
+
+### Verification
+
+- Unit, integration and race tests pass.
+- Live evaluation: **not a full pass**. The guitar case from the phone is fixed;
+  the new held-out set misses its bar (22 to 23 of 30, bar 24) and shows no gain
+  over the old order. See `test/eval/reports/theme-naming.md`.
+
 ## Unreleased — Second safety layer — 2026-12-05
 
 ### Added

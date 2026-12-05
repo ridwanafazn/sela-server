@@ -21,16 +21,15 @@ const (
 // Enqueuer schedules theme extraction for journals written before the user
 // allowed it.
 type Enqueuer interface {
-	EnqueueJournalThemeBackfill(ctx context.Context, userID, journalID, contentHash, batch string, runAt time.Time) error
+	EnqueueThemeBackfill(ctx context.Context, userID, batch string, runAt time.Time) error
 }
 
 // Service applies theme rules for the API.
 type Service struct {
-	repo   *Repository
-	queue  Enqueuer
-	hasher func(string) string
-	log    *slog.Logger
-	now    func() time.Time
+	repo  *Repository
+	queue Enqueuer
+	log   *slog.Logger
+	now   func() time.Time
 }
 
 // NewService creates the theme service.
@@ -42,9 +41,8 @@ func NewService(repo *Repository, log *slog.Logger) *Service {
 }
 
 // WithBackfill enables reading recent journals when extraction is turned on.
-func (s *Service) WithBackfill(queue Enqueuer, hasher func(string) string) *Service {
+func (s *Service) WithBackfill(queue Enqueuer) *Service {
 	s.queue = queue
-	s.hasher = hasher
 	return s
 }
 
@@ -175,22 +173,19 @@ func (s *Service) Delete(ctx context.Context, userID, themeID string) error {
 	return apiError(s.repo.Delete(ctx, userID, themeID, s.now().UTC()))
 }
 
-// Backfill queues extraction for the newest journals that have no theme. It
-// runs only when the user turns extraction on, so the cost is bounded.
+// Backfill queues one job that reads the newest journals that have no theme.
+// It runs only when the user turns extraction on, so the cost is bounded.
 func (s *Service) Backfill(ctx context.Context, userID string) error {
-	if s.queue == nil || s.hasher == nil {
+	if s.queue == nil {
 		return nil
 	}
-	journals, err := s.repo.Unread(ctx, userID, backfillLimit)
-	if err != nil {
+	journals, err := s.repo.Unread(ctx, userID, 1)
+	if err != nil || len(journals) == 0 {
 		return err
 	}
 	now := s.now().UTC()
-	batch := now.Format(time.RFC3339Nano)
-	for _, entry := range journals {
-		if err := s.queue.EnqueueJournalThemeBackfill(ctx, userID, entry.ID, s.hasher(entry.Content), batch, now); err != nil {
-			return fmt.Errorf("enqueue theme backfill: %w", err)
-		}
+	if err := s.queue.EnqueueThemeBackfill(ctx, userID, now.Format(time.RFC3339Nano), now); err != nil {
+		return fmt.Errorf("enqueue theme backfill: %w", err)
 	}
 	return nil
 }

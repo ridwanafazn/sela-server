@@ -23,6 +23,7 @@ const (
 	TypeJournalMemoryExtraction = "journal.memory_extraction"
 	TypeMessageMemoryExtraction = "message.memory_extraction"
 	TypeJournalThemeExtraction  = "journal.theme_extraction"
+	TypeThemeBackfill           = "theme.backfill"
 	TypeConversationSummary     = "conversation.summary"
 	TypeInsightGenerate         = "insight.generate"
 	TypeJournalAnalysis         = "journal.analysis"

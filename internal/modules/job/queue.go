@@ -101,10 +101,15 @@ func (q *Queue) EnqueueJournalThemeExtraction(ctx context.Context, tx *gorm.DB, 
 	return q.enqueueJournalJob(ctx, tx, userID, journalID, contentHash, "", TypeJournalThemeExtraction, "", runAt)
 }
 
-// EnqueueJournalThemeBackfill adds a theme extraction job keyed by batch, so a
-// journal skipped while extraction was off can be read after it is turned on.
-func (q *Queue) EnqueueJournalThemeBackfill(ctx context.Context, userID, journalID, contentHash, batch string, runAt time.Time) error {
-	return q.enqueueJournalJob(ctx, nil, userID, journalID, contentHash, "", TypeJournalThemeExtraction, "batch:"+batch, runAt)
+// EnqueueThemeBackfill adds one job that reads the user's entries without a
+// theme, keyed by batch so turning extraction on again reads what was skipped.
+func (q *Queue) EnqueueThemeBackfill(ctx context.Context, userID, batch string, runAt time.Time) error {
+	return q.enqueueJob(
+		ctx, nil, userID, TypeThemeBackfill,
+		map[string]string{},
+		[]string{TypeThemeBackfill, userID, batch},
+		runAt,
+	)
 }
 
 // EnqueueMessageMemoryExtraction adds an idempotent extraction job for a user
