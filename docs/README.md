@@ -90,6 +90,7 @@ Use this order when documents disagree:
 | `backend/40-vps-hosting-decision.md` | Current | Cheap VPS shortlist, recommendation, and purchase checklist |
 | `backend/41-lightweight-decisions.md` | Current | Lightweight/free-tier decision record and next actions |
 | `backend/42-backend-audit.md` | Current | Features, users, ERD, stack, env matrix, validation, and endpoint map |
+| `backend/44-tracker.md` | Phase 1 built | Habit tracker: data model, API, export, and the AI plan for phase 3 |
 
 ## Sync to the mobile repository
 

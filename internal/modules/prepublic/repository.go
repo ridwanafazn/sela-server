@@ -265,6 +265,17 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 			        FROM privacy_preferences WHERE user_id = ?`,
 		},
 		{
+			name: "trackers",
+			query: `SELECT id, kind, name, goal, show_days, started_at, archived_at,
+			               created_at, updated_at
+			        FROM trackers WHERE user_id = ? ORDER BY created_at, id`,
+		},
+		{
+			name: "tracker_events",
+			query: `SELECT id, tracker_id, kind, occurred_at, note, created_at
+			        FROM tracker_events WHERE user_id = ? ORDER BY occurred_at, id`,
+		},
+		{
 			name: "journal_analyses",
 			query: `SELECT id, journal_id, journal_version, summary, observation,
 			               interpretation, hypothesis, confidence, confidence_label,

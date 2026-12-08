@@ -4,6 +4,17 @@ All notable backend changes are recorded here.
 
 ## Unreleased
 
+### Added
+
+- Habit trackers (migration 27, OpenAPI 1.11.0): `/trackers` and
+  `/trackers/{id}/events`. A tracker has a kind, a goal (quit or reduce) and a
+  start date; events are start, urge, slip and note. A slip begins a new run and
+  never erases history. Days, longest run and counts are derived. Clients that
+  create offline can send their own ids, so a retry does not duplicate. Deleting
+  a tracker, or the account, removes its events for good, and the data export
+  carries both tables. No AI feature reads trackers yet. Spec:
+  `docs/backend/44-tracker.md`.
+
 ### Changed
 
 - Embeddings can use OpenRouter: `EMBEDDING_SEND_DIMENSIONS` sends `dimensions`

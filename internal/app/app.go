@@ -27,6 +27,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/modules/search"
 	"github.com/ridwanafazn/sela-server/internal/modules/theme"
+	"github.com/ridwanafazn/sela-server/internal/modules/tracker"
 	"github.com/ridwanafazn/sela-server/internal/modules/user"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
@@ -128,6 +129,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 	privacyHandler := privacy.NewHandler(privacyService)
 	themeService := theme.NewService(theme.NewRepository(db.Gorm), log)
 	themeHandler := theme.NewHandler(themeService)
+	trackerHandler := tracker.NewHandler(tracker.NewService(tracker.NewRepository(db.Gorm), log))
 	searchService := search.NewService(search.NewRepository(db.Gorm), log)
 	searchHandler := search.NewHandler(searchService)
 
@@ -282,6 +284,15 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.PATCH("/themes/:themeId", themeHandler.Rename)
 			protected.POST("/themes/:themeId/merge", themeHandler.Merge)
 			protected.DELETE("/themes/:themeId", themeHandler.Delete)
+
+			protected.GET("/trackers", trackerHandler.List)
+			protected.POST("/trackers", trackerHandler.Create)
+			protected.GET("/trackers/:trackerId", trackerHandler.Get)
+			protected.PATCH("/trackers/:trackerId", trackerHandler.Update)
+			protected.DELETE("/trackers/:trackerId", trackerHandler.Delete)
+			protected.GET("/trackers/:trackerId/events", trackerHandler.Events)
+			protected.POST("/trackers/:trackerId/events", trackerHandler.AddEvent)
+			protected.DELETE("/trackers/:trackerId/events/:eventId", trackerHandler.DeleteEvent)
 
 			protected.GET("/conversations", conversationHandler.List)
 			protected.POST("/conversations", conversationHandler.Create)

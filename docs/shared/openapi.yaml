@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.10.1
+  version: 1.11.0
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -42,6 +42,8 @@ tags:
     description: Asynchronous insight generation, evidence, and feedback.
   - name: Themes
     description: Subjects the user keeps writing about.
+  - name: Trackers
+    description: Habits the user wants to stop or reduce, and the events logged along the way.
   - name: Journal Analysis
     description: Asynchronous per-entry reflection, inspection, and deletion.
   - name: Search
@@ -943,6 +945,233 @@ paths:
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
 
+  /trackers:
+    get:
+      tags: [Trackers]
+      operationId: listTrackers
+      summary: List trackers with their summaries
+      description: >-
+        Active trackers, oldest first. Run figures in the summary are null for a
+        tracker whose goal is to reduce.
+      parameters:
+        - name: include_archived
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Trackers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+    post:
+      tags: [Trackers]
+      operationId: createTracker
+      summary: Create a tracker
+      description: >-
+        A client that creates offline may send its own `id`. Sending the same id
+        again returns the existing tracker with 200 instead of making a second
+        one. At most 20 trackers per user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTrackerRequest"
+      responses:
+        "200":
+          description: The tracker already existed under this id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerResponse"
+        "201":
+          description: Tracker created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /trackers/{trackerId}:
+    parameters:
+      - $ref: "#/components/parameters/TrackerId"
+    get:
+      tags: [Trackers]
+      operationId: getTracker
+      summary: Get a tracker
+      responses:
+        "200":
+          description: Tracker
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Trackers]
+      operationId: updateTracker
+      summary: Change a tracker
+      description: >-
+        An empty `name` clears it, except for kind `other`. `started_at` cannot
+        move after an event that is already logged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTrackerRequest"
+      responses:
+        "200":
+          description: Tracker updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+    delete:
+      tags: [Trackers]
+      operationId: deleteTracker
+      summary: Delete a tracker
+      description: >-
+        Removes the tracker and every event for good. There is no undo.
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /trackers/{trackerId}/events:
+    parameters:
+      - $ref: "#/components/parameters/TrackerId"
+    get:
+      tags: [Trackers]
+      operationId: listTrackerEvents
+      summary: List a tracker's events, newest first
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerEventListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Trackers]
+      operationId: createTrackerEvent
+      summary: Log an event
+      description: >-
+        A slip or a start begins a new run. An urge or a note does not. The
+        time may be earlier than now, but not before the tracker began. A client
+        may send its own `id`; sending it again returns the existing event with
+        200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTrackerEventRequest"
+      responses:
+        "200":
+          description: The event already existed under this id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerEventResponse"
+        "201":
+          description: Event logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackerEventResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /trackers/{trackerId}/events/{eventId}:
+    parameters:
+      - $ref: "#/components/parameters/TrackerId"
+      - $ref: "#/components/parameters/EventId"
+    delete:
+      tags: [Trackers]
+      operationId: deleteTrackerEvent
+      summary: Remove a logged event
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /journal-analysis-jobs/{jobId}:
     parameters:
       - $ref: "#/components/parameters/JobId"
@@ -1679,6 +1908,22 @@ components:
 
     ThemeId:
       name: themeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    TrackerId:
+      name: trackerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    EventId:
+      name: eventId
       in: path
       required: true
       schema:
@@ -3392,6 +3637,216 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/Theme"
+
+    TrackerKind:
+      type: string
+      enum:
+        - smoking
+        - vaping
+        - alcohol
+        - gambling
+        - adult_content
+        - gaming
+        - social_media
+        - substances
+        - shopping
+        - food
+        - other
+
+    TrackerSummary:
+      type: object
+      required:
+        - current_run_started_at
+        - current_run_days
+        - longest_run_days
+        - total_days
+        - slip_count
+        - slips_60d
+        - urges_30d
+        - last_slip_at
+      properties:
+        current_run_started_at:
+          type: [string, "null"]
+          format: date-time
+          description: Null when the goal is to reduce.
+        current_run_days:
+          type: [integer, "null"]
+          description: Whole days in the current run. Null when the goal is to reduce.
+        longest_run_days:
+          type: [integer, "null"]
+          description: Longest run so far, the current one included. Null when the goal is to reduce.
+        total_days:
+          type: integer
+          description: Whole days since the tracker began, slips included.
+        slip_count:
+          type: integer
+        slips_60d:
+          type: integer
+        urges_30d:
+          type: integer
+        last_slip_at:
+          type: [string, "null"]
+          format: date-time
+
+    Tracker:
+      type: object
+      required:
+        - id
+        - kind
+        - name
+        - goal
+        - show_days
+        - started_at
+        - archived_at
+        - created_at
+        - updated_at
+        - summary
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/TrackerKind"
+        name:
+          type: [string, "null"]
+          maxLength: 40
+        goal:
+          type: string
+          enum: [quit, reduce]
+        show_days:
+          type: boolean
+        started_at:
+          type: string
+          format: date-time
+        archived_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        summary:
+          $ref: "#/components/schemas/TrackerSummary"
+
+    TrackerEvent:
+      type: object
+      required: [id, tracker_id, kind, occurred_at, note, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tracker_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [start, urge, slip, note]
+        occurred_at:
+          type: string
+          format: date-time
+        note:
+          type: [string, "null"]
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+
+    CreateTrackerRequest:
+      type: object
+      required: [kind, goal]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Optional client-chosen id, so an offline retry cannot make a second tracker.
+        kind:
+          $ref: "#/components/schemas/TrackerKind"
+        name:
+          type: string
+          maxLength: 40
+          description: Required for kind `other`.
+        goal:
+          type: string
+          enum: [quit, reduce]
+        show_days:
+          type: boolean
+          default: true
+        started_at:
+          type: string
+          format: date-time
+          description: Defaults to now. May be in the past, not in the future.
+
+    UpdateTrackerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+        goal:
+          type: string
+          enum: [quit, reduce]
+        show_days:
+          type: boolean
+        started_at:
+          type: string
+          format: date-time
+        archived:
+          type: boolean
+
+    CreateTrackerEventRequest:
+      type: object
+      required: [kind]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Optional client-chosen id, so an offline retry cannot log the event twice.
+        kind:
+          type: string
+          enum: [start, urge, slip, note]
+        occurred_at:
+          type: string
+          format: date-time
+          description: Defaults to now. Not in the future, not before the tracker began.
+        note:
+          type: string
+          maxLength: 500
+
+    TrackerResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Tracker"
+
+    TrackerListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tracker"
+
+    TrackerEventResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/TrackerEvent"
+
+    TrackerEventListResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackerEvent"
+        pagination:
+          $ref: "#/components/schemas/CursorPagination"
 
     JournalThemeResponse:
       type: object
