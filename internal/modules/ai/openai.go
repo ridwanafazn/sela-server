@@ -20,6 +20,8 @@ type OpenAI struct {
 	apiKey             string
 	defaultModel       string
 	embeddingDimension int
+	sendDimensions     bool
+	denyDataCollection bool
 	httpClient         *http.Client
 	timeout            time.Duration
 	maxRetries         int
@@ -44,6 +46,17 @@ func NewOpenAIEmbedding(baseURL, apiKey, model string, dimension int, timeout ti
 	provider := NewOpenAILLM(baseURL, apiKey, model, timeout, maxRetries)
 	provider.embeddingDimension = dimension
 	return provider
+}
+
+// WithEmbeddingOptions tunes the embeddings request for hosted gateways.
+// sendDimensions asks the model to shorten its vectors to the configured
+// dimension (text-embedding-3, gemini-embedding, qwen3-embedding). denyData
+// asks OpenRouter to route only to providers that do not store or train on the
+// input. Leave both off for a local server such as Ollama.
+func (o *OpenAI) WithEmbeddingOptions(sendDimensions, denyData bool) *OpenAI {
+	o.sendDimensions = sendDimensions
+	o.denyDataCollection = denyData
+	return o
 }
 
 // WithResilience configures a circuit breaker and shared retry budget.
@@ -153,11 +166,18 @@ func (o *OpenAI) Embed(ctx context.Context, request EmbeddingRequest) (*Embeddin
 		model = o.defaultModel
 	}
 
-	body, err := o.post(ctx, "/embeddings", map[string]any{
+	payload := map[string]any{
 		"model":           model,
 		"input":           request.Texts,
 		"encoding_format": "float",
-	}, "")
+	}
+	if o.sendDimensions && o.embeddingDimension > 0 {
+		payload["dimensions"] = o.embeddingDimension
+	}
+	if o.denyDataCollection {
+		payload["provider"] = map[string]string{"data_collection": "deny"}
+	}
+	body, err := o.post(ctx, "/embeddings", payload, "")
 	if err != nil {
 		return nil, err
 	}

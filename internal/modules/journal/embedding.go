@@ -149,9 +149,13 @@ func (s *EmbeddingService) ProcessJournal(ctx context.Context, journalID string)
 		}
 	}
 
-	model := response.Model
+	// Store the configured name, not the one the provider reports: gateways
+	// rewrite it (OpenRouter answers "text-embedding-3-small" for
+	// "openai/text-embedding-3-small"), and retrieval filters on the
+	// configured name.
+	model := s.model
 	if model == "" {
-		model = s.model
+		model = response.Model
 	}
 	if model == "" {
 		model = "unknown"

@@ -6,6 +6,11 @@ Scope: hosted staging for the free closed beta.
 
 ## 0. Actual deployment (2026-12-02)
 
+> **2026-12-08:** VPSMurah suspended this VPS for running llama.cpp (the Ollama
+> embedding container). Local inference is forbidden on this plan, so
+> embeddings moved to OpenRouter. Everything below that mentions Ollama is
+> historical. See `43-embeddings-to-openrouter.md`.
+
 - Provider: VPSMurah.co.id, `vps-ridwanafazn` (order `#18631`).
 - Spec: 2 vCPU / 4 GB RAM / 20 GB NVMe, Xeon shared, Indonesia (Jakarta).
 - OS: Ubuntu 26.04.1 LTS, x86_64.

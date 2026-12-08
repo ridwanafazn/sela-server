@@ -176,7 +176,7 @@ Account deletion must account for:
 - Insights.
 - Insight feedback.
 - Journal analyses.
-- Embeddings.
+- Embeddings. Since 2026-12-08 the vectors are computed by OpenRouter (with data collection denied), so journal text leaves the server for embedding as well as for generation.
 - Sessions.
 - Idempotency records.
 - User-owned jobs.

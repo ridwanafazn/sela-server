@@ -320,3 +320,25 @@ func TestLoadAcceptsRequiredStagingModel(t *testing.T) {
 		t.Errorf("model = %q, want %q", cfg.AI.Model, RequiredStagingModel)
 	}
 }
+
+func TestLoadReadsEmbeddingRequestOptions(t *testing.T) {
+	values := validValues()
+	values["EMBEDDING_SEND_DIMENSIONS"] = "true"
+	values["EMBEDDING_DENY_DATA_COLLECTION"] = "true"
+
+	cfg, err := load(lookupFrom(values))
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if !cfg.AI.EmbeddingSendDimensions || !cfg.AI.EmbeddingDenyDataCollection {
+		t.Errorf("options = %v/%v, want both true", cfg.AI.EmbeddingSendDimensions, cfg.AI.EmbeddingDenyDataCollection)
+	}
+
+	cfg, err = load(lookupFrom(validValues()))
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if cfg.AI.EmbeddingSendDimensions || cfg.AI.EmbeddingDenyDataCollection {
+		t.Error("options default to true, want false")
+	}
+}

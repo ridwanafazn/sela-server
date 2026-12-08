@@ -42,6 +42,7 @@ func main() {
 func run() error {
 	once := flag.Bool("once", false, "process the currently available jobs and exit")
 	backfill := flag.Bool("backfill", false, "enqueue embedding and memory extraction jobs for all active journals, then exit")
+	backfillJournals := flag.Bool("backfill-journals", false, "enqueue embedding jobs only (no memory extraction) for all active journals, then exit")
 	backfillMemory := flag.Bool("backfill-memory", false, "enqueue embedding jobs for all active and candidate memories, then exit")
 	backfillMessages := flag.Bool("backfill-messages", false, "enqueue embedding jobs for all messages in active conversations, then exit")
 	schedules := flag.Bool("schedules", false, "enqueue due weekly and monthly insight jobs, then exit")
@@ -66,7 +67,10 @@ func run() error {
 	}()
 
 	if *backfill {
-		return runBackfill(ctx, cfg, db, log)
+		return runBackfill(ctx, cfg, db, log, true)
+	}
+	if *backfillJournals {
+		return runBackfill(ctx, cfg, db, log, false)
 	}
 	if *backfillMemory {
 		return runMemoryBackfill(ctx, cfg, db, log)
@@ -427,7 +431,10 @@ func runMessageBackfill(ctx context.Context, cfg *config.Config, db *database.DB
 	return nil
 }
 
-func runBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *slog.Logger) error {
+// runBackfill enqueues one embedding job per active journal for the configured
+// model. With extraction it also enqueues memory extraction, which calls the
+// language model; leave it off when only the embedding model changed.
+func runBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *slog.Logger, extraction bool) error {
 	repository := journal.NewRepository(db.Gorm)
 	queue := job.NewQueue(db.Gorm)
 	embeddingModel := cfg.AI.EmbeddingModelName()
@@ -452,6 +459,9 @@ func runBackfill(ctx context.Context, cfg *config.Config, db *database.DB, log *
 					journal.DefaultChunkOptions().Version(), now,
 				); err != nil {
 					return err
+				}
+				if !extraction {
+					return nil
 				}
 				return queue.EnqueueJournalMemoryExtractionForVersion(
 					ctx, tx, target.UserID, target.ID, hash, prompts.MemoryExtractionVersion, now,

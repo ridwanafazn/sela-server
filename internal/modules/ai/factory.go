@@ -39,6 +39,7 @@ func NewEmbedding(ctx context.Context, cfg config.AI) (EmbeddingProvider, error)
 			cfg.EmbeddingTimeout,
 			cfg.MaxRetries,
 		)
+		provider.WithEmbeddingOptions(cfg.EmbeddingSendDimensions, cfg.EmbeddingDenyDataCollection)
 		provider.WithResilience(cfg.CircuitFailureThreshold, cfg.CircuitOpenDuration, cfg.RetryBudgetPerMinute)
 		return provider, nil
 	case "vertex":

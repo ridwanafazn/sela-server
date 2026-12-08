@@ -2,6 +2,26 @@
 
 All notable backend changes are recorded here.
 
+## Unreleased
+
+### Changed
+
+- Embeddings can use OpenRouter: `EMBEDDING_SEND_DIMENSIONS` sends `dimensions`
+  so models with longer vectors return 768, and `EMBEDDING_DENY_DATA_COLLECTION`
+  routes only to providers that do not store or train on the input. Both
+  default to off.
+- The VPS no longer runs Ollama: VPSMurah suspended it for llama.cpp on
+  2026-12-08. The Compose service, volume and the systemd `--profile ollama`
+  are removed. See `docs/backend/43-embeddings-to-openrouter.md`.
+- `worker -backfill-journals` enqueues journal embeddings only, without the
+  memory extraction that `-backfill` also enqueues.
+
+### Fixed
+
+- Journal vectors are stored under the configured embedding model name, not the
+  name the provider returns. A gateway that rewrites the name (OpenRouter drops
+  the `openai/` prefix) made new vectors invisible to retrieval.
+
 ## 0.3.0 — 2026-12-05
 
 The first tagged release since 0.2.1. It collects every "Unreleased" entry

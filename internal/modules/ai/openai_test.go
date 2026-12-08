@@ -172,3 +172,39 @@ func TestOpenAIInvalidResponse(t *testing.T) {
 		t.Errorf("error = %v, want ErrInvalidResponse", err)
 	}
 }
+
+func TestOpenAIEmbeddingRequestOptions(t *testing.T) {
+	var body map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body = map[string]any{}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"data": []map[string]any{{"embedding": []float32{0.1, 0.2, 0.3}}},
+		})
+	}))
+	defer server.Close()
+
+	plain := NewOpenAIEmbedding(server.URL, "test-key", "embedding-model", 3, time.Second, 0)
+	if _, err := plain.Embed(context.Background(), EmbeddingRequest{Texts: []string{"one"}}); err != nil {
+		t.Fatalf("Embed: %v", err)
+	}
+	if _, ok := body["dimensions"]; ok {
+		t.Errorf("dimensions sent without the option: %v", body)
+	}
+	if _, ok := body["provider"]; ok {
+		t.Errorf("provider sent without the option: %v", body)
+	}
+
+	hosted := NewOpenAIEmbedding(server.URL, "test-key", "embedding-model", 3, time.Second, 0).
+		WithEmbeddingOptions(true, true)
+	if _, err := hosted.Embed(context.Background(), EmbeddingRequest{Texts: []string{"one"}}); err != nil {
+		t.Fatalf("Embed: %v", err)
+	}
+	if body["dimensions"] != float64(3) {
+		t.Errorf("dimensions = %v, want 3", body["dimensions"])
+	}
+	routing, _ := body["provider"].(map[string]any)
+	if routing["data_collection"] != "deny" {
+		t.Errorf("provider = %v, want data_collection deny", body["provider"])
+	}
+}

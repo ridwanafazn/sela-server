@@ -1,8 +1,9 @@
 # SELA Backend on a VPS
 
 This directory contains a provider-agnostic Docker Compose deployment for a
-single VPS. Postgres stays on Neon; text generation stays on OpenRouter; the
-embedding model can run in the optional Ollama container.
+single VPS. Postgres stays on Neon; text generation and embeddings both go to
+OpenRouter. Do not run a model on the VPS: VPSMurah suspended it on 2026-12-08
+for Ollama (llama.cpp). See `docs/backend/43-embeddings-to-openrouter.md`.
 
 Recommended budget VPS: VPSMurah.co.id 2 vCPU / 4 GB / 20 GB SSD in Indonesia
 at about Rp 36,500/month, if it includes a public IPv4. The reliable paid
@@ -28,7 +29,8 @@ waiting list. The live instance is recorded in section 0.
   beta.
 - SSH: `ssh -i ~/.ssh/sela_vps_ed25519 root@191.222.34.92`.
 - Repository: `/opt/sela-server`; Compose project `sela-vps`.
-- Services: API, worker, scheduler, Caddy, Ollama `nomic-embed-text`.
+- Services: API, worker, scheduler, Caddy. Embeddings come from OpenRouter
+  since 2026-12-08 (Ollama `nomic-embed-text` was removed).
 - Companion safety classifier: on since 2026-12-05
   (`SAFETY_CLASSIFIER_ENABLED=true` in `.env.vps`). Set it to `false` and run
   `up -d` to turn it off.
@@ -85,7 +87,8 @@ Fill every placeholder. Important values:
 - `DATABASE_URL_UNPOOLED`: Neon direct URL for migrations.
 - `JWT_ACCESS_SECRET`, `RATE_LIMIT_SECRET`: independent random 32+ characters.
 - `AI_API_KEY`: OpenRouter key with a spend limit.
-- `EMBEDDING_BASE_URL`: `http://ollama:11434/v1` if using the Ollama profile.
+- `EMBEDDING_*`: OpenRouter model, key and `EMBEDDING_SEND_DIMENSIONS=true`
+  (section 6).
 - `EMAIL_PROVIDER=smtp` and SMTP values for real verification emails.
   `SMTP_FROM` may include a display name such as `SELA <no-reply@example.com>`;
   the mailer extracts the bare address for the SMTP envelope.
@@ -123,19 +126,34 @@ docker compose -f compose.vps.yml logs --tail=100 api worker scheduler
 
 The API is bound to `127.0.0.1:18080`; do not expose that port publicly.
 
-## 6. Ollama embeddings (optional profile)
+## 6. Embeddings (OpenRouter)
 
-If `EMBEDDING_BASE_URL=http://ollama:11434/v1`:
+The schema stores `vector(768)`. The OpenRouter embedding models return longer
+vectors by default, so set:
 
-```bash
-docker compose -f compose.vps.yml --profile ollama up -d ollama
-docker compose -f compose.vps.yml exec ollama ollama pull nomic-embed-text
-docker compose -f compose.vps.yml restart api worker
+```env
+EMBEDDING_PROVIDER=openai
+EMBEDDING_BASE_URL=https://openrouter.ai/api/v1
+EMBEDDING_API_KEY=<OpenRouter key>
+EMBEDDING_MODEL=openai/text-embedding-3-small
+EMBEDDING_DIMENSION=768
+EMBEDDING_SEND_DIMENSIONS=true
+EMBEDDING_DENY_DATA_COLLECTION=true
+AI_EMBEDDING_COST_PER_MILLION=0.02
 ```
 
-The model is 768-dimensional. Do not change the dimension without a deliberate
-embedding migration. On a 4 GB VPS, monitor memory; if it is tight, use an
-external 768-dimensional embedding endpoint or move to an 8 GB VPS.
+Vectors are filtered by `embedding_model`, so a new model sees nothing until
+its vectors exist. After the first deploy with a new model, enqueue them and
+let the worker drain the queue:
+
+```bash
+docker compose -f compose.vps.yml run --rm --entrypoint /usr/local/bin/sela-worker worker -backfill-memory
+docker compose -f compose.vps.yml run --rm --entrypoint /usr/local/bin/sela-worker worker -backfill-messages
+docker compose -f compose.vps.yml run --rm --entrypoint /usr/local/bin/sela-worker worker -backfill-journals
+```
+
+Never put an embedding model on this VPS (Ollama, llama.cpp, vLLM): the
+provider treats it as a violation and suspends the instance.
 
 ## 7. Firewall
 
@@ -148,7 +166,7 @@ sudo ufw allow 443/tcp
 sudo ufw enable
 ```
 
-Do not open `18080`, PostgreSQL, or Ollama ports.
+Do not open `18080` or PostgreSQL ports.
 
 ## 8. Start on boot
 
@@ -192,7 +210,7 @@ Minimum for closed beta:
 - OpenRouter spend limit and the in-app AI budget variables.
 
 The repository already has Prometheus/Grafana artifacts. A 4 GB VPS should not
-host them alongside Ollama; use a free hosted metrics tier or an 8 GB VPS if
+host them alongside the app; use a free hosted metrics tier or an 8 GB VPS if
 you need the full dashboard.
 
 ## 11. Updates
