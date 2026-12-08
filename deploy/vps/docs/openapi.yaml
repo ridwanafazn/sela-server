@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.10.0
+  version: 1.10.1
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -1386,6 +1386,14 @@ paths:
           $ref: "#/components/responses/EmailNotVerified"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          description: |
+            The memory was replaced by a correction. Act on the replacement,
+            whose id is returned by the correction.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /memory-consent:
     get:

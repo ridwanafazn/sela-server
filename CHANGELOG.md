@@ -18,6 +18,7 @@ All notable backend changes are recorded here.
 
 ### Fixed
 
+- Confirming, rejecting or correcting a memory that a correction already replaced returns 409 instead of changing the old record (F18).
 - Journal vectors are stored under the configured embedding model name, not the
   name the provider returns. A gateway that rewrites the name (OpenRouter drops
   the `openai/` prefix) made new vectors invisible to retrieval.

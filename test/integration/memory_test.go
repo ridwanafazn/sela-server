@@ -588,6 +588,16 @@ func TestMemoryCorrectionSupersedesOriginal(t *testing.T) {
 		t.Errorf("replacement sources = %+v", replacement.Sources)
 	}
 
+	for _, action := range []string{"confirm", "reject"} {
+		stale := do(t, router, http.MethodPost, memoryAPIPath(original.ID)+"/feedback", requestOptions{
+			token: user.AccessToken,
+			body:  map[string]any{"action": action},
+		})
+		if stale.Status != http.StatusConflict {
+			t.Errorf("%s on a superseded memory = %d, want 409: %s", action, stale.Status, stale.Body)
+		}
+	}
+
 	originalDetail := decodeJSON[memoryEnvelope](t, do(t, router, http.MethodGet,
 		memoryAPIPath(original.ID), requestOptions{token: user.AccessToken}).Body).Data
 	if originalDetail.Status != memory.StatusSuperseded {

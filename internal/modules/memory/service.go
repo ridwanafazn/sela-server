@@ -255,6 +255,12 @@ func (s *Service) Feedback(ctx context.Context, userID, memoryID string, input F
 			return err
 		}
 
+		if memory.Status == StatusSuperseded {
+			// A correction already replaced this record; acting on it would
+			// bring the old text back or leave the corrected one untouched.
+			return apierrors.Conflict("This memory was replaced by a correction. Act on the current version.")
+		}
+
 		now := s.now().UTC()
 		switch input.Action {
 		case "confirm":
