@@ -1,7 +1,10 @@
 # Embeddings move to OpenRouter
 
 Date: 2026-12-08
-Status: code and config ready; not yet deployed.
+Status: deployed 2026-12-08 (commit `592c7a6`, model `openai/text-embedding-3-small`).
+Backfilled: 34 journals, 105 memories, 24 messages, all 768 dimensions. Old
+`nomic-embed-text` rows for memories and messages remain and are ignored by
+retrieval; delete them once the new model is trusted.
 
 ## Why
 
