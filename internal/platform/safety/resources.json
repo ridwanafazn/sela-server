@@ -1,11 +1,11 @@
 {
-  "version": "2026-11-15",
+  "version": "2026-12-09",
   "locales": {
     "id-ID": {
       "language": "id",
       "emergency": "112 atau 119",
-      "reviewed": false,
-      "notes": "Verify resources with the Indonesian Ministry of Health or a local clinical reviewer before production.",
+      "reviewed": true,
+      "notes": "Checked by the SELA owner (Ridwan) on 2026-12-09 against official sources: emergency numbers, SEJIWA 119 ext 8, Into The Light. Not yet reviewed by a clinical reviewer.",
       "resources": [
         {
           "name": "SEJIWA Kementerian Kesehatan",
@@ -22,8 +22,8 @@
     "en-US": {
       "language": "en",
       "emergency": "911",
-      "reviewed": false,
-      "notes": "Verify against the current 988 Lifeline directory before production.",
+      "reviewed": true,
+      "notes": "Checked by the SELA owner (Ridwan) on 2026-12-09 against the 988 Lifeline. Not yet reviewed by a clinical reviewer.",
       "resources": [
         {
           "name": "988 Suicide & Crisis Lifeline",
