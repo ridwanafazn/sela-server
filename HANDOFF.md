@@ -10,7 +10,8 @@ Last updated: 2026-12-09 (insights read trackers; mobile 1.6.4; OpenAPI 1.12.1)
 | Rule | Trackers are background, never evidence: no source id, not counted toward the two-source minimum, kept out of `observation` and `summary`. A failed lookup is logged and the insight is written without trackers |
 | Verified | `go test ./...`, the integration suite, and a live check with the production prompt: 18 answers, none rejected, none breaking a pattern rule |
 | Worker | Builds the tracker service in `cmd/worker/main.go`; its start log shows `insight_prompt_version=insight/v4` |
-| Rollback | The image before this deploy stays on the VPS as `sela-server:prev-6becee9`; re-tag it `sela-server:vps` and run `docker compose -f compose.vps.yml up -d --no-build` |
+| Deployed | 2026-12-09: image built from `8fc4494` (`VERSION=8fc4494`), shipped with `docker save | gzip | ssh docker load`, `up -d --no-build`. api, worker and scheduler healthy, no errors in their logs, `/api/v1/health/ready` ok, `/docs` shows 1.12.1. The VPS checkout is at `5511344` (docs only on top of `8fc4494`); `deploy/vps/Caddyfile` is untouched (another project's site) |
+| Rollback | The image before this deploy (`7fcfcd015e2c`) stays on the VPS as `sela-server:prev-6becee9`; run `docker tag sela-server:prev-6becee9 sela-server:vps`, then `docker compose -f compose.vps.yml up -d --no-build` |
 | Not covered | A scheduled insight was not run end to end on the VPS; it shares `GenerationService.Process` with the on-request path, which the integration test drives through a worker |
 
 ## 2026-12-05: release 0.3.0
