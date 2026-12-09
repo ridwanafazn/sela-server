@@ -45,6 +45,7 @@ func (s *Service) Get(ctx context.Context, userID string) (*View, error) {
 		AIContextMode:           preferences.AIContextMode,
 		MemoryExtractionEnabled: preferences.MemoryExtractionEnabled,
 		ThemeExtractionEnabled:  preferences.ThemeExtractionEnabled,
+		TrackerContextEnabled:   preferences.TrackerContextEnabled,
 		SensitiveMemoryGranted:  consents.SensitiveMemoryGranted,
 		AdultConfirmed:          consents.AdultConfirmed,
 		TermsVersion:            consents.TermsVersion,
@@ -71,7 +72,7 @@ func (s *Service) Update(ctx context.Context, userID string, input UpdateInput) 
 	if err != nil {
 		return nil, err
 	}
-	after, err := s.repo.Update(ctx, userID, input.AIContextMode, input.MemoryExtractionEnabled, input.ThemeExtractionEnabled, s.now().UTC())
+	after, err := s.repo.Update(ctx, userID, input.AIContextMode, input.MemoryExtractionEnabled, input.ThemeExtractionEnabled, input.TrackerContextEnabled, s.now().UTC())
 	if err != nil {
 		return nil, err
 	}
@@ -104,6 +105,17 @@ func (s *Service) ThemeExtractionEnabled(ctx context.Context, userID string) (bo
 		return false, err
 	}
 	return preferences.ThemeExtractionEnabled, nil
+}
+
+// TrackerContextAllowed reports whether the Companion may read the user's
+// trackers. It needs the user's own switch and a context mode that allows
+// personal context at all; either one off means no.
+func (s *Service) TrackerContextAllowed(ctx context.Context, userID string) (bool, error) {
+	preferences, err := s.repo.Current(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	return preferences.TrackerContextEnabled && preferences.AIContextMode != ContextNone, nil
 }
 
 // MemoryExtractionEnabled reports whether automatic memory extraction is on.

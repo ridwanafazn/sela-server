@@ -129,7 +129,8 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 	privacyHandler := privacy.NewHandler(privacyService)
 	themeService := theme.NewService(theme.NewRepository(db.Gorm), log)
 	themeHandler := theme.NewHandler(themeService)
-	trackerHandler := tracker.NewHandler(tracker.NewService(tracker.NewRepository(db.Gorm), log))
+	trackerService := tracker.NewService(tracker.NewRepository(db.Gorm), log).WithContextGate(privacyService)
+	trackerHandler := tracker.NewHandler(trackerService)
 	searchService := search.NewService(search.NewRepository(db.Gorm), log)
 	searchHandler := search.NewHandler(searchService)
 
@@ -213,6 +214,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		cfg.AI.Model,
 		log,
 	).WithPrivacy(privacyService).
+		WithTrackers(trackerService).
 		WithMetrics(metricsRegistry).
 		WithMessageEmbeddings(embeddings, cfg.AI.EmbeddingModelName(), cfg.AI.EmbeddingDimension)
 	if cfg.Safety.ClassifierEnabled {

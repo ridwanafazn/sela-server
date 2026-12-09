@@ -1,8 +1,8 @@
 # Habit tracker (addiction tracker)
 
 Date: 2026-12-09
-Status: phase 1 (data, API, export) implemented on branch `feat/tracker`; AI
-context and the permission toggle are phase 3. Not deployed. Mobile decision:
+Status: phases 1 (data, API, export) and 3 (AI permission, prompt context,
+prompt rules) implemented on branch `feat/tracker`. Not deployed. Mobile decision:
 `sela-mobile/docs/adr/0004-pelacak-tenang.md`.
 
 ## Product rules
@@ -42,8 +42,8 @@ context and the permission toggle are phase 3. Not deployed. Mobile decision:
 | `created_at` | timestamptz | |
 
 Deleting is real: no soft-delete column, and events go with their tracker. The
-AI permission (`privacy_preferences.tracker_ai_enabled`, default false) comes
-with phase 3 in its own migration, because nothing reads it before then.
+AI permission is `privacy_preferences.tracker_context_enabled` (default false),
+added in migration 28.
 
 Derived, not stored: current run (from the latest `start` or `slip`), longest
 run (the current one counts), `total_days` (whole days since `started_at`, slips
@@ -71,14 +71,26 @@ Follow the `theme` module layout: `model.go`, `repository.go`, `service.go`,
 
 - Source of truth is SQL. Trackers are structured data, so no embeddings (see
   `21-rag-architecture-and-assessment.md`).
-- When `tracker_ai_enabled` is true, `BuildSystemPrompt` in the conversation
-  module gets a compact block: kind, goal, current run, longest run, slips in
-  60 days, urges in 30 days, usual hours. No notes.
+- Allowed only when `tracker_context_enabled` is true and `ai_context_mode` is
+  not `none`. A failed lookup also means no. `tracker.ContextBlock` renders
+  kind, goal, days tracked, current and longest run, last slip date, slips
+  (total and 60 days) and urges (30 days), for active trackers. No notes. A
+  tracker with `show_days` false gets no day figure and no date, only event
+  counts, and a line telling the model not to state days. Names are escaped.
+  Usual hours are not sent: they are not stored.
+- The block reaches the Companion only, through
+  `BuildSystemPromptWithTrackers`. Memory extraction, embeddings and insights
+  do not read trackers.
 - Insights may later take trackers as a source type, with the existing
   evidence threshold (at least two distinct eligible sources, confidence 0.40).
-- Prompt rule: no medical detox advice. Stopping alcohol or substances
-  abruptly can be dangerous, so refer to a professional.
-- Add cases next to the prompt-injection and safety tests.
+- Prompt `companion/v4` (section "Habits and dependence"): a slip is not a
+  failure, no praise or ranking of streaks, no pushing; no tapering, detox,
+  dose or medication advice, because stopping alcohol or some drugs suddenly can
+  be dangerous, so refer to a doctor or treatment service. The rule is always on,
+  not only when a tracker is shared.
+- Tests: prompt-injection cases for a tracker name in `internal/evaluation`,
+  block and prompt unit tests, and integration tests for the default, the
+  round trip, and mode `none` overriding the switch.
 
 ## Privacy
 
@@ -89,9 +101,13 @@ Follow the `theme` module layout: `model.go`, `repository.go`, `service.go`,
 ## Crisis resources
 
 Verified 2026-12-09: Healing119, 119 ext 8 (Ministry of Health), already in
-`internal/platform/safety/resources.json`. BNN call center 184 was seen in one
-news item only, for information and reports, not counseling; do not add it
-until checked on bnn.go.id. No new number goes in before a human checks it.
+`internal/platform/safety/resources.json`. BNN call center 184 was checked on
+bnn.go.id on 2026-12-09 (home page footer and /kontak: "Call Center: 184"). It
+is the agency's general call center, for information and reports, not a
+counseling line, and the site shows no WhatsApp number. It is not in
+`resources.json`, because that list appears in suicide-crisis messages. The app
+shows it only in the care note of the `substances` tracker. `reviewed` stays
+false for every locale. No new number goes in before a human checks it.
 
 ## Rules the code enforces
 

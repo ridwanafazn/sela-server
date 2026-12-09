@@ -15,6 +15,7 @@ type Preferences struct {
 	AIContextMode           string
 	MemoryExtractionEnabled bool
 	ThemeExtractionEnabled  bool
+	TrackerContextEnabled   bool
 	UpdatedAt               time.Time
 }
 
@@ -24,6 +25,7 @@ type View struct {
 	AIContextMode           string    `json:"ai_context_mode"`
 	MemoryExtractionEnabled bool      `json:"memory_extraction_enabled"`
 	ThemeExtractionEnabled  bool      `json:"theme_extraction_enabled"`
+	TrackerContextEnabled   bool      `json:"tracker_context_enabled"`
 	SensitiveMemoryGranted  bool      `json:"sensitive_memory_granted"`
 	AdultConfirmed          bool      `json:"adult_confirmed"`
 	TermsVersion            *string   `json:"terms_version"`
@@ -36,4 +38,5 @@ type UpdateInput struct {
 	AIContextMode           *string
 	MemoryExtractionEnabled *bool
 	ThemeExtractionEnabled  *bool
+	TrackerContextEnabled   *bool
 }

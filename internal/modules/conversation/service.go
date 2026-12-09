@@ -59,6 +59,7 @@ type Service struct {
 	classifier *SafetyClassifier
 	usage      *aiusage.Service
 	privacy    PrivacyReader
+	trackers   TrackerReader
 	provider   string
 	llm        ai.LLMProvider
 	limiter    *ratelimit.Limiter
@@ -90,6 +91,12 @@ type JobEnqueuer interface {
 // PrivacyReader reports which personal context categories are allowed.
 type PrivacyReader interface {
 	AIContextMode(ctx context.Context, userID string) (string, error)
+}
+
+// TrackerReader returns the block of habit tracker facts the user allowed the
+// Companion to read, or "" when they did not.
+type TrackerReader interface {
+	CompanionContext(ctx context.Context, userID string) (string, error)
 }
 
 // NewService creates the Companion service.
@@ -125,6 +132,13 @@ func NewService(
 		log:       log,
 		now:       time.Now,
 	}
+}
+
+// WithTrackers lets the Companion read habit trackers the user allowed. Without
+// it, it never does.
+func (s *Service) WithTrackers(reader TrackerReader) *Service {
+	s.trackers = reader
+	return s
 }
 
 // WithPrivacy configures personal-context enforcement.
@@ -570,6 +584,18 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 			memoriesUsed = nil
 		}
 	}
+	trackerContext := ""
+	if s.trackers != nil {
+		trackerContext, err = s.trackers.CompanionContext(ctx, userID)
+		if err != nil {
+			// A habit someone is trying to stop is sensitive: when unsure, leave it out.
+			s.log.WarnContext(ctx, "companion tracker context failed; leaving it out",
+				slog.String("conversation_id", conversationID),
+				slog.String("error", err.Error()),
+			)
+			trackerContext = ""
+		}
+	}
 	s.log.DebugContext(ctx, "companion retrieval intent",
 		slog.String("trace_id", requestid.From(ctx)),
 		slog.String("conversation_id", conversationID),
@@ -629,7 +655,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		}
 	}
 
-	systemPrompt, err := BuildSystemPrompt(language, style, retrieved, memoriesUsed, safetyNote)
+	systemPrompt, err := BuildSystemPromptWithTrackers(language, style, retrieved, memoriesUsed, trackerContext, safetyNote)
 	if err != nil {
 		return nil, err
 	}

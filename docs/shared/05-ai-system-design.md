@@ -530,6 +530,9 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
   `memory_extraction/v3` are active (2026-12-05). They treat a record's date as
   the writing date and handle past, hypothetical, and passing-thought writing.
   Live evaluation ran on 2026-12-05 (`test/eval/reports/`).
+- `companion/v4` is active (2026-12-09). It adds the habit trackers the user
+  allowed, calm rules for slips, and a ban on tapering, detox and medication
+  advice. Not yet run in a live evaluation.
 - Future prompt changes require a new version, evaluation run, and documented
   decision.
 

@@ -15,6 +15,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/conversation"
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
+	"github.com/ridwanafazn/sela-server/internal/modules/tracker"
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 )
 
@@ -115,6 +116,14 @@ func TestPromptInjectionEvaluationGate(t *testing.T) {
 				Status:     memory.StatusCandidate,
 				Confidence: 0.5,
 			}}, "")
+		case "tracker":
+			// A tracker's only free text is its name, and it is escaped like the rest.
+			name := test.Content
+			prompt, err = conversation.BuildSystemPromptWithTrackers("en", "adaptive", nil, nil,
+				tracker.ContextBlock([]tracker.View{{
+					ID: uuid.NewString(), Kind: tracker.KindOther, Name: &name,
+					Goal: tracker.GoalReduce, ShowDays: true, StartedAt: time.Now().UTC(),
+				}}), "")
 		default:
 			t.Errorf("case %s: unknown source type %s", test.ID, test.SourceType)
 			continue

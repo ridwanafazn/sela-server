@@ -131,7 +131,7 @@ Required behavior:
 - It must ask a focused question when a question helps the user think.
 - It must not invent context or present an interpretation as fact.
 
-Implementation status: `prompts/companion/v3.md` is the active prompt.
+Implementation status: `prompts/companion/v4.md` is the active prompt.
 Deterministic behavior and prompt-injection gates pass. Live model quality
 evaluation remains a separate manual step.
 

@@ -14,14 +14,21 @@ var CompanionV1 string
 //go:embed companion/v2.md
 var CompanionV2 string
 
-// CompanionV3 is the active Companion system prompt. It adds rules for writing
-// that is not about the present.
+// CompanionV3 is the version 3 Companion system prompt. It adds rules for
+// writing that is not about the present.
 //
 //go:embed companion/v3.md
 var CompanionV3 string
 
+// CompanionV4 is the active Companion system prompt. It adds the habit
+// trackers the user allowed, rules for talking about habits, and a ban on
+// detox and medication advice.
+//
+//go:embed companion/v4.md
+var CompanionV4 string
+
 // CompanionVersion is stored with generated assistant messages and jobs.
-const CompanionVersion = "companion/v3"
+const CompanionVersion = "companion/v4"
 
 // ConversationSummaryV1 is the rolling conversation summary prompt.
 //

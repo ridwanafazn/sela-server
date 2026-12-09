@@ -261,6 +261,7 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 		{
 			name: "privacy_preferences",
 			query: `SELECT ai_context_mode, memory_extraction_enabled, theme_extraction_enabled,
+			               tracker_context_enabled,
 			               created_at, updated_at
 			        FROM privacy_preferences WHERE user_id = ?`,
 		},

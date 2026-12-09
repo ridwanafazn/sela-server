@@ -46,6 +46,7 @@ type EventInput struct {
 // Service applies tracker rules for the API.
 type Service struct {
 	repo *Repository
+	gate ContextGate
 	log  *slog.Logger
 	now  func() time.Time
 }

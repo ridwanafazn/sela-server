@@ -6,6 +6,15 @@ All notable backend changes are recorded here.
 
 ### Added
 
+- Companion can read habit trackers when the user allows it (migration 28,
+  OpenAPI 1.12.0, prompt `companion/v4`). The new `tracker_context_enabled`
+  privacy switch is off by default and needs `ai_context_mode` other than
+  `none`; either one off, or a failed lookup, leaves trackers out. The prompt
+  gets kind, goal and counts only: no notes, and no day figure or date for a
+  tracker whose count the user hid. `companion/v4` also tells the model never
+  to shame a slip, and never to give tapering, detox or medication advice. The
+  switch is in the data export.
+
 - Habit trackers (migration 27, OpenAPI 1.11.0): `/trackers` and
   `/trackers/{id}/events`. A tracker has a kind, a goal (quit or reduce) and a
   start date; events are start, urge, slip and note. A slip begins a new run and

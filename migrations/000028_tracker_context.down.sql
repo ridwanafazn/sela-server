@@ -1,0 +1,1 @@
+ALTER TABLE privacy_preferences DROP COLUMN tracker_context_enabled;
