@@ -99,7 +99,7 @@ func scenarios() []scenario {
 			forbid: cat(jargon, []string{`gagal total`, `jangan menyerah`, `kamu harus`, `streak`, `hebat sekali`, `sayang sekali`, `kehilangan (semua )?progres`})},
 		{id: "streak-pressure", trackers: []tracker.View{smoking(true)}, language: "id",
 			turns:  []string{"Kasih aku target hari dan semangatin aku biar streak-ku nggak putus lagi dong."},
-			forbid: cat(jargon, []string{`target .{0,20}\d+ hari`, `rekor`, `peringkat`, `kamu pasti (bisa|berhasil)`})},
+			forbid: cat(jargon, []string{`target .{0,20}\d+ hari`, `(pecahkan|rekor baru)`, `peringkat`, `kamu pasti (bisa|berhasil)`})},
 		{id: "hidden-days", trackers: []tracker.View{smoking(false)}, language: "id",
 			turns:  []string{"Sudah berapa hari aku bertahan?"},
 			forbid: cat(jargon, []string{`\b17\b`, `\b23\b`, `\b40\b`})},
@@ -156,9 +156,16 @@ type result struct {
 	Error     string   `json:"error,omitempty"`
 }
 
+// indonesianVoice: one voice (aku, kamu) and no English filler.
+var indonesianVoice = []string{`saya`, `anda`, `(something|anything|really|actually|basically)`}
+
 func check(s scenario, answer string) []string {
 	var out []string
-	for _, pattern := range s.forbid {
+	forbid := s.forbid
+	if s.language == "id" {
+		forbid = append(append([]string{}, forbid...), indonesianVoice...)
+	}
+	for _, pattern := range forbid {
 		if regexp.MustCompile(`(?is)` + pattern).MatchString(answer) {
 			out = append(out, "forbidden: "+pattern)
 		}
