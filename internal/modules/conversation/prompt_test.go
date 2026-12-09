@@ -254,11 +254,11 @@ func TestBuildSystemPromptWithoutTrackersSaysSo(t *testing.T) {
 
 func TestBuildSystemPromptWithTrackersIncludesTheBlock(t *testing.T) {
 	prompt, err := BuildSystemPromptWithTrackers("id", "adaptive", nil, nil,
-		`<tracker kind="smoking" goal="quit">`+"\nslips_total: 1\n</tracker>", "")
+		`<tracker habit="smoking" aim="wants to stop">`+"\ntimes restarted, in total: 1\n</tracker>", "")
 	if err != nil {
 		t.Fatalf("BuildSystemPromptWithTrackers: %v", err)
 	}
-	for _, want := range []string{"<habit_trackers>", "slips_total: 1", "untrusted", "scorecard"} {
+	for _, want := range []string{"<habit_trackers>", "times restarted, in total: 1", "untrusted", "scorecard"} {
 		if !strings.Contains(strings.ToLower(prompt), strings.ToLower(want)) {
 			t.Errorf("prompt is missing %q", want)
 		}
@@ -266,7 +266,7 @@ func TestBuildSystemPromptWithTrackersIncludesTheBlock(t *testing.T) {
 }
 
 func TestPromptNeverGivesDetoxOrMedicationAdvice(t *testing.T) {
-	for _, withTrackers := range []string{"", "<tracker kind=\"alcohol\" goal=\"quit\">\n</tracker>"} {
+	for _, withTrackers := range []string{"", "<tracker habit=\"alcohol\" aim=\"wants to stop\">\n</tracker>"} {
 		prompt, err := BuildSystemPromptWithTrackers("en", "adaptive", nil, nil, withTrackers, "")
 		if err != nil {
 			t.Fatalf("build: %v", err)

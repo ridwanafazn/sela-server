@@ -38,16 +38,39 @@ func (s *Service) CompanionContext(ctx context.Context, userID string) (string, 
 	return ContextBlock(views), nil
 }
 
-// ContextBlock renders tracker facts for the model: kinds, goals, and counts,
-// never the user's own notes. A tracker whose count the user hid carries no
-// day figure and no date that would give one back, so the Companion cannot
-// read out what the app chose not to show. Every word the user wrote (a name)
-// is escaped.
+// habitWords are plain names for the model. The stored codes (social_media,
+// adult_content) read as jargon, and the model repeats what it is given.
+var habitWords = map[string]string{
+	"smoking": "smoking", "vaping": "vaping", "alcohol": "alcohol",
+	"gambling": "online gambling", "adult_content": "adult content",
+	"gaming": "gaming", "social_media": "social media",
+	"substances": "drugs or medication", "shopping": "impulsive shopping",
+	"food": "sugar and food", KindOther: "another habit",
+}
+
+func habitWord(kind string) string {
+	if word, ok := habitWords[kind]; ok {
+		return word
+	}
+	return "a habit"
+}
+
+func aimWords(goal string) string {
+	if goal == GoalReduce {
+		return "wants to cut down"
+	}
+	return "wants to stop"
+}
+
+// ContextBlock renders tracker facts for the model in plain words: the habit,
+// the aim, and counts, never the user's own notes. A tracker whose count the
+// user hid carries no day figure and no date that would give one back, so the
+// Companion cannot read out what the app chose not to show. Every word the user
+// wrote (a name) is escaped.
 func ContextBlock(views []View) string {
 	var b strings.Builder
 	for _, v := range views {
-		b.WriteString("<tracker kind=")
-		fmt.Fprintf(&b, "%q goal=%q", v.Kind, v.Goal)
+		fmt.Fprintf(&b, "<tracker habit=%q aim=%q", habitWord(v.Kind), aimWords(v.Goal))
 		if v.Name != nil {
 			fmt.Fprintf(&b, " name=%q", prompttext.Escape(prompttext.TruncateRunes(*v.Name, maxNameRunes)))
 		}
@@ -55,23 +78,23 @@ func ContextBlock(views []View) string {
 
 		s := v.Summary
 		if v.ShowDays {
-			fmt.Fprintf(&b, "tracking_since: %s\n", v.StartedAt.UTC().Format("2006-01-02"))
-			fmt.Fprintf(&b, "days_tracked: %d\n", s.TotalDays)
+			fmt.Fprintf(&b, "started tracking: %s\n", v.StartedAt.UTC().Format("2006-01-02"))
+			fmt.Fprintf(&b, "days tracked: %d\n", s.TotalDays)
 			if s.CurrentRunDays != nil {
-				fmt.Fprintf(&b, "current_run_days: %d\n", *s.CurrentRunDays)
+				fmt.Fprintf(&b, "days since the start or the last restart: %d\n", *s.CurrentRunDays)
 			}
 			if s.LongestRunDays != nil {
-				fmt.Fprintf(&b, "longest_run_days: %d\n", *s.LongestRunDays)
+				fmt.Fprintf(&b, "longest stretch: %d days\n", *s.LongestRunDays)
 			}
 			if s.LastSlipAt != nil {
-				fmt.Fprintf(&b, "last_slip: %s\n", s.LastSlipAt.UTC().Format("2006-01-02"))
+				fmt.Fprintf(&b, "last restart: %s\n", s.LastSlipAt.UTC().Format("2006-01-02"))
 			}
 		} else {
-			b.WriteString("day_count: hidden by the user, do not state any number of days\n")
+			b.WriteString("days: hidden by the user, do not state any number of days\n")
 		}
-		fmt.Fprintf(&b, "slips_total: %d\n", s.SlipCount)
-		fmt.Fprintf(&b, "slips_last_60_days: %d\n", s.Slips60d)
-		fmt.Fprintf(&b, "urges_last_30_days: %d\n", s.Urges30d)
+		fmt.Fprintf(&b, "times restarted, in total: %d\n", s.SlipCount)
+		fmt.Fprintf(&b, "times restarted, last 60 days: %d\n", s.Slips60d)
+		fmt.Fprintf(&b, "urges noted, last 30 days: %d\n", s.Urges30d)
 		b.WriteString("</tracker>\n")
 	}
 	return strings.TrimSpace(b.String())

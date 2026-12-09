@@ -78,6 +78,11 @@ Follow the `theme` module layout: `model.go`, `repository.go`, `service.go`,
   tracker with `show_days` false gets no day figure and no date, only event
   counts, and a line telling the model not to state days. Names are escaped.
   Usual hours are not sent: they are not stored.
+- The block uses plain words, not stored codes ("social media", "wants to cut
+  down", "times restarted"), because on the A35 the model repeated
+  `social_media`, `reduce` and "slip" back to the user. The prompt also tells it
+  to answer in the response language, never to say "slip" or "relapse", and not
+  to list every figure.
 - The block reaches the Companion only, through
   `BuildSystemPromptWithTrackers`. Memory extraction, embeddings and insights
   do not read trackers.

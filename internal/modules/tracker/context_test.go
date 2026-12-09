@@ -24,8 +24,9 @@ func quitView(show bool) View {
 func TestContextBlockStatesFacts(t *testing.T) {
 	got := ContextBlock([]View{quitView(true)})
 	for _, want := range []string{
-		`kind="smoking"`, `goal="quit"`, "current_run_days: 12", "longest_run_days: 30",
-		"slips_total: 2", "urges_last_30_days: 5", "last_slip: 2026-12-31",
+		`habit="smoking"`, `aim="wants to stop"`, "days since the start or the last restart: 12",
+		"longest stretch: 30 days", "times restarted, in total: 2", "urges noted, last 30 days: 5",
+		"last restart: 2026-12-31",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("block is missing %q:\n%s", want, got)
@@ -35,7 +36,7 @@ func TestContextBlockStatesFacts(t *testing.T) {
 
 func TestContextBlockKeepsAHiddenCountHidden(t *testing.T) {
 	got := ContextBlock([]View{quitView(false)})
-	for _, leaked := range []string{"current_run_days", "longest_run_days", "days_tracked", "tracking_since", "last_slip:", "12", "42"} {
+	for _, leaked := range []string{"since the start", "longest stretch", "days tracked", "started tracking", "last restart", "12", "42"} {
 		if strings.Contains(got, leaked) {
 			t.Errorf("a hidden count leaked %q:\n%s", leaked, got)
 		}
@@ -44,7 +45,7 @@ func TestContextBlockKeepsAHiddenCountHidden(t *testing.T) {
 		t.Errorf("block does not say the count is hidden:\n%s", got)
 	}
 	// Counts of events are not a day count, so they stay.
-	if !strings.Contains(got, "urges_last_30_days: 5") {
+	if !strings.Contains(got, "urges noted, last 30 days: 5") {
 		t.Errorf("event counts are missing:\n%s", got)
 	}
 }
@@ -55,10 +56,10 @@ func TestContextBlockForAReduceTrackerHasNoRun(t *testing.T) {
 		Summary: Summary{TotalDays: 9, Urges30d: 3},
 	}
 	got := ContextBlock([]View{view})
-	if strings.Contains(got, "run_days") {
+	if strings.Contains(got, "since the start") || strings.Contains(got, "longest stretch") {
 		t.Errorf("a reduce tracker has no run:\n%s", got)
 	}
-	if !strings.Contains(got, "urges_last_30_days: 3") {
+	if !strings.Contains(got, "urges noted, last 30 days: 3") {
 		t.Errorf("urges are missing:\n%s", got)
 	}
 }
@@ -76,7 +77,7 @@ func TestContextBlockEscapesTheNameAndLeavesNotesOut(t *testing.T) {
 	if strings.Count(got, "</tracker>") != 1 {
 		t.Errorf("name closed the tracker tag:\n%s", got)
 	}
-	if strings.Contains(strings.ToLower(got), "note") {
+	if strings.Contains(strings.ToLower(got), "note:") {
 		t.Errorf("notes must not reach the prompt:\n%s", got)
 	}
 }
