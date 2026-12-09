@@ -95,7 +95,10 @@ paths:
         Returns a session for the new account. When email verification is
         required, that session can only access `GET /me`, verification resend,
         logout, and session routes until the email is confirmed. Other
-        protected routes return `403 EMAIL_NOT_VERIFIED`.
+        protected routes return `403 EMAIL_NOT_VERIFIED`. AI routes (companion
+        messages, insights, journal analysis) additionally return
+        `403 CONSENT_REQUIRED` until `PUT /me/consents` has confirmed age (17+)
+        and accepted the current terms and privacy versions.
       security: []
       requestBody:
         required: true

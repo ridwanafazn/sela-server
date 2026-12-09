@@ -16,6 +16,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/insight"
 	"github.com/ridwanafazn/sela-server/internal/modules/job"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
+	"github.com/ridwanafazn/sela-server/internal/platform/consent"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
 	"github.com/ridwanafazn/sela-server/internal/platform/logger"
 )
@@ -72,7 +73,7 @@ func run() error {
 		job.NewQueue(db.Gorm),
 		usageService,
 		log,
-	)
+	).WithConsent(consent.ForConfig(db.Gorm, cfg.PrePublic.RequireConsentForAI, cfg.PrePublic.TermsVersion, cfg.PrePublic.PrivacyVersion))
 
 	runOnce := func() {
 		if _, err := service.FanOutDue(ctx); err != nil {

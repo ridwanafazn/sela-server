@@ -30,6 +30,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/tracker"
 	"github.com/ridwanafazn/sela-server/internal/modules/user"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
+	"github.com/ridwanafazn/sela-server/internal/platform/consent"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
 	"github.com/ridwanafazn/sela-server/internal/platform/httpx"
 	"github.com/ridwanafazn/sela-server/internal/platform/mailer"
@@ -125,7 +126,8 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		log,
 	)
 	prepublicHandler := prepublic.NewHandler(prepublicService)
-	privacyService := privacy.NewService(privacy.NewRepository(db.Gorm), log)
+	consentLookup := consent.ForConfig(db.Gorm, cfg.PrePublic.RequireConsentForAI, cfg.PrePublic.TermsVersion, cfg.PrePublic.PrivacyVersion)
+	privacyService := privacy.NewService(privacy.NewRepository(db.Gorm), log).WithConsent(consentLookup)
 	privacyHandler := privacy.NewHandler(privacyService)
 	themeService := theme.NewService(theme.NewRepository(db.Gorm), log)
 	themeHandler := theme.NewHandler(themeService)
@@ -197,7 +199,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		log,
 	)
 	insightHandler := insight.NewHandler(insightService)
-	scheduleService := insight.NewScheduleService(insightRepo, queue, usageService, log)
+	scheduleService := insight.NewScheduleService(insightRepo, queue, usageService, log).WithConsent(consentLookup)
 	scheduleHandler := insight.NewScheduleHandler(scheduleService)
 
 	conversationService := conversation.NewService(
@@ -241,6 +243,11 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 		Metrics:          metricsRegistry,
 		MetricsToken:     cfg.Observability.MetricsToken,
 		Register: func(api *gin.RouterGroup) {
+			// AI features wait for age and terms consent when it is required.
+			aiGate := gin.HandlerFunc(func(c *gin.Context) { c.Next() })
+			if consentLookup != nil {
+				aiGate = consent.Middleware(consentLookup)
+			}
 			authGroup := api.Group("/auth")
 			authGroup.POST("/register", authHandler.Register)
 			authGroup.POST("/login", authHandler.Login)
@@ -273,7 +280,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.GET("/journals/:journalId", journalHandler.Get)
 			protected.PATCH("/journals/:journalId", journalHandler.Update)
 			protected.DELETE("/journals/:journalId", journalHandler.Delete)
-			protected.POST("/journals/:journalId/analysis", analysisHandler.Request)
+			protected.POST("/journals/:journalId/analysis", aiGate, analysisHandler.Request)
 			protected.GET("/journals/:journalId/analysis", analysisHandler.Get)
 			protected.DELETE("/journals/:journalId/analysis", analysisHandler.Delete)
 			protected.GET("/journal-analysis-jobs/:jobId", analysisHandler.JobStatus)
@@ -302,7 +309,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.PATCH("/conversations/:conversationId", conversationHandler.Update)
 			protected.DELETE("/conversations/:conversationId", conversationHandler.Delete)
 			protected.GET("/conversations/:conversationId/messages", conversationHandler.ListMessages)
-			protected.POST("/conversations/:conversationId/messages", conversationHandler.SendMessage)
+			protected.POST("/conversations/:conversationId/messages", aiGate, conversationHandler.SendMessage)
 			protected.POST("/messages/:messageId/feedback", conversationHandler.Feedback)
 
 			protected.GET("/memories", memoryHandler.List)
@@ -314,7 +321,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.PUT("/memory-consent", memoryHandler.PutConsent)
 
 			protected.GET("/insights", insightHandler.List)
-			protected.POST("/insights", insightHandler.Request)
+			protected.POST("/insights", aiGate, insightHandler.Request)
 			protected.GET("/insight-jobs/:jobId", insightHandler.JobStatus)
 			protected.GET("/insight-schedule", scheduleHandler.Get)
 			protected.PUT("/insight-schedule", scheduleHandler.Put)

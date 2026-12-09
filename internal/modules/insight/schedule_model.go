@@ -53,4 +53,6 @@ type FanOutResult struct {
 	Enqueued int
 	Existing int
 	Failed   int
+	// Skipped counts due schedules whose account has no consent yet.
+	Skipped int
 }

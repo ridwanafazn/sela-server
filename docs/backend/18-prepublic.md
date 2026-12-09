@@ -153,6 +153,21 @@ Rules:
 - A stale version is rejected.
 - Sensitive memory consent remains separate at `/memory-consent`.
 - The consent summary includes sensitive memory state.
+- The minimum age is 17 (decided 2026-12-09). The field is still called
+  `adult_confirmed`; the app words the box as "17 tahun ke atas".
+
+AI features wait for consent (`REQUIRE_CONSENT_FOR_AI`, on by default):
+
+- An account has current consent when `adult_confirmed_at` is set and its
+  `terms_version` and `privacy_version` equal the configured versions. Raising
+  `TERMS_VERSION` or `PRIVACY_VERSION` asks everyone again.
+- Without it, `POST /conversations/{id}/messages`, `POST /insights` and
+  `POST /journals/{id}/analysis` return `403 CONSENT_REQUIRED`. Journals,
+  search, trackers, memory and theme browsing are not affected.
+- Memory and theme extraction, and scheduled insights, do not run for an account
+  without consent (no error; the work is skipped). Embeddings are not gated.
+- The check fails closed: a failed lookup refuses the request.
+- Code: `internal/platform/consent`. Test: `test/integration/consent_gate_test.go`.
 
 ## 8. Entitlements
 

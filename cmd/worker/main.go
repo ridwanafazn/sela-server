@@ -25,6 +25,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/modules/theme"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
+	"github.com/ridwanafazn/sela-server/internal/platform/consent"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
 	"github.com/ridwanafazn/sela-server/internal/platform/logger"
 	"github.com/ridwanafazn/sela-server/prompts"
@@ -93,13 +94,15 @@ func run() error {
 		log,
 	)
 
+	consentLookup := consent.ForConfig(db.Gorm, cfg.PrePublic.RequireConsentForAI, cfg.PrePublic.TermsVersion, cfg.PrePublic.PrivacyVersion)
+
 	if *schedules {
 		scheduleService := insight.NewScheduleService(
 			insight.NewRepository(db.Gorm),
 			job.NewQueue(db.Gorm),
 			usageService,
 			log,
-		)
+		).WithConsent(consentLookup)
 		result, err := scheduleService.FanOutDue(ctx)
 		if err != nil {
 			return err
@@ -123,7 +126,7 @@ func run() error {
 	}
 
 	embeddingModel := cfg.AI.EmbeddingModelName()
-	privacyService := privacy.NewService(privacy.NewRepository(db.Gorm), log)
+	privacyService := privacy.NewService(privacy.NewRepository(db.Gorm), log).WithConsent(consentLookup)
 
 	embeddingService := journal.NewEmbeddingService(
 		journal.NewRepository(db.Gorm),

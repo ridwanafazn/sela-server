@@ -14,6 +14,29 @@ type Service struct {
 	log             *slog.Logger
 	now             func() time.Time
 	onThemesAllowed func(ctx context.Context, userID string) error
+	consent         ConsentLookup
+}
+
+// ConsentLookup reports whether an account confirmed its age and accepted the
+// current terms and privacy versions.
+type ConsentLookup interface {
+	Current(ctx context.Context, userID string) (bool, error)
+}
+
+// WithConsent makes background extraction wait for consent. A nil lookup means
+// consent is not required.
+func (s *Service) WithConsent(lookup ConsentLookup) *Service {
+	s.consent = lookup
+	return s
+}
+
+// consented is true when no consent is required or the account gave it. An
+// error fails closed in the callers.
+func (s *Service) consented(ctx context.Context, userID string) (bool, error) {
+	if s.consent == nil {
+		return true, nil
+	}
+	return s.consent.Current(ctx, userID)
 }
 
 // WithThemesAllowed registers work to run when the user turns theme extraction
@@ -104,7 +127,10 @@ func (s *Service) ThemeExtractionEnabled(ctx context.Context, userID string) (bo
 	if err != nil {
 		return false, err
 	}
-	return preferences.ThemeExtractionEnabled, nil
+	if !preferences.ThemeExtractionEnabled {
+		return false, nil
+	}
+	return s.consented(ctx, userID)
 }
 
 // TrackerContextAllowed reports whether the Companion may read the user's
@@ -124,5 +150,8 @@ func (s *Service) MemoryExtractionEnabled(ctx context.Context, userID string) (b
 	if err != nil {
 		return false, err
 	}
-	return preferences.MemoryExtractionEnabled, nil
+	if !preferences.MemoryExtractionEnabled {
+		return false, nil
+	}
+	return s.consented(ctx, userID)
 }

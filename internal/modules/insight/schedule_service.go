@@ -25,6 +25,20 @@ type ScheduleService struct {
 	usage *aiusage.Service
 	log   *slog.Logger
 	now   func() time.Time
+
+	consent ConsentLookup
+}
+
+// ConsentLookup reports whether an account may use AI features.
+type ConsentLookup interface {
+	Current(ctx context.Context, userID string) (bool, error)
+}
+
+// WithConsent makes the fan-out skip accounts without consent. A nil lookup
+// means consent is not required.
+func (s *ScheduleService) WithConsent(lookup ConsentLookup) *ScheduleService {
+	s.consent = lookup
+	return s
 }
 
 // NewScheduleService creates the schedule service.
@@ -141,6 +155,25 @@ func (s *ScheduleService) FanOutDue(ctx context.Context) (FanOutResult, error) {
 				slog.String("schedule_id", schedule.ID),
 				slog.String("timezone", schedule.Timezone),
 			)
+		}
+
+		if s.consent != nil {
+			allowed, err := s.consent.Current(ctx, schedule.UserID)
+			if err != nil {
+				result.Failed++
+				s.log.ErrorContext(ctx, "scheduled insight consent lookup failed",
+					slog.String("schedule_id", schedule.ID),
+					slog.String("error", err.Error()),
+				)
+				continue
+			}
+			if !allowed {
+				// No consent: nothing is generated, and the schedule moves on
+				// so it is not retried every minute.
+				result.Skipped++
+				_ = s.repo.AdvanceSchedule(ctx, schedule.ID, schedule.NextRunAt, now, nextRun(now, location, schedule.Cadence))
+				continue
+			}
 		}
 
 		startDate, endDate := scheduledPeriod(schedule.Cadence, schedule.NextRunAt, location)

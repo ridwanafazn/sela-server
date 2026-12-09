@@ -16,6 +16,7 @@ const (
 	CodeInvalidCredentials     = "INVALID_CREDENTIALS"
 	CodeInvalidPassword        = "INVALID_PASSWORD"
 	CodeEmailNotVerified       = "EMAIL_NOT_VERIFIED"
+	CodeConsentRequired        = "CONSENT_REQUIRED"
 	CodeInvalidToken           = "INVALID_TOKEN"
 	CodeNotFound               = "NOT_FOUND"
 	CodeConflict               = "CONFLICT"
@@ -84,6 +85,12 @@ func InvalidPassword() *Error {
 // email before signing in.
 func EmailNotVerified() *Error {
 	return New(http.StatusForbidden, CodeEmailNotVerified, "Verify your email to continue.")
+}
+
+// ConsentRequired creates a 403 error for an AI feature used before the
+// account confirmed its age and accepted the current terms and privacy policy.
+func ConsentRequired() *Error {
+	return New(http.StatusForbidden, CodeConsentRequired, "Confirm your age and accept the current terms and privacy policy to use this feature.")
 }
 
 // InvalidToken creates a 400 error for an expired or invalid single-use token.

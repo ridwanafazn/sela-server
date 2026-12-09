@@ -76,8 +76,11 @@ type Email struct {
 // PrePublic holds account gate and legal-version settings.
 type PrePublic struct {
 	RequireEmailVerification bool
-	TermsVersion             string
-	PrivacyVersion           string
+	// RequireConsentForAI refuses AI features until the account confirmed its
+	// age and accepted the current terms and privacy versions.
+	RequireConsentForAI bool
+	TermsVersion        string
+	PrivacyVersion      string
 }
 
 // HTTP holds server timeouts and request limits.
@@ -433,6 +436,7 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 	}
 	prePublicCfg := PrePublic{
 		RequireEmailVerification: boolValue(lookup, "REQUIRE_EMAIL_VERIFICATION", false, &problems),
+		RequireConsentForAI:      boolValue(lookup, "REQUIRE_CONSENT_FOR_AI", true, &problems),
 		TermsVersion:             stringValue(lookup, "TERMS_VERSION", "2026-11-21"),
 		PrivacyVersion:           stringValue(lookup, "PRIVACY_VERSION", "2026-11-21"),
 	}
