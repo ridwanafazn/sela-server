@@ -42,7 +42,21 @@ const (
 	maxQuestionRunes     = 1000
 )
 
-var insightTemplate = template.Must(template.New("insight").Parse(prompts.InsightV3))
+var insightTemplate = template.Must(template.New("insight").Parse(prompts.InsightV4))
+
+// promptData is what the insight prompt is rendered with. Older prompt versions
+// ignore the fields they do not use.
+type promptData struct {
+	Language    string
+	PeriodStart string
+	PeriodEnd   string
+	Focus       string
+	Context     string
+	// Trackers is the block of habit tracker facts the user allowed, or "".
+	Trackers string
+	// Today is the date the tracker figures are as of, in the user's time zone.
+	Today string
+}
 
 var insightSchema = json.RawMessage(`{
   "type": "object",
@@ -98,8 +112,22 @@ type GenerationService struct {
 	provider string
 	usage    *aiusage.Service
 	privacy  PrivacyReader
+	trackers TrackerReader
 	log      *slog.Logger
 	now      func() time.Time
+}
+
+// TrackerReader returns the block of habit tracker facts the user allowed AI
+// to read, or "" when they have not (or have no tracker).
+type TrackerReader interface {
+	AIContext(ctx context.Context, userID string) (string, error)
+}
+
+// WithTrackers lets insights read the habit trackers a user allowed. Without
+// it, they never do.
+func (s *GenerationService) WithTrackers(reader TrackerReader) *GenerationService {
+	s.trackers = reader
+	return s
 }
 
 // PrivacyReader reports which personal context categories are allowed.
@@ -236,19 +264,29 @@ func (s *GenerationService) Process(
 		}
 	}
 
+	// Trackers are background, never evidence. A failed lookup leaves them out
+	// rather than failing the insight: the habit data is the sensitive part.
+	trackerContext := ""
+	if s.trackers != nil {
+		trackerContext, err = s.trackers.AIContext(ctx, userID)
+		if err != nil {
+			s.log.WarnContext(ctx, "insight tracker context failed; leaving it out",
+				slog.String("job_id", jobID),
+				slog.String("error", err.Error()),
+			)
+			trackerContext = ""
+		}
+	}
+
 	var prompt strings.Builder
-	if err := insightTemplate.Execute(&prompt, struct {
-		Language    string
-		PeriodStart string
-		PeriodEnd   string
-		Focus       string
-		Context     string
-	}{
+	if err := insightTemplate.Execute(&prompt, promptData{
 		Language:    language,
 		PeriodStart: payload.StartDate,
 		PeriodEnd:   payload.EndDate,
 		Focus:       emptyFallback(payload.Focus, "none"),
 		Context:     contextText,
+		Trackers:    trackerContext,
+		Today:       s.now().In(location).Format("2006-01-02"),
 	}); err != nil {
 		return nil, fmt.Errorf("render insight prompt: %w", err)
 	}

@@ -1,6 +1,17 @@
 # Session Handoff
 
-Last updated: 2026-12-05 (release 0.3.0; mobile 1.5.0; OpenAPI 1.10.0)
+Last updated: 2026-12-09 (insights read trackers; mobile 1.6.4; OpenAPI 1.12.1)
+
+## 2026-12-09: insights read trackers (`insight/v4`)
+
+| Part | State |
+|---|---|
+| What changed | Insight generation, on request and scheduled, reads the user's habit trackers when `tracker_context_enabled` is on and `ai_context_mode` is not `none`. Prompt `insight/v4`, OpenAPI 1.12.1, no migration |
+| Rule | Trackers are background, never evidence: no source id, not counted toward the two-source minimum, kept out of `observation` and `summary`. A failed lookup is logged and the insight is written without trackers |
+| Verified | `go test ./...`, the integration suite, and a live check with the production prompt: 18 answers, none rejected, none breaking a pattern rule |
+| Worker | Builds the tracker service in `cmd/worker/main.go`; its start log shows `insight_prompt_version=insight/v4` |
+| Rollback | The image before this deploy stays on the VPS as `sela-server:prev-6becee9`; re-tag it `sela-server:vps` and run `docker compose -f compose.vps.yml up -d --no-build` |
+| Not covered | A scheduled insight was not run end to end on the VPS; it shares `GenerationService.Process` with the on-request path, which the integration test drives through a worker |
 
 ## 2026-12-05: release 0.3.0
 

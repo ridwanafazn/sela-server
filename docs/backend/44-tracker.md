@@ -83,11 +83,18 @@ Follow the `theme` module layout: `model.go`, `repository.go`, `service.go`,
   `social_media`, `reduce` and "slip" back to the user. The prompt also tells it
   to answer in the response language, never to say "slip" or "relapse", and not
   to list every figure.
-- The block reaches the Companion only, through
-  `BuildSystemPromptWithTrackers`. Memory extraction, embeddings and insights
-  do not read trackers.
-- Insights may later take trackers as a source type, with the existing
-  evidence threshold (at least two distinct eligible sources, confidence 0.40).
+- The block reaches the Companion, through `BuildSystemPromptWithTrackers`, and
+  insight generation, through `tracker.Service.AIContext` (the same gate and
+  the same block). Memory extraction and embeddings do not read trackers.
+- Insights (`insight/v4`, 2026-12-09) read trackers on request and on schedule,
+  because both run through `GenerationService.Process`. A tracker is background,
+  not a source: it has no id, it does not count toward the evidence threshold
+  (at least two distinct eligible sources, confidence 0.40), and the prompt
+  tells the model never to cite it, never to put it in `observation` or
+  `summary`, and to treat its figures as of today, not the period. An evidence
+  id that is not a real source rejects the whole output, which is why the rule
+  is in the prompt and was checked live. A failed lookup is logged and the
+  insight is written without trackers.
 - Prompt `companion/v4` (section "Habits and dependence"): a slip is not a
   failure, no praise or ranking of streaks, no pushing; no tapering, detox,
   dose or medication advice, because stopping alcohol or some drugs suddenly can
@@ -96,6 +103,14 @@ Follow the `theme` module layout: `model.go`, `repository.go`, `service.go`,
 - Tests: prompt-injection cases for a tracker name in `internal/evaluation`,
   block and prompt unit tests, and integration tests for the default, the
   round trip, and mode `none` overriding the switch.
+- Insight tests: prompt unit tests for the tracker section, integration tests
+  `TestInsightReadsTrackersOnlyWhenAllowed` (off, on, failed lookup, no reader,
+  off again) and `TestInsightTrackersDoNotCountAsEvidence`, and a live check
+  (`internal/modules/insight/live_trackers_test.go`, build tag `liveeval`).
+  Run on 2026-12-09: 18 answers (6 scenarios, 3 runs), none rejected by the
+  output checks, none breaking a pattern rule. In 4 of the 15 answers with a
+  shared tracker the model mentioned it once in `interpretation`, in plain
+  words, without a figure, praise or ranking.
 
 ## Privacy
 

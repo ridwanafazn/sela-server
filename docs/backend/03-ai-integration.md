@@ -559,8 +559,8 @@ Avoid modifying production prompts without evaluation.
 
 The active prompt versions are:
 
-- `prompts/companion/v3.md`
-- `prompts/insight/v3.md`
+- `prompts/companion/v4.md`
+- `prompts/insight/v4.md`
 - `prompts/journal_analysis/v2.md`
 - `prompts/memory_extraction/v3.md`
 - `prompts/conversation_summary/v1.md`
@@ -580,6 +580,10 @@ The Companion prompt adds:
 
 The insight prompt adds framework selection and Life Priority guidance without
 adding new user-facing labels or scores.
+
+Companion v4 and Insight v4 (2026-12-09) add the habit trackers the user
+allowed, as background and never as evidence for an insight, with calm rules for
+a restart and a ban on tapering, detox and medication advice.
 
 Deterministic safety, prompt-injection, and behavior
 gates pass. Live model quality evaluation remains a separate manual step. Future

@@ -85,14 +85,21 @@ var InsightV1 string
 //go:embed insight/v2.md
 var InsightV2 string
 
-// InsightV3 is the active insight generation system prompt. It adds rules for
-// writing that is not about the present.
+// InsightV3 is the version 3 insight generation system prompt. It adds rules
+// for writing that is not about the present.
 //
 //go:embed insight/v3.md
 var InsightV3 string
 
+// InsightV4 is the active insight generation system prompt. It adds the habit
+// trackers the user allowed, as background that is never evidence, and the same
+// rules for talking about habits as the Companion.
+//
+//go:embed insight/v4.md
+var InsightV4 string
+
 // InsightVersion is stored with generated insights and jobs.
-const InsightVersion = "insight/v3"
+const InsightVersion = "insight/v4"
 
 // JournalAnalysisV1 is the version 1 per-entry journal analysis system prompt.
 //

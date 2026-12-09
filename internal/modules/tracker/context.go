@@ -8,22 +8,30 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
 )
 
-// ContextGate says whether the Companion may read this user's trackers.
+// ContextGate says whether AI features (the Companion and insights) may read
+// this user's trackers.
 type ContextGate interface {
 	TrackerContextAllowed(ctx context.Context, userID string) (bool, error)
 }
 
-// WithContextGate sets who decides if trackers may reach the Companion. With no
+// WithContextGate sets who decides if trackers may reach the model. With no
 // gate set, they never do.
 func (s *Service) WithContextGate(gate ContextGate) *Service {
 	s.gate = gate
 	return s
 }
 
-// CompanionContext returns the block of tracker facts for the Companion prompt,
-// or "" when the user has not allowed it, has no tracker, or a lookup failed.
-// It fails closed: a habit someone is trying to stop is sensitive.
+// CompanionContext returns the block of tracker facts for the Companion prompt.
+// See AIContext.
 func (s *Service) CompanionContext(ctx context.Context, userID string) (string, error) {
+	return s.AIContext(ctx, userID)
+}
+
+// AIContext returns the block of tracker facts for a model prompt (the
+// Companion and insights), or "" when the user has not allowed it, has no
+// tracker, or a lookup failed. It fails closed: a habit someone is trying to
+// stop is sensitive.
+func (s *Service) AIContext(ctx context.Context, userID string) (string, error) {
 	if s.gate == nil {
 		return "", nil
 	}

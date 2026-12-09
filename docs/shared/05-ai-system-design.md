@@ -533,6 +533,10 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
 - `companion/v4` is active (2026-12-09). It adds the habit trackers the user
   allowed, calm rules for slips, and a ban on tapering, detox and medication
   advice. Not yet run in a live evaluation.
+- `insight/v4` is active (2026-12-09). It adds the same habit trackers as
+  background, never as evidence, with the same calm rules. Checked live on
+  2026-12-09 (`internal/modules/insight/live_trackers_test.go`): 18 answers,
+  none rejected, none breaking a rule that a pattern can catch.
 - Future prompt changes require a new version, evaluation run, and documented
   decision.
 

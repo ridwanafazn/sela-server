@@ -24,6 +24,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/modules/theme"
+	"github.com/ridwanafazn/sela-server/internal/modules/tracker"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/platform/consent"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
@@ -154,6 +155,9 @@ func run() error {
 		privacyService,
 		log,
 	)
+	// Insights read a user's habit trackers only when that user allowed it; the
+	// privacy service is the gate.
+	trackerService := tracker.NewService(tracker.NewRepository(db.Gorm), log).WithContextGate(privacyService)
 	insightGeneration := insight.NewGenerationService(
 		insight.NewRepository(db.Gorm),
 		llm,
@@ -161,7 +165,7 @@ func run() error {
 		cfg.AI.Provider,
 		usageService,
 		log,
-	).WithPrivacy(privacyService)
+	).WithPrivacy(privacyService).WithTrackers(trackerService)
 	analysisGeneration := journalanalysis.NewGenerationService(
 		journalanalysis.NewRepository(db.Gorm),
 		journal.NewRepository(db.Gorm),

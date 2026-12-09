@@ -6,6 +6,19 @@ All notable backend changes are recorded here.
 
 ### Added
 
+- Insights can read habit trackers when the user allows it (prompt
+  `insight/v4`, OpenAPI 1.12.1, no migration). It is the same
+  `tracker_context_enabled` switch as for the Companion and the same gate: off
+  by default, `ai_context_mode` other than `none`, and a failed lookup leaves
+  trackers out. It covers insights on request and on schedule, because both run
+  through the same worker path. Trackers are background in the prompt, not a
+  source: an insight never cites one, a tracker does not count toward the
+  two-source minimum, and `observation` and `summary` stay with what the user
+  wrote. Figures are as of today, not the period, and the prompt says so. The
+  prompt carries the Companion's calm rules: a restart is not a failure, no
+  praise or ranking of streaks, no tapering, detox or medication advice. The
+  worker now builds the tracker service, so it must be redeployed with the API.
+
 - Companion can read habit trackers when the user allows it (migration 28,
   OpenAPI 1.12.0, prompt `companion/v4`). The new `tracker_context_enabled`
   privacy switch is off by default and needs `ai_context_mode` other than
@@ -21,7 +34,7 @@ All notable backend changes are recorded here.
   never erases history. Days, longest run and counts are derived. Clients that
   create offline can send their own ids, so a retry does not duplicate. Deleting
   a tracker, or the account, removes its events for good, and the data export
-  carries both tables. No AI feature reads trackers yet. Spec:
+  carries both tables. AI reads them only with the user's permission (see above). Spec:
   `docs/backend/44-tracker.md`.
 
 ### Changed

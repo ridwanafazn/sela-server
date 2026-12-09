@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.12.0
+  version: 1.12.1
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -3911,10 +3911,12 @@ components:
           type: boolean
           description: >-
             Off until the user allows it. When on, and ai_context_mode is not
-            none, the Companion may read the facts of the user's active
-            trackers (kind, goal, counts, and day figures unless the tracker
-            hides its count). Notes are never sent. Turning it off takes effect
-            on the next message.
+            none, the Companion and insight generation (on request and on
+            schedule) may read the facts of the user's active trackers (kind,
+            goal, counts, and day figures unless the tracker hides its count).
+            Notes are never sent. An insight treats trackers as background and
+            never cites one as evidence. Turning it off takes effect on the
+            next message and the next insight job.
         sensitive_memory_granted:
           type: boolean
         adult_confirmed:

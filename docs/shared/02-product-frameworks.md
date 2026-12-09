@@ -448,8 +448,8 @@ Rules:
 
 The active Behavior prompts are:
 
-- `prompts/companion/v3.md`
-- `prompts/insight/v3.md`
+- `prompts/companion/v4.md`
+- `prompts/insight/v4.md`
 
 Framework use is covered by deterministic behavior tests for relevance,
 non-diagnosis, tone, and user burden. Live model quality evaluation remains a

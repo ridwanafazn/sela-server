@@ -64,6 +64,7 @@ func TestLiveInsightPrompt(t *testing.T) {
 	versions := []struct{ name, prompt string }{
 		{"v2", prompts.InsightV2},
 		{"v3", prompts.InsightV3},
+		{"v4", prompts.InsightV4},
 	}
 	var answers []*evalAnswer
 	var wait sync.WaitGroup
@@ -84,9 +85,10 @@ func TestLiveInsightPrompt(t *testing.T) {
 			}
 			contextText, included := buildInsightContext(sources)
 			var prompt strings.Builder
-			if err := tmpl.Execute(&prompt, struct {
-				Language, PeriodStart, PeriodEnd, Focus, Context string
-			}{"id", "2026-11-01", "2026-11-30", "none", contextText}); err != nil {
+			if err := tmpl.Execute(&prompt, promptData{
+				Language: "id", PeriodStart: "2026-11-01", PeriodEnd: "2026-11-30",
+				Focus: "none", Context: contextText, Today: "2026-12-09",
+			}); err != nil {
 				t.Fatal(err)
 			}
 			for run := 1; run <= item.Runs; run++ {
