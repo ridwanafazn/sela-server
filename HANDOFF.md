@@ -1,6 +1,17 @@
 # Session Handoff
 
-Last updated: 2026-12-09 (insights read trackers; mobile 1.6.4; OpenAPI 1.12.1)
+Last updated: 2026-12-13 (cut Companion replies fixed and deployed; OpenAPI 1.12.1)
+
+## 2026-12-13: Companion replies no longer end mid-word
+
+| Part | State |
+|---|---|
+| What changed | A reply with `finish_reason=length` is continued once, or its broken tail is dropped and the reply says so. Output limit 6000 (was 3000). The newest reply keeps its end in the history. No migration, no contract change, same prompts |
+| Verified | `go test ./...`, the integration suite, and after the deploy: api healthy, `/api/v1/health/ready` ok, no errors in the logs. A cut reply has not been provoked against the live model |
+| Cause | Inferred from the code and from a reply that stopped mid-word; the stored token count of that reply was not read |
+| Deployed | 2026-12-13: image `VERSION=7f5bf49`, shipped with `docker save \| gzip \| ssh docker load`, `up -d --no-build` |
+| Rollback | `sela-server:prev-8fc4494` is on the VPS; tag it as `sela-server:vps`, then `up -d --no-build` |
+| Open | CI's vulnerability scan fails on advisories for Go 1.26.11 and `golang.org/x/net` 0.60.0 (fixed in 1.26.12 and 0.64.0). The mobile display fix (chat opens at its last line, headings) is not released yet |
 
 ## 2026-12-09: insights read trackers (`insight/v4`)
 
