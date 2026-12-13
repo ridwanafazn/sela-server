@@ -4,6 +4,16 @@ All notable backend changes are recorded here.
 
 ## Unreleased
 
+### Added
+
+- Steps: small things a person chose to try (`/steps`), asked about again after
+  three days. No counts or streaks. Migration `000029`, OpenAPI 1.13.0.
+- Insights suggest up to three efforts (`efforts`), read the last five insights,
+  their feedback and the saved steps so they do not repeat themselves, and give
+  the help number when the writing shows risk (`insight/v5`).
+- Companion `companion/v6` helps from a first story when there are no journals
+  or memories yet.
+
 ### Changed
 
 - Companion prompt `companion/v5`. When the user asks why or what to do, it

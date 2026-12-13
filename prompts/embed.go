@@ -27,15 +27,21 @@ var CompanionV3 string
 //go:embed companion/v4.md
 var CompanionV4 string
 
-// CompanionV5 is the active Companion system prompt. It answers why and what to
+// CompanionV5 is the previous Companion system prompt. It answers why and what to
 // do with reasons and concrete steps, may name a theory once with its strength of
 // support, and always gives a number with crisis help.
 //
 //go:embed companion/v5.md
 var CompanionV5 string
 
+// CompanionV6 is the active Companion system prompt. It helps from a first story
+// when there is nothing else to go on.
+//
+//go:embed companion/v6.md
+var CompanionV6 string
+
 // CompanionVersion is stored with generated assistant messages and jobs.
-const CompanionVersion = "companion/v5"
+const CompanionVersion = "companion/v6"
 
 // ConversationSummaryV1 is the rolling conversation summary prompt.
 //
@@ -98,15 +104,21 @@ var InsightV2 string
 //go:embed insight/v3.md
 var InsightV3 string
 
-// InsightV4 is the active insight generation system prompt. It adds the habit
+// InsightV4 is the previous insight generation system prompt. It adds the habit
 // trackers the user allowed, as background that is never evidence, and the same
 // rules for talking about habits as the Companion.
 //
 //go:embed insight/v4.md
 var InsightV4 string
 
+// InsightV5 is the active insight generation system prompt. It suggests efforts
+// to try and reads earlier insights and saved steps, so it does not repeat.
+//
+//go:embed insight/v5.md
+var InsightV5 string
+
 // InsightVersion is stored with generated insights and jobs.
-const InsightVersion = "insight/v4"
+const InsightVersion = "insight/v5"
 
 // JournalAnalysisV1 is the version 1 per-entry journal analysis system prompt.
 //

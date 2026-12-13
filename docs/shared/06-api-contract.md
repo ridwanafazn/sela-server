@@ -192,6 +192,14 @@ Messages use a `before` cursor and return messages in ascending chronological or
 
 Memories and insights order by `created_at DESC, id DESC`.
 
+## Steps
+
+`/steps` holds what a person chose to try, typed by hand or saved from an
+insight effort. A step is `open`, `done`, or `dropped`; an open one is `due`
+three days after it was saved or postponed with `later`. There are no counts,
+scores, or streaks. Insights read the newest steps under the same AI context
+setting as journals.
+
 ## 8. Idempotency
 
 Expensive or retry-sensitive writes use:

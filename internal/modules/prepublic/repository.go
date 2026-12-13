@@ -237,7 +237,8 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 			name: "insights",
 			query: `SELECT id, title, summary, observation, interpretation, hypothesis,
 			               confidence, confidence_label, reflection_question,
-			               suggested_direction, period_start, period_end, generation_type,
+			               suggested_direction, efforts::text AS efforts,
+			               period_start, period_end, generation_type,
 			               model, prompt_version, created_at, updated_at, deleted_at
 			        FROM insights WHERE user_id = ? ORDER BY created_at, id`,
 		},
@@ -264,6 +265,11 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 			               tracker_context_enabled,
 			               created_at, updated_at
 			        FROM privacy_preferences WHERE user_id = ?`,
+		},
+		{
+			name: "steps",
+			query: `SELECT id, insight_id, text, status, note, check_in_at, created_at, updated_at
+			        FROM steps WHERE user_id = ? ORDER BY created_at, id`,
 		},
 		{
 			name: "trackers",

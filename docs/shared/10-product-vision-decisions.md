@@ -27,7 +27,7 @@ already implement it.
 |---|---|---|---|
 | 1 | Scheduled insights | Weekly and monthly reflections are MVP. User opt-in, timezone-aware, and user-configurable. | MVP |
 | 2 | Journal analysis | A core product capability, but post-MVP delivery. | Post-MVP backend Phase 4A and mobile implemented; device validation pending |
-| 3 | Frameworks and Life Priority | A theory may be named once, at the right moment, with its strength of support. Life Priority stays internal and is never a score. | Decided 2026-12-13; in `companion/v5`, not yet in `insight` |
+| 3 | Frameworks and Life Priority | A theory may be named once, at the right moment, with its strength of support. Life Priority stays internal and is never a score. | Decided 2026-12-13; in `companion` since v5, not in `insight` |
 | 4 | Companion challenge and adaptive style | Strengthen the Companion prompt now. Define healthy challenge and adaptive behavior explicitly. | Prompt v2 active; live quality evaluation pending |
 | 5 | "Explore further" | Handled through Companion, not as a new insight feedback action. | MVP UX |
 | 6 | Sensitive memory | Store only with explicit user consent. Default remains skip. | Backend and mobile implemented; device validation pending |
@@ -124,7 +124,7 @@ Owner, 2026-12-13: do not force a theory into answers; most replies need none.
 
 Implementation status: `companion/v5` follows the naming rule. It relies on the
 conversation history and summary to avoid naming a theory twice; storing the
-named theories is not built. `insight/v4` still hides framework names. No new user-facing
+named theories is not built. `insight/v5` still hides framework names. No new user-facing
 priority field or score is added to the MVP schema.
 
 ### 3.4 Companion challenge and adaptive style are strengthened now
@@ -147,7 +147,7 @@ Required behavior:
 - It must ask a focused question when a question helps the user think.
 - It must not invent context or present an interpretation as fact.
 
-Implementation status: `prompts/companion/v5.md` is the active prompt.
+Implementation status: `prompts/companion/v6.md` is the active prompt.
 Deterministic behavior and prompt-injection gates pass. Live model quality
 evaluation remains a separate manual step.
 

@@ -50,9 +50,9 @@ func (r *Repository) Create(ctx context.Context, insight *Insight, evidence []Ev
 		result := tx.Exec(
 			`INSERT INTO insights
 			 (id, user_id, job_id, title, summary, observation, interpretation, hypothesis,
-			  confidence, confidence_label, reflection_question, suggested_direction,
+			  confidence, confidence_label, reflection_question, suggested_direction, efforts,
 			  period_start, period_end, generation_type, model, prompt_version, created_at, updated_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::date, ?::date, ?, ?, ?, ?, ?)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::date, ?::date, ?, ?, ?, ?, ?)
 			 ON CONFLICT (job_id) WHERE job_id IS NOT NULL DO NOTHING`,
 			insight.ID,
 			insight.UserID,
@@ -66,6 +66,7 @@ func (r *Repository) Create(ctx context.Context, insight *Insight, evidence []Ev
 			insight.ConfidenceLabel,
 			insight.ReflectionQuestion,
 			insight.SuggestedDirection,
+			insight.Efforts,
 			dateValue(insight.PeriodStart),
 			dateValue(insight.PeriodEnd),
 			insight.GenerationType,
@@ -115,7 +116,7 @@ func (r *Repository) GetByJobID(ctx context.Context, jobID string) (*Insight, er
 	var insight Insight
 	if err := r.db.WithContext(ctx).Raw(
 		`SELECT id, user_id, job_id, title, summary, observation, interpretation, hypothesis,
-		        confidence, confidence_label, reflection_question, suggested_direction,
+		        confidence, confidence_label, reflection_question, suggested_direction, efforts::text AS efforts,
 		        period_start, period_end, generation_type, model, prompt_version,
 		        created_at, updated_at, deleted_at
 		 FROM insights
@@ -136,7 +137,7 @@ func (r *Repository) Get(ctx context.Context, userID, insightID string) (*Insigh
 	var insight Insight
 	if err := r.db.WithContext(ctx).Raw(
 		`SELECT id, user_id, job_id, title, summary, observation, interpretation, hypothesis,
-		        confidence, confidence_label, reflection_question, suggested_direction,
+		        confidence, confidence_label, reflection_question, suggested_direction, efforts::text AS efforts,
 		        period_start, period_end, generation_type, model, prompt_version,
 		        created_at, updated_at, deleted_at
 		 FROM insights

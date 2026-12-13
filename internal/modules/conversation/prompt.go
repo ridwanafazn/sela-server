@@ -14,7 +14,7 @@ import (
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
-var companionTemplate = template.Must(template.New("companion").Parse(prompts.CompanionV5))
+var companionTemplate = template.Must(template.New("companion").Parse(prompts.CompanionV6))
 
 // BuildSystemPrompt renders the versioned Companion system prompt with
 // retrieved memories and journal evidence, and no habit trackers.

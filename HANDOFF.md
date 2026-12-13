@@ -1,6 +1,15 @@
 # Session Handoff
 
-Last updated: 2026-12-13 (stopped sends and cut answers handled, deployed; OpenAPI 1.12.1)
+Last updated: 2026-12-13 (steps and insight efforts, schema 29, OpenAPI 1.13.0)
+
+## 2026-12-13: steps, insight efforts, first story
+
+| Part | State |
+|---|---|
+| What changed | `/steps`; insights suggest efforts and read earlier insights, feedback and steps (`insight/v5`); `companion/v6` helps from a first story. Migration `000029`, OpenAPI 1.13.0. The worker now loads the safety resources too |
+| Verified | `go test ./...`, the integration suite with `test/integration/steps_test.go`, synthetic live runs |
+| Rollback | Do **not** run plain `up` with an older image: its `sela-migrate up` fails on schema 29. Tag the previous image as `sela-server:vps`, then `up -d --no-build --no-deps api worker scheduler`. Old code runs fine on the new schema |
+| Next | Response style choice (3.2), named theories stored and knowledge cards (4), edit and replay (7). Push reminders for steps are not built; the app asks on its home screen |
 
 ## 2026-12-13: stopped and failed sends, cut answers
 

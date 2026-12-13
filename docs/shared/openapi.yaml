@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.12.1
+  version: 1.13.0
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -42,6 +42,8 @@ tags:
     description: Asynchronous insight generation, evidence, and feedback.
   - name: Themes
     description: Subjects the user keeps writing about.
+  - name: Steps
+    description: Small things a person chose to try, asked about again after a few days.
   - name: Trackers
     description: Habits the user wants to stop or reduce, and the events logged along the way.
   - name: Journal Analysis
@@ -947,6 +949,106 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
+
+  /steps:
+    get:
+      tags: [Steps]
+      operationId: listSteps
+      summary: List saved steps, open ones first
+      responses:
+        "200":
+          description: Steps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StepListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+    post:
+      tags: [Steps]
+      operationId: createStep
+      summary: Keep a step
+      description: >-
+        The same open text is returned with 200 instead of being doubled. At most
+        20 open steps per user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStepRequest"
+      responses:
+        "200":
+          description: The step was already open
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StepResponse"
+        "201":
+          description: Step kept
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StepResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /steps/{stepId}:
+    parameters:
+      - name: stepId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Steps]
+      operationId: updateStep
+      summary: Say how a step went, or ask again later
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStepRequest"
+      responses:
+        "200":
+          description: Step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StepResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags: [Steps]
+      operationId: deleteStep
+      summary: Delete a step
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /trackers:
     get:
@@ -3074,6 +3176,13 @@ components:
           type: string
         suggested_direction:
           $ref: "#/components/schemas/SuggestedDirection"
+        efforts:
+          type: array
+          maxItems: 3
+          description: Small things to try. Empty for insights made before insight/v5.
+          items:
+            type: string
+            maxLength: 200
         period_start:
           type: [string, "null"]
           format: date
@@ -3690,6 +3799,79 @@ components:
         last_slip_at:
           type: [string, "null"]
           format: date-time
+
+    Step:
+      type: object
+      required: [id, insight_id, text, status, note, check_in_at, due, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        insight_id:
+          type: [string, "null"]
+          format: uuid
+        text:
+          type: string
+          maxLength: 200
+        status:
+          type: string
+          enum: [open, done, dropped]
+        note:
+          type: [string, "null"]
+          maxLength: 500
+        check_in_at:
+          type: string
+          format: date-time
+        due:
+          type: boolean
+          description: It is time to ask how the open step went.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateStepRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+        insight_id:
+          type: [string, "null"]
+          format: uuid
+
+    UpdateStepRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, done, dropped]
+        note:
+          type: string
+          maxLength: 500
+        later:
+          type: boolean
+          description: Ask again after another three days.
+
+    StepResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Step"
+
+    StepListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Step"
 
     Tracker:
       type: object

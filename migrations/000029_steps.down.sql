@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS steps;
+ALTER TABLE insights DROP COLUMN IF EXISTS efforts;

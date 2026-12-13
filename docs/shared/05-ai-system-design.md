@@ -545,7 +545,7 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
   advice. Its habit rules ran against a real model on 2026-12-09
   (`internal/evaluation/live_habits_test.go`, 17 scenarios); the run led to the
   prompt fixes in `bb47256` and `85d7ab3`.
-- `insight/v4` is active (2026-12-09). It adds the same habit trackers as
+- `insight/v4` (2026-12-09) adds the same habit trackers as
   background, never as evidence, with the same calm rules. Checked live on
   2026-12-09 (`internal/modules/insight/live_trackers_test.go`): 18 answers,
   none rejected, none breaking a rule that a pattern can catch.
@@ -558,6 +558,17 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
   always name a fitting theory unasked. The habit rules failed 1 of 34 runs, a
   false match. Two later cases (risk already raised, an act that can harm
   someone) behaved as intended.
+- `companion/v6` is active (2026-12-13). It adds one rule to v5: with no
+  journals or memories, help from the first story and never mention missing
+  records. Four synthetic first messages were read by hand
+  (`internal/modules/conversation/live_first_day_test.go`); the v5 suite was not
+  repeated.
+- `insight/v5` is active (2026-12-13). It suggests up to three efforts, reads the
+  last five insights with their feedback and the last ten steps, and gets the
+  help number. Six synthetic cases, two runs each, read by hand
+  (`internal/modules/insight/live_efforts_test.go`): efforts were present in
+  every answer, a rejected reading was not repeated, and both distress answers
+  named the number after one prompt change. No theory is named in insights.
 - Future prompt changes require a new version, evaluation run, and documented
   decision.
 

@@ -35,26 +35,28 @@ const (
 
 // Insight is the persistence model for a completed insight.
 type Insight struct {
-	ID                 string     `gorm:"column:id;primaryKey;type:uuid"`
-	UserID             string     `gorm:"column:user_id;type:uuid"`
-	JobID              *string    `gorm:"column:job_id;type:uuid"`
-	Title              string     `gorm:"column:title"`
-	Summary            string     `gorm:"column:summary"`
-	Observation        string     `gorm:"column:observation"`
-	Interpretation     string     `gorm:"column:interpretation"`
-	Hypothesis         *string    `gorm:"column:hypothesis"`
-	Confidence         float64    `gorm:"column:confidence"`
-	ConfidenceLabel    string     `gorm:"column:confidence_label"`
-	ReflectionQuestion string     `gorm:"column:reflection_question"`
-	SuggestedDirection string     `gorm:"column:suggested_direction"`
-	PeriodStart        *time.Time `gorm:"column:period_start;type:date"`
-	PeriodEnd          *time.Time `gorm:"column:period_end;type:date"`
-	GenerationType     string     `gorm:"column:generation_type"`
-	Model              *string    `gorm:"column:model"`
-	PromptVersion      *string    `gorm:"column:prompt_version"`
-	CreatedAt          time.Time  `gorm:"column:created_at"`
-	UpdatedAt          time.Time  `gorm:"column:updated_at"`
-	DeletedAt          *time.Time `gorm:"column:deleted_at"`
+	ID                 string  `gorm:"column:id;primaryKey;type:uuid"`
+	UserID             string  `gorm:"column:user_id;type:uuid"`
+	JobID              *string `gorm:"column:job_id;type:uuid"`
+	Title              string  `gorm:"column:title"`
+	Summary            string  `gorm:"column:summary"`
+	Observation        string  `gorm:"column:observation"`
+	Interpretation     string  `gorm:"column:interpretation"`
+	Hypothesis         *string `gorm:"column:hypothesis"`
+	Confidence         float64 `gorm:"column:confidence"`
+	ConfidenceLabel    string  `gorm:"column:confidence_label"`
+	ReflectionQuestion string  `gorm:"column:reflection_question"`
+	SuggestedDirection string  `gorm:"column:suggested_direction"`
+	// Efforts is a JSON array of strings, or nil.
+	Efforts        *string    `gorm:"column:efforts"`
+	PeriodStart    *time.Time `gorm:"column:period_start;type:date"`
+	PeriodEnd      *time.Time `gorm:"column:period_end;type:date"`
+	GenerationType string     `gorm:"column:generation_type"`
+	Model          *string    `gorm:"column:model"`
+	PromptVersion  *string    `gorm:"column:prompt_version"`
+	CreatedAt      time.Time  `gorm:"column:created_at"`
+	UpdatedAt      time.Time  `gorm:"column:updated_at"`
+	DeletedAt      *time.Time `gorm:"column:deleted_at"`
 }
 
 // TableName pins the table name.
@@ -116,6 +118,7 @@ type View struct {
 	ConfidenceLabel    string         `json:"confidence_label"`
 	ReflectionQuestion string         `json:"reflection_question"`
 	SuggestedDirection string         `json:"suggested_direction"`
+	Efforts            []string       `json:"efforts"`
 	PeriodStart        *string        `json:"period_start"`
 	PeriodEnd          *string        `json:"period_end"`
 	GenerationType     string         `json:"generation_type"`
@@ -255,6 +258,7 @@ func newView(insight *Insight, evidence []EvidenceView, feedback FeedbackView) V
 		ConfidenceLabel:    insight.ConfidenceLabel,
 		ReflectionQuestion: insight.ReflectionQuestion,
 		SuggestedDirection: insight.SuggestedDirection,
+		Efforts:            decodeEfforts(insight.Efforts),
 		PeriodStart:        dateString(insight.PeriodStart),
 		PeriodEnd:          dateString(insight.PeriodEnd),
 		GenerationType:     insight.GenerationType,

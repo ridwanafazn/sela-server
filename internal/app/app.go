@@ -26,6 +26,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/prepublic"
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/modules/search"
+	"github.com/ridwanafazn/sela-server/internal/modules/step"
 	"github.com/ridwanafazn/sela-server/internal/modules/theme"
 	"github.com/ridwanafazn/sela-server/internal/modules/tracker"
 	"github.com/ridwanafazn/sela-server/internal/modules/user"
@@ -293,6 +294,12 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.PATCH("/themes/:themeId", themeHandler.Rename)
 			protected.POST("/themes/:themeId/merge", themeHandler.Merge)
 			protected.DELETE("/themes/:themeId", themeHandler.Delete)
+
+			stepHandler := step.NewHandler(step.NewService(db.Gorm))
+			protected.GET("/steps", stepHandler.List)
+			protected.POST("/steps", stepHandler.Create)
+			protected.PATCH("/steps/:stepId", stepHandler.Update)
+			protected.DELETE("/steps/:stepId", stepHandler.Delete)
 
 			protected.GET("/trackers", trackerHandler.List)
 			protected.POST("/trackers", trackerHandler.Create)

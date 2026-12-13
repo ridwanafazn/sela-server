@@ -29,6 +29,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/consent"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
 	"github.com/ridwanafazn/sela-server/internal/platform/logger"
+	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
@@ -158,6 +159,10 @@ func run() error {
 	// Insights read a user's habit trackers only when that user allowed it; the
 	// privacy service is the gate.
 	trackerService := tracker.NewService(tracker.NewRepository(db.Gorm), log).WithContextGate(privacyService)
+	safetyService, err := safety.NewService(cfg.Safety.ResourcesFile)
+	if err != nil {
+		return fmt.Errorf("load safety resources: %w", err)
+	}
 	insightGeneration := insight.NewGenerationService(
 		insight.NewRepository(db.Gorm),
 		llm,
@@ -165,7 +170,7 @@ func run() error {
 		cfg.AI.Provider,
 		usageService,
 		log,
-	).WithPrivacy(privacyService).WithTrackers(trackerService)
+	).WithPrivacy(privacyService).WithTrackers(trackerService).WithHelpContacts(safetyService)
 	analysisGeneration := journalanalysis.NewGenerationService(
 		journalanalysis.NewRepository(db.Gorm),
 		journal.NewRepository(db.Gorm),

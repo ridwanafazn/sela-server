@@ -42,7 +42,7 @@ const (
 	maxQuestionRunes     = 1000
 )
 
-var insightTemplate = template.Must(template.New("insight").Parse(prompts.InsightV4))
+var insightTemplate = template.Must(template.New("insight").Parse(prompts.InsightV5))
 
 // promptData is what the insight prompt is rendered with. Older prompt versions
 // ignore the fields they do not use.
@@ -56,6 +56,11 @@ type promptData struct {
 	Trackers string
 	// Today is the date the tracker figures are as of, in the user's time zone.
 	Today string
+	// Earlier and Steps are what was said before and what the person chose to try.
+	Earlier string
+	Steps   string
+	// Help is the number an effort gives when the records show risk, or "".
+	Help string
 }
 
 var insightSchema = json.RawMessage(`{
@@ -70,6 +75,7 @@ var insightSchema = json.RawMessage(`{
     "confidence": {"type": "number", "minimum": 0, "maximum": 1},
     "reflection_question": {"type": "string", "minLength": 1, "maxLength": 1000},
     "suggested_direction": {"type": "string", "enum": ["improve", "maintain", "accept"]},
+    "efforts": {"type": "array", "maxItems": 3, "items": {"type": "string", "maxLength": 200}},
     "evidence": {
       "type": "array",
       "maxItems": 10,
@@ -87,15 +93,17 @@ var insightSchema = json.RawMessage(`{
 }`)
 
 type insightOutput struct {
-	Title              string           `json:"title"`
-	Summary            string           `json:"summary"`
-	Observation        string           `json:"observation"`
-	Interpretation     string           `json:"interpretation"`
-	Hypothesis         *string          `json:"hypothesis"`
-	Confidence         float64          `json:"confidence"`
-	ReflectionQuestion string           `json:"reflection_question"`
-	SuggestedDirection string           `json:"suggested_direction"`
-	Evidence           []outputEvidence `json:"evidence"`
+	Title              string  `json:"title"`
+	Summary            string  `json:"summary"`
+	Observation        string  `json:"observation"`
+	Interpretation     string  `json:"interpretation"`
+	Hypothesis         *string `json:"hypothesis"`
+	Confidence         float64 `json:"confidence"`
+	ReflectionQuestion string  `json:"reflection_question"`
+	SuggestedDirection string  `json:"suggested_direction"`
+	// Efforts is read leniently: a malformed one must not fail the insight.
+	Efforts  json.RawMessage  `json:"efforts"`
+	Evidence []outputEvidence `json:"evidence"`
 }
 
 type outputEvidence struct {
@@ -113,6 +121,7 @@ type GenerationService struct {
 	usage    *aiusage.Service
 	privacy  PrivacyReader
 	trackers TrackerReader
+	help     HelpContacts
 	log      *slog.Logger
 	now      func() time.Time
 }
@@ -138,6 +147,17 @@ type PrivacyReader interface {
 // WithPrivacy configures personal-context enforcement.
 func (s *GenerationService) WithPrivacy(reader PrivacyReader) *GenerationService {
 	s.privacy = reader
+	return s
+}
+
+// HelpContacts returns the local numbers for someone at risk.
+type HelpContacts interface {
+	HelpContacts(language, timezone string) string
+}
+
+// WithHelpContacts lets an effort name a number when the writing shows risk.
+func (s *GenerationService) WithHelpContacts(help HelpContacts) *GenerationService {
+	s.help = help
 	return s
 }
 
@@ -278,6 +298,26 @@ func (s *GenerationService) Process(
 		}
 	}
 
+	// Missing history only makes an insight more likely to repeat, so a failed
+	// read is not a failed insight.
+	earlier, err := s.repo.EarlierInsights(ctx, userID, earlierInsightLimit)
+	if err != nil {
+		s.log.WarnContext(ctx, "insight history failed; leaving it out",
+			slog.String("job_id", jobID), slog.String("error", err.Error()))
+		earlier = nil
+	}
+	steps, err := s.repo.RecentSteps(ctx, userID, stepLimit)
+	if err != nil {
+		s.log.WarnContext(ctx, "insight steps failed; leaving them out",
+			slog.String("job_id", jobID), slog.String("error", err.Error()))
+		steps = nil
+	}
+
+	help := ""
+	if s.help != nil {
+		help = s.help.HelpContacts(language, timezone)
+	}
+
 	var prompt strings.Builder
 	if err := insightTemplate.Execute(&prompt, promptData{
 		Language:    language,
@@ -287,6 +327,9 @@ func (s *GenerationService) Process(
 		Context:     contextText,
 		Trackers:    trackerContext,
 		Today:       s.now().In(location).Format("2006-01-02"),
+		Earlier:     earlierBlock(earlier),
+		Steps:       stepsBlock(steps),
+		Help:        help,
 	}); err != nil {
 		return nil, fmt.Errorf("render insight prompt: %w", err)
 	}
@@ -400,6 +443,7 @@ func (s *GenerationService) Process(
 		ConfidenceLabel:    confidenceLabel(validated.Confidence),
 		ReflectionQuestion: validated.ReflectionQuestion,
 		SuggestedDirection: validated.SuggestedDirection,
+		Efforts:            encodeEfforts(validated.Efforts),
 		PeriodStart:        &periodStart,
 		PeriodEnd:          &periodEnd,
 		GenerationType:     payload.GenerationType,
