@@ -14,7 +14,7 @@ import (
 	"github.com/ridwanafazn/sela-server/prompts"
 )
 
-var companionTemplate = template.Must(template.New("companion").Parse(prompts.CompanionV4))
+var companionTemplate = template.Must(template.New("companion").Parse(prompts.CompanionV5))
 
 // BuildSystemPrompt renders the versioned Companion system prompt with
 // retrieved memories and journal evidence, and no habit trackers.
@@ -29,12 +29,14 @@ func BuildSystemPrompt(
 
 // BuildSystemPromptWithTrackers is BuildSystemPrompt plus the block of habit
 // tracker facts the user allowed (see tracker.ContextBlock). An empty block
-// tells the model there is none.
+// tells the model there is none. help is the crisis contact to quote (see
+// safety.Service.HelpContacts).
 func BuildSystemPromptWithTrackers(
 	language, style string,
 	retrieved []journal.RetrievedJournal,
 	memories []memory.RetrievedMemory,
 	trackers, safetyNote string,
+	help ...string,
 ) (string, error) {
 	var builder strings.Builder
 	err := companionTemplate.Execute(&builder, struct {
@@ -44,6 +46,7 @@ func BuildSystemPromptWithTrackers(
 		Context  string
 		Trackers string
 		Safety   string
+		Help     string
 	}{
 		Language: language,
 		Style:    style,
@@ -51,6 +54,7 @@ func BuildSystemPromptWithTrackers(
 		Context:  buildRetrievedContext(retrieved),
 		Trackers: trackers,
 		Safety:   safetyNote,
+		Help:     strings.Join(help, "; "),
 	})
 	if err != nil {
 		return "", fmt.Errorf("render companion prompt: %w", err)

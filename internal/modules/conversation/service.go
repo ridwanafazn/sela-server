@@ -32,7 +32,7 @@ import (
 const (
 	idempotencyTTL        = 24 * time.Hour
 	pendingIdempotencyAge = 2 * time.Minute
-	historyTokenBudget    = 1500
+	historyTokenBudget    = 4000
 	// Reasoning-capable models spend tokens on hidden reasoning before the
 	// visible answer, so the output budget must cover both, with room for a
 	// long answer. A reply that still reaches it is handled by completeReply.
@@ -656,7 +656,8 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		}
 	}
 
-	systemPrompt, err := BuildSystemPromptWithTrackers(language, style, retrieved, memoriesUsed, trackerContext, safetyNote)
+	systemPrompt, err := BuildSystemPromptWithTrackers(language, style, retrieved, memoriesUsed, trackerContext, safetyNote,
+		s.safety.HelpContacts(language, timezone))
 	if err != nil {
 		return nil, err
 	}

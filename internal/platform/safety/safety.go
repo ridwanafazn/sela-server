@@ -175,6 +175,17 @@ func (s *Service) EscalationMessage(language, timezone string) string {
 	return englishEscalation(locale)
 }
 
+// HelpContacts is the number to give whenever a reply points someone to crisis
+// help, so that it can be called (the app turns it into a call button).
+func (s *Service) HelpContacts(language, timezone string) string {
+	locale := s.Locale(language, timezone)
+	contacts := "emergency: " + locale.Emergency
+	if len(locale.Resources) > 0 {
+		contacts += "; " + locale.Resources[0].Name + " (" + locale.Resources[0].Contact + ")"
+	}
+	return contacts
+}
+
 // ElevatedInstruction is injected into the Companion prompt for non-crisis
 // serious distress.
 func (s *Service) ElevatedInstruction(language, timezone, category string) string {

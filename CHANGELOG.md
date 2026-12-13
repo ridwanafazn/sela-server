@@ -4,6 +4,16 @@ All notable backend changes are recorded here.
 
 ## Unreleased
 
+### Changed
+
+- Companion prompt `companion/v5`. When the user asks why or what to do, it
+  answers first, with likely reasons and one to three concrete steps. It may
+  name a theory once, with its strength of support, and never invents a source.
+  It answers hard questions directly and says when something can harm someone.
+  Replies are sized for a phone. The crisis number is now in the prompt on every
+  turn, not only when the message itself is flagged. The history budget rose
+  from 1500 to 4000 tokens. No migration, no contract change.
+
 ### Security
 
 - Go 1.26.12 (was 1.26.11) and `golang.org/x/net` 0.64.0 (was 0.60.0), for

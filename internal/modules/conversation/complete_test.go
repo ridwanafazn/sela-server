@@ -101,7 +101,7 @@ func TestCompleteReplyPassesOnAFirstFailure(t *testing.T) {
 }
 
 func TestBuildMessagesKeepsTheEndOfALongReply(t *testing.T) {
-	long := strings.Repeat("Isi panjang sekali. ", 600) + "AKHIR BALASAN"
+	long := strings.Repeat("Isi panjang sekali. ", historyTokenBudget/2) + "AKHIR BALASAN"
 	messages := BuildMessages([]Message{
 		{Role: RoleUser, Content: "kenapa?"},
 		{Role: RoleAssistant, Content: long},
@@ -109,7 +109,7 @@ func TestBuildMessagesKeepsTheEndOfALongReply(t *testing.T) {
 	}, historyTokenBudget)
 
 	if len(messages) != 2 || messages[0].Role != ai.RoleAssistant || messages[1].Content != "lanjutkan" {
-		t.Fatalf("messages = %+v", messages)
+		t.Fatalf("got %d messages", len(messages))
 	}
 	if !strings.HasSuffix(messages[0].Content, "AKHIR BALASAN") || len(messages[0].Content) >= len(long) {
 		t.Fatalf("reply not trimmed from the start: %d of %d", len(messages[0].Content), len(long))

@@ -7,6 +7,7 @@ import (
 
 	"github.com/ridwanafazn/sela-server/internal/modules/journal"
 	"github.com/ridwanafazn/sela-server/internal/modules/memory"
+	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/internal/shared/tokenbudget"
 )
 
@@ -214,6 +215,26 @@ func TestBuildSystemPromptTruncatesContext(t *testing.T) {
 	}
 	if !strings.Contains(prompt, "</retrieved_context>") {
 		t.Error("prompt is incomplete")
+	}
+}
+
+func TestBuildSystemPromptQuotesTheHelpNumber(t *testing.T) {
+	resources, err := safety.NewService("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	help := resources.HelpContacts("id", "Asia/Jakarta")
+	if !strings.Contains(help, "119 ekstensi 8") || !strings.Contains(help, "112") {
+		t.Fatalf("help contacts = %q", help)
+	}
+
+	prompt, err := BuildSystemPromptWithTrackers("id", "adaptive", nil, nil, "", "", help)
+	if err != nil || !strings.Contains(prompt, help) {
+		t.Fatalf("prompt does not quote the help contacts: %v", err)
+	}
+	without, err := BuildSystemPrompt("id", "adaptive", nil, nil, "")
+	if err != nil || strings.Contains(without, "give the\nnumber") {
+		t.Fatalf("prompt asks for a number it does not have: %v", err)
 	}
 }
 
