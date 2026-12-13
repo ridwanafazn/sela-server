@@ -15,7 +15,7 @@ type sequenceLLM struct {
 	failFrom int
 	// emptyUntil makes the first calls spend the whole limit on nothing.
 	emptyUntil int
-	requests []ai.GenerateRequest
+	requests   []ai.GenerateRequest
 }
 
 func (s *sequenceLLM) Generate(_ context.Context, request ai.GenerateRequest) (*ai.GenerateResponse, error) {
