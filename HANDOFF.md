@@ -1,6 +1,18 @@
 # Session Handoff
 
-Last updated: 2026-12-13 (cut Companion replies fixed and deployed; OpenAPI 1.12.1)
+Last updated: 2026-12-13 (companion/v5 and Go 1.26.12 deployed; OpenAPI 1.12.1)
+
+## 2026-12-13: companion/v5 and the security patch
+
+| Part | State |
+|---|---|
+| What changed | `companion/v5`: reasons and one to three steps when asked, a theory only when it helps (at most once, with its strength of support), the crisis number in every prompt, history budget 4000 tokens. Go 1.26.12 and `golang.org/x/net` 0.64.0 (PR #1). No migration, no contract change |
+| Verified | `go test ./...`, the integration suite, CI green on `62454a5` including the vulnerability scan; after the deploy: api healthy, `/api/v1/health/ready` ok, no errors in the logs |
+| Model checks | `test/eval/companion_v5.v1.json` and `internal/evaluation/live_habits_test.go`, numbers in `docs/shared/05-ai-system-design.md`. No message was sent through production |
+| Deployed | 2026-12-13: image `VERSION=62454a5` on api, worker and scheduler |
+| Rollback | `sela-server:prev-7f5bf49` is on the VPS; tag it as `sela-server:vps`, then `up -d --no-build` |
+| Watch | Input tokens per reply can grow by up to about 2,500 in long chats. A fitting theory is not always named unasked, which the owner accepts |
+| Next | Cancel and stop a send; insights that do not repeat and suggest an effort; edit and replay. Mobile `docs/backend` has not been synced since `b67fb75` |
 
 ## 2026-12-13: Companion replies no longer end mid-word
 
