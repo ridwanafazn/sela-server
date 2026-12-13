@@ -173,6 +173,23 @@ func (s *SummaryService) Process(ctx context.Context, userID, conversationID str
 		Model:            model,
 		CreatedAt:        s.now().UTC(),
 	}
+	// A message deleted while the model was writing must not come back as
+	// summary text: the covered messages and the summary built on must remain.
+	ids := make([]string, 0, len(eligible))
+	for _, message := range eligible {
+		ids = append(ids, message.ID)
+	}
+	intact, err := s.repo.MessagesExist(ctx, ids)
+	if err != nil || !intact {
+		return err
+	}
+	latest, err := s.repo.LatestSummary(ctx, conversationID)
+	if err != nil {
+		return err
+	}
+	if previous != nil && (latest == nil || latest.ID != previous.ID) {
+		return nil
+	}
 	if err := s.repo.InsertSummary(ctx, summary); err != nil {
 		return err
 	}

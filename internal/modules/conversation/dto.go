@@ -9,7 +9,8 @@ type renameConversationRequest struct {
 }
 
 type sendMessageRequest struct {
-	Content string `json:"content" binding:"required,min=1,max=20000"`
+	Content     string `json:"content" binding:"required,min=1,max=20000"`
+	ReplaceFrom string `json:"replace_from" binding:"omitempty,uuid"`
 }
 
 type feedbackRequest struct {

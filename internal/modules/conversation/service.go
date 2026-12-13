@@ -356,8 +356,9 @@ func (s *Service) ListMessages(ctx context.Context, userID, conversationID, befo
 }
 
 // SendMessage persists the user message, generates a Companion response, and
-// stores the assistant message.
-func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idempotencyKey, content string) (*SendPayload, error) {
+// stores the assistant message. With replaceFrom, the new message takes the
+// place of that one and of everything after it (edit, or ask again).
+func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idempotencyKey, content string, replaceFrom ...string) (*SendPayload, error) {
 	if err := validateContent(content); err != nil {
 		return nil, err
 	}
@@ -376,8 +377,13 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	}
 
 	now := s.now().UTC()
-	endpoint := "POST /conversations/" + conversationID + "/messages"
+	endpoint := sendEndpoint(conversationID)
 	requestHash := hashContent(content)
+	replaceID := ""
+	if len(replaceFrom) > 0 && replaceFrom[0] != "" {
+		replaceID = replaceFrom[0]
+		requestHash = hashContent(replaceID + "\n" + content)
+	}
 
 	recordID, err := ids.New()
 	if err != nil {
@@ -412,6 +418,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		replay        *SendPayload
 		persistedUser *Message
 		wroteMessage  bool
+		replaced      *messageBoundary
 	)
 	err = s.repo.Transaction(ctx, func(tx *gorm.DB) error {
 		claimed, err := s.repo.ClaimIdempotency(tx, record)
@@ -450,6 +457,12 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 			}
 			if !claimed {
 				return apierrors.Conflict("The message is still being processed.")
+			}
+		}
+
+		if replaceID != "" {
+			if replaced, err = replacedFrom(tx, userID, conversationID, replaceID); err != nil {
+				return err
 			}
 		}
 
@@ -496,11 +509,10 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		s.abandonSend(ctx, conversationID, record.ID, written)
 	}()
 
-	recent, err := s.repo.RecentMessages(ctx, conversationID, 20)
+	recent, err := s.recentContext(ctx, persistedUser, replaced)
 	if err != nil {
 		return nil, err
 	}
-	reverseMessages(recent)
 
 	language, style, timezone, err := s.repo.ProfilePreferences(ctx, userID)
 	if err != nil {
@@ -512,7 +524,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		assessment = safety.Assess(content)
 	}
 	if assessment.Level == safety.LevelCrisis {
-		payload, err := s.sendSafetyResponse(ctx, userID, conversationID, record, persistedUser, language, timezone, assessment)
+		payload, err := s.sendSafetyResponse(ctx, userID, conversationID, record, persistedUser, replaced, language, timezone, assessment)
 		answered = err == nil
 		return payload, err
 	}
@@ -606,6 +618,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 			memoriesUsed = nil
 		}
 	}
+	if replaced != nil && len(memoriesUsed) > 0 {
+		memoriesUsed = s.withoutReplaced(ctx, conversationID, replaced, memoriesUsed)
+	}
 	trackerContext := ""
 	if s.trackers != nil {
 		trackerContext, err = s.trackers.CompanionContext(ctx, userID)
@@ -631,7 +646,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		summaryText string
 		recalled    []Message
 	)
-	if summary, err := s.repo.LatestSummary(ctx, conversationID); err != nil {
+	if summary, err := s.summaryContext(ctx, conversationID, replaced); err != nil {
 		s.log.WarnContext(ctx, "conversation summary load failed",
 			slog.String("conversation_id", conversationID),
 			slog.String("error", err.Error()),
@@ -810,6 +825,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	}
 
 	err = s.repo.Transaction(ctx, func(tx *gorm.DB) error {
+		if err := s.settleSendTx(ctx, tx, persistedUser, replaced); err != nil {
+			return err
+		}
 		if _, err := s.repo.CreateMessageTx(tx, assistant); err != nil {
 			return err
 		}
@@ -955,6 +973,7 @@ func (s *Service) sendSafetyResponse(
 	userID, conversationID string,
 	record *IdempotencyRecord,
 	persistedUser *Message,
+	replaced *messageBoundary,
 	language, timezone string,
 	assessment safety.Assessment,
 ) (*SendPayload, error) {
@@ -996,6 +1015,9 @@ func (s *Service) sendSafetyResponse(
 	}
 
 	err = s.repo.Transaction(ctx, func(tx *gorm.DB) error {
+		if err := s.settleSendTx(ctx, tx, persistedUser, replaced); err != nil {
+			return err
+		}
 		if _, err := s.repo.CreateMessageTx(tx, assistant); err != nil {
 			return err
 		}
@@ -1227,6 +1249,63 @@ func reverseMessages(messages []Message) {
 
 func conversationNotFound() *apierrors.Error {
 	return apierrors.NotFound("The conversation was not found.")
+}
+
+func errSendWithdrawn() *apierrors.Error {
+	return apierrors.Conflict("The message was deleted before the reply was ready.")
+}
+
+// recentContext returns the newest messages in chronological order, without the
+// ones a replacing send is about to drop.
+func (s *Service) recentContext(ctx context.Context, sent *Message, replaced *messageBoundary) ([]Message, error) {
+	if replaced == nil {
+		recent, err := s.repo.RecentMessages(ctx, sent.ConversationID, RecentMessageWindow)
+		if err != nil {
+			return nil, err
+		}
+		reverseMessages(recent)
+		return recent, nil
+	}
+	recent, err := s.repo.MessagesBefore(ctx, sent.ConversationID, replaced.CreatedAt, replaced.ID, RecentMessageWindow-1)
+	if err != nil {
+		return nil, err
+	}
+	reverseMessages(recent)
+	return append(recent, *sent), nil
+}
+
+func (s *Service) summaryContext(ctx context.Context, conversationID string, replaced *messageBoundary) (*ConversationSummary, error) {
+	if replaced == nil {
+		return s.repo.LatestSummary(ctx, conversationID)
+	}
+	return s.repo.SummaryBefore(ctx, conversationID, replaced.CreatedAt)
+}
+
+// withoutReplaced leaves out memories that only the replaced messages support.
+func (s *Service) withoutReplaced(
+	ctx context.Context,
+	conversationID string,
+	replaced *messageBoundary,
+	memories []memory.RetrievedMemory,
+) []memory.RetrievedMemory {
+	used := make([]string, 0, len(memories))
+	for _, item := range memories {
+		used = append(used, item.ID)
+	}
+	gone, err := s.repo.MemoriesOnlyFrom(ctx, conversationID, replaced.CreatedAt, replaced.ID, used)
+	if err != nil {
+		s.log.WarnContext(ctx, "replaced memory lookup failed; leaving memories out",
+			slog.String("conversation_id", conversationID),
+			slog.String("error", err.Error()))
+		return nil
+	}
+	kept := memories[:0]
+	for _, item := range memories {
+		if !gone[item.ID] {
+			kept = append(kept, item)
+		}
+	}
+	return kept
 }
 
 func messageNotFound() *apierrors.Error {

@@ -182,6 +182,75 @@ func (r *Repository) RecentMessages(ctx context.Context, conversationID string, 
 	return messages, nil
 }
 
+// MessagesBefore returns the newest messages older than a position, in
+// descending order.
+func (r *Repository) MessagesBefore(ctx context.Context, conversationID string, before time.Time, beforeID string, limit int) ([]Message, error) {
+	var messages []Message
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT id, conversation_id, user_id, role, content, created_at
+		 FROM messages
+		 WHERE conversation_id = ? AND (created_at, id) < (?, ?::uuid)
+		 ORDER BY created_at DESC, id DESC
+		 LIMIT ?`,
+		conversationID, before, beforeID, limit,
+	).Scan(&messages).Error; err != nil {
+		return nil, fmt.Errorf("messages before: %w", err)
+	}
+	return messages, nil
+}
+
+// SummaryBefore returns the newest summary that ends before a moment.
+func (r *Repository) SummaryBefore(ctx context.Context, conversationID string, before time.Time) (*ConversationSummary, error) {
+	var summary ConversationSummary
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT id, summary FROM conversation_summaries
+		 WHERE conversation_id = ? AND through_created_at < ?
+		 ORDER BY created_at DESC, id DESC
+		 LIMIT 1`,
+		conversationID, before,
+	).Scan(&summary).Error; err != nil {
+		return nil, fmt.Errorf("load earlier conversation summary: %w", err)
+	}
+	if summary.ID == "" {
+		return nil, nil
+	}
+	return &summary, nil
+}
+
+// MemoriesOnlyFrom returns which of memoryIDs have no source besides messages
+// of this conversation at or after a position.
+func (r *Repository) MemoriesOnlyFrom(ctx context.Context, conversationID string, from time.Time, fromID string, memoryIDs []string) (map[string]bool, error) {
+	var ids []string
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT ms.memory_id
+		 FROM memory_sources ms
+		 LEFT JOIN messages m ON m.id = ms.message_id
+		  AND m.conversation_id = ? AND (m.created_at, m.id) >= (?, ?::uuid)
+		 WHERE ms.memory_id IN ?
+		 GROUP BY ms.memory_id
+		 HAVING count(*) = count(m.id)`,
+		conversationID, from, fromID, memoryIDs,
+	).Scan(&ids).Error; err != nil {
+		return nil, fmt.Errorf("list memories of replaced messages: %w", err)
+	}
+	found := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		found[id] = true
+	}
+	return found, nil
+}
+
+// MessagesExist reports whether every id is still stored.
+func (r *Repository) MessagesExist(ctx context.Context, ids []string) (bool, error) {
+	var count int
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT count(*) FROM messages WHERE id IN ?`, ids,
+	).Row().Scan(&count); err != nil {
+		return false, fmt.Errorf("check messages: %w", err)
+	}
+	return count == len(ids), nil
+}
+
 // UpdateConversationTimestamp updates the conversation activity time.
 func (r *Repository) UpdateConversationTimestamp(tx *gorm.DB, conversationID string, now time.Time) error {
 	return tx.Exec(

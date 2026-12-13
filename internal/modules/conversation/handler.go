@@ -229,6 +229,7 @@ func (h *Handler) SendMessage(c *gin.Context) {
 		conversationID,
 		idempotencyKey,
 		request.Content,
+		request.ReplaceFrom,
 	)
 	if err != nil {
 		response.Error(c, err)
@@ -236,6 +237,29 @@ func (h *Handler) SendMessage(c *gin.Context) {
 	}
 
 	response.Data(c, http.StatusOK, payload)
+}
+
+// DeleteMessage handles DELETE /messages/{messageId}.
+func (h *Handler) DeleteMessage(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+
+	principal, ok := authn.From(c.Request.Context())
+	if !ok {
+		response.Error(c, apierrors.Unauthenticated("Authentication is required."))
+		return
+	}
+
+	messageID, ok := messageID(c)
+	if !ok {
+		return
+	}
+
+	if err := h.service.DeleteMessage(c.Request.Context(), principal.UserID, messageID); err != nil {
+		response.Error(c, err)
+		return
+	}
+
+	response.NoContent(c)
 }
 
 // Feedback handles POST /messages/{messageId}/feedback.

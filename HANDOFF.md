@@ -1,6 +1,15 @@
 # Session Handoff
 
-Last updated: 2026-12-13 (steps and insight efforts, schema 29, OpenAPI 1.13.0)
+Last updated: 2026-12-13 (delete, edit and ask again; schema 30, OpenAPI 1.14.0)
+
+## 2026-12-13: delete, edit and ask again
+
+| Part | State |
+|---|---|
+| What changed | `DELETE /messages/{messageId}` removes one exchange; `replace_from` on a send drops that message and what follows once the new reply is stored. Summaries, stored replies, unconfirmed memories and insight evidence from deleted messages go too. Migration `000030`, OpenAPI 1.14.0 |
+| Verified | `go test ./...`, the integration suite with `test/integration/message_forget_test.go` |
+| Rollback | As for 29: never plain `up` with an older image; use `up -d --no-build --no-deps api worker scheduler`. An older api returns an error for an insight whose chat source was deleted |
+| Not covered | A memory the person confirmed is kept as a candidate for review. An insight made from a deleted message stays, shown with its source deleted |
 
 ## 2026-12-13: steps, insight efforts, first story
 

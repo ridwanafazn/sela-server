@@ -6,6 +6,9 @@ All notable backend changes are recorded here.
 
 ### Added
 
+- Delete one exchange (`DELETE /messages/{messageId}`), and `replace_from` on a
+  send to edit a message or ask again. What was derived from deleted messages
+  goes with them. Migration `000030`, OpenAPI 1.14.0.
 - Steps: small things a person chose to try (`/steps`), asked about again after
   three days. No counts or streaks. Migration `000029`, OpenAPI 1.13.0.
 - Insights suggest up to three efforts (`efforts`), read the last five insights,

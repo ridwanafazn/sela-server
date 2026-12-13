@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.13.0
+  version: 1.14.0
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -1513,6 +1513,10 @@ paths:
         an LLM provider directly.
 
         Retries must reuse the same Idempotency-Key.
+
+        With replace_from, the new message takes the place of that message of
+        the user and of everything after it. The old messages are deleted only
+        once the new reply is stored; if none comes, nothing changes.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -1548,6 +1552,33 @@ paths:
           $ref: "#/components/responses/BadGateway"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
+
+  /messages/{messageId}:
+    delete:
+      tags: [Conversations]
+      operationId: deleteMessage
+      summary: Delete one exchange
+      description: |
+        Permanently deletes the user's message and the replies to it, whichever
+        of them is named, together with what was derived from them: summaries,
+        embeddings, feedback, unconfirmed memories and stored replies. Insights
+        that cited them show the source as deleted.
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Exchange deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/EmailNotVerified"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /messages/{messageId}/feedback:
     post:
@@ -2910,6 +2941,10 @@ components:
           type: string
           minLength: 1
           maxLength: 20000
+        replace_from:
+          type: string
+          format: uuid
+          description: A message of the user in this conversation to edit or ask again.
 
     MessageFeedbackRequest:
       type: object
