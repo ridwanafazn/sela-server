@@ -1,6 +1,18 @@
 # Session Handoff
 
-Last updated: 2026-12-13 (companion/v5 and Go 1.26.12 deployed; OpenAPI 1.12.1)
+Last updated: 2026-12-13 (stopped sends and cut answers handled, deployed; OpenAPI 1.12.1)
+
+## 2026-12-13: stopped and failed sends, cut answers
+
+| Part | State |
+|---|---|
+| What changed | A Companion send that fails or is canceled stores nothing (never a crisis message). A canceled request does not count against the circuit breaker. Insight, journal analysis, summary, extraction and safety-check answers cut by the output limit are asked once more with twice the room; an empty Companion reply too. No migration, no contract change |
+| Verified | `go test ./...` and the integration suite, including `test/integration/companion_cancel_test.go`; CI green on `9371a8b`; after the deploy: api healthy, health ready, no errors in the logs |
+| Not verified | A stop through Caddy from a phone. Look for "companion send stopped by the client" in the api logs after the first one |
+| Deployed | 2026-12-13: image `VERSION=9371a8b` on api, worker and scheduler |
+| Rollback | `sela-server:prev-62454a5` is on the VPS; tag it as `sela-server:vps`, then `up -d --no-build` |
+| Left as is | User messages left behind by failed sends before this deploy |
+| Next | Response style choice (3.2), named theories stored and knowledge cards (4), insights that suggest an effort (5), edit and replay (7) |
 
 ## 2026-12-13: companion/v5 and the security patch
 
