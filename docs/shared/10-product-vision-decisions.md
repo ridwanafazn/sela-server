@@ -2,7 +2,7 @@
 
 Version: 1.3
 Status: Accepted
-Date: 2026-11-21 (updated 2026-12-01)
+Date: 2026-11-21 (updated 2026-12-13)
 
 ## 1. Purpose
 
@@ -27,7 +27,7 @@ already implement it.
 |---|---|---|---|
 | 1 | Scheduled insights | Weekly and monthly reflections are MVP. User opt-in, timezone-aware, and user-configurable. | MVP |
 | 2 | Journal analysis | A core product capability, but post-MVP delivery. | Post-MVP backend Phase 4A and mobile implemented; device validation pending |
-| 3 | Frameworks and Life Priority | Internal, selective guidance. Not exposed as labels or scores. | MVP prompt guidance |
+| 3 | Frameworks and Life Priority | A theory may be named once, at the right moment, with its strength of support. Life Priority stays internal and is never a score. | Decided 2026-12-13; prompts not yet changed |
 | 4 | Companion challenge and adaptive style | Strengthen the Companion prompt now. Define healthy challenge and adaptive behavior explicitly. | Prompt v2 active; live quality evaluation pending |
 | 5 | "Explore further" | Handled through Companion, not as a new insight feedback action. | MVP UX |
 | 6 | Sensitive memory | Store only with explicit user consent. Default remains skip. | Backend and mobile implemented; device validation pending |
@@ -90,16 +90,29 @@ inspection, deletion, stale markers, evidence, and asynchronous job polling.
 Mobile request and inspection controls remain pending. See
 `docs/backend/19-journal-analysis.md`.
 
-### 3.3 Frameworks and Life Priority are internal guidance
+### 3.3 Theories may be named once; Life Priority stays internal
 
-Frameworks are thinking tools, not user-facing labels.
+Updated 2026-12-13 by the owner. The earlier rule kept frameworks hidden unless
+the user asked. Reflections then explained nothing the user could check or learn
+from.
+
+Frameworks are thinking tools, not automatic explanations of the user.
 
 Rules:
 
 - Select frameworks by relevance.
 - Do not force a framework into every response.
-- Do not name a framework unless the user asks or naming it clearly helps.
-- Use at most one or two frameworks in a single response.
+- A theory or concept MAY be named to the user when it explains what they are
+  going through, without waiting to be asked.
+- Name it once, at the most fitting moment: after the user has told enough and is
+  ready to hear an explanation, never while they are in acute distress or only
+  want to be heard.
+- Do not repeat it. Later messages in the same conversation may build on the idea
+  in plain words, without naming or explaining it again, unless the user asks.
+- Say in plain words how strong its support is (well supported, mixed, weak, or
+  only popular). A popular idea is never presented as established science.
+- Never invent a theory, book, author, study, or figure.
+- Use at most one or two lenses in a single response.
 - The Life Priority Framework orders reflection and next steps. It is not a
   score, a diagnosis, or a mandatory sequence.
 - `Improve`, `Maintain`, and `Accept` remain the only user-facing reflection
@@ -107,9 +120,9 @@ Rules:
 - Framework use must be evaluated for relevance, non-diagnosis, tone, and user
   burden.
 
-Implementation status: framework selection guidance is active in prompt v2 and
-covered by deterministic behavior tests. No new user-facing priority field or
-score is added to the MVP schema.
+Implementation status: the naming rule is decided but not implemented.
+`companion/v4` and `insight/v4` still hide framework names. No new user-facing
+priority field or score is added to the MVP schema.
 
 ### 3.4 Companion challenge and adaptive style are strengthened now
 
