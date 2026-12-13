@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 )
 
 // Message roles.
@@ -71,12 +72,14 @@ type EmbeddingProvider interface {
 
 // Provider error categories. Callers map these to safe API errors.
 var (
-	ErrInvalidRequest    = errors.New("ai: invalid request")
-	ErrAuthentication    = errors.New("ai: authentication failed")
-	ErrRateLimited       = errors.New("ai: rate limited")
-	ErrUnavailable       = errors.New("ai: provider unavailable")
-	ErrTimeout           = errors.New("ai: provider timeout")
-	ErrInvalidResponse   = errors.New("ai: invalid provider response")
+	ErrInvalidRequest  = errors.New("ai: invalid request")
+	ErrAuthentication  = errors.New("ai: authentication failed")
+	ErrRateLimited     = errors.New("ai: rate limited")
+	ErrUnavailable     = errors.New("ai: provider unavailable")
+	ErrTimeout         = errors.New("ai: provider timeout")
+	ErrInvalidResponse = errors.New("ai: invalid provider response")
+	// ErrOutputLimit means the model used up MaxTokens and left nothing usable.
+	ErrOutputLimit       = fmt.Errorf("%w: output limit reached", ErrInvalidResponse)
 	ErrDimensionMismatch = errors.New("ai: embedding dimension mismatch")
 )
 
@@ -98,6 +101,8 @@ func ErrorCategory(err error) string {
 		return "timeout"
 	case errors.Is(err, ErrUnavailable):
 		return "unavailable"
+	case errors.Is(err, ErrOutputLimit):
+		return "output_limit"
 	case errors.Is(err, ErrInvalidResponse):
 		return "invalid_response"
 	case errors.Is(err, ErrDimensionMismatch):

@@ -130,6 +130,9 @@ func (o *OpenAI) Generate(ctx context.Context, request GenerateRequest) (*Genera
 		return nil, fmt.Errorf("%w: empty completion", ErrInvalidResponse)
 	}
 	if strings.TrimSpace(response.Choices[0].Message.Content) == "" {
+		if response.Choices[0].FinishReason == FinishReasonLength {
+			return nil, ErrOutputLimit
+		}
 		return nil, fmt.Errorf("%w: empty completion (finish_reason=%s)", ErrInvalidResponse, response.Choices[0].FinishReason)
 	}
 
@@ -243,6 +246,11 @@ func (o *OpenAI) post(ctx context.Context, path string, payload any, sessionID s
 		if err == nil {
 			o.breaker.Record(true)
 			return body, nil
+		}
+		// The caller gave up. That says nothing about the provider, so it is
+		// not retried and does not count against it.
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return nil, ctx.Err()
 		}
 		lastErr = err
 		if !Retryable(err) {

@@ -22,6 +22,15 @@ All notable backend changes are recorded here.
 
 ### Fixed
 
+- A Companion send that fails or is canceled by the client now stores nothing.
+  The user message stayed behind before, so the next reply answered both, and a
+  quick retry got "still being processed" for two minutes. A crisis message is
+  never canceled.
+- A canceled request no longer counts against the AI provider's circuit breaker.
+- Insights, journal analyses, summaries, theme and memory extraction, and the
+  safety check no longer use a result the output limit cut: they ask once more
+  with twice the room. A Companion reply that came out empty is retried the same
+  way.
 - Companion replies no longer end mid-word. A reply that reaches the output
   limit (`finish_reason=length`) was stored as if it were complete. The server
   now asks the model to continue it once; when that is not possible, or the

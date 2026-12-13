@@ -39,7 +39,7 @@ func (c *SafetyClassifier) Classify(ctx context.Context, message string) (bool, 
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 
-	response, err := c.llm.Generate(ctx, ai.GenerateRequest{
+	response, err := ai.GenerateWhole(ctx, c.llm, ai.GenerateRequest{
 		Model:  c.model,
 		System: prompts.SafetyClassifierV1,
 		Messages: []ai.Message{{

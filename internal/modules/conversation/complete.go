@@ -2,6 +2,7 @@ package conversation
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 	"unicode"
@@ -11,7 +12,6 @@ import (
 )
 
 const (
-	finishReasonLength = "length"
 	// The app waits 120 seconds for a reply. A second model call is made only
 	// when the first one left room for it.
 	continueWithin      = 60 * time.Second
@@ -44,11 +44,16 @@ func completeReply(
 ) (*completedReply, error) {
 	started := time.Now()
 	first, err := llm.Generate(ctx, request)
+	// The whole limit can go to reasoning and leave no text to continue from.
+	if errors.Is(err, ai.ErrOutputLimit) && time.Since(started) < within {
+		request.MaxTokens *= 2
+		first, err = llm.Generate(ctx, request)
+	}
 	if err != nil {
 		return nil, err
 	}
 	reply := &completedReply{Content: first.Content, Model: first.Model, Usage: first.Usage}
-	if first.FinishReason != finishReasonLength {
+	if first.FinishReason != ai.FinishReasonLength {
 		return reply, nil
 	}
 	reply.HitLimit = true
@@ -69,7 +74,7 @@ func completeReply(
 			reply.Usage.InputTokens += more.Usage.InputTokens
 			reply.Usage.OutputTokens += more.Usage.OutputTokens
 			rest := strings.TrimSpace(more.Content)
-			reply.Cut = more.FinishReason == finishReasonLength
+			reply.Cut = more.FinishReason == ai.FinishReasonLength
 			if reply.Cut {
 				rest, _ = trimBrokenTail(rest)
 			}

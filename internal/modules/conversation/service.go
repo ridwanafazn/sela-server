@@ -361,6 +361,10 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	if err := validateContent(content); err != nil {
 		return nil, err
 	}
+	// A stop never drops a crisis message: the way to help must reach the history.
+	if s.safety != nil && safety.Assess(content).Level == safety.LevelCrisis {
+		ctx = context.WithoutCancel(ctx)
+	}
 	if err := s.enforceRateLimit(ctx, userID); err != nil {
 		return nil, err
 	}
@@ -407,6 +411,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	var (
 		replay        *SendPayload
 		persistedUser *Message
+		wroteMessage  bool
 	)
 	err = s.repo.Transaction(ctx, func(tx *gorm.DB) error {
 		claimed, err := s.repo.ClaimIdempotency(tx, record)
@@ -453,7 +458,7 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 			return err
 		}
 		if inserted {
-			persistedUser = userMessage
+			persistedUser, wroteMessage = userMessage, true
 			return nil
 		}
 
@@ -477,6 +482,20 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		return nil, apierrors.Internal()
 	}
 
+	// A send that ends without a reply, because it failed or the client stopped
+	// it, leaves nothing behind: the app puts the text back to be sent again.
+	answered := false
+	defer func() {
+		if answered {
+			return
+		}
+		written := ""
+		if wroteMessage {
+			written = persistedUser.ID
+		}
+		s.abandonSend(ctx, conversationID, record.ID, written)
+	}()
+
 	recent, err := s.repo.RecentMessages(ctx, conversationID, 20)
 	if err != nil {
 		return nil, err
@@ -493,7 +512,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		assessment = safety.Assess(content)
 	}
 	if assessment.Level == safety.LevelCrisis {
-		return s.sendSafetyResponse(ctx, userID, conversationID, record, persistedUser, language, timezone, assessment)
+		payload, err := s.sendSafetyResponse(ctx, userID, conversationID, record, persistedUser, language, timezone, assessment)
+		answered = err == nil
+		return payload, err
 	}
 
 	safetyNote := ""
@@ -683,6 +704,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	s.recordGenerationLatency(latency)
 	referenceID := conversationID
 	if err != nil {
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return nil, apierrors.Conflict("The send was stopped.")
+		}
 		s.recordGenerationError(ai.ErrorCategory(err))
 		if s.usage != nil {
 			s.usage.Record(ctx, aiusage.Event{
@@ -696,7 +720,6 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 				ReferenceID:   &referenceID,
 			})
 		}
-		_ = s.repo.DeleteIdempotency(ctx, record.ID)
 		s.log.WarnContext(ctx, "companion generation failed",
 			slog.String("trace_id", requestid.From(ctx)),
 			slog.String("conversation_id", conversationID),
@@ -823,9 +846,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		)
 	})
 	if err != nil {
-		_ = s.repo.DeleteIdempotency(ctx, record.ID)
 		return nil, err
 	}
+	answered = true
 
 	if s.jobs != nil && assessment.Level == safety.LevelNone {
 		count, countErr := s.repo.MessageCount(ctx, conversationID)
@@ -857,6 +880,24 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	)
 
 	return payload, nil
+}
+
+const abandonTimeout = 5 * time.Second
+
+// abandonSend runs after the request may already be canceled, so it does not use
+// the request's cancellation.
+func (s *Service) abandonSend(ctx context.Context, conversationID, recordID, messageID string) {
+	if errors.Is(ctx.Err(), context.Canceled) {
+		s.log.InfoContext(ctx, "companion send stopped by the client",
+			slog.String("conversation_id", conversationID))
+	}
+	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), abandonTimeout)
+	defer cancel()
+	if err := s.repo.AbandonSend(cleanup, recordID, messageID); err != nil {
+		s.log.WarnContext(ctx, "companion send cleanup failed",
+			slog.String("conversation_id", conversationID),
+			slog.String("error", err.Error()))
+	}
 }
 
 // FeedbackInput is a validated Companion feedback request.
@@ -964,7 +1005,6 @@ func (s *Service) sendSafetyResponse(
 		return s.repo.CompleteIdempotency(tx, record.ID, 200, body)
 	})
 	if err != nil {
-		_ = s.repo.DeleteIdempotency(ctx, record.ID)
 		return nil, err
 	}
 

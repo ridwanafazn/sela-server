@@ -283,7 +283,7 @@ func (s *ExtractionService) process(ctx context.Context, source *extractionSourc
 	}
 	referenceID := source.ID
 	started := time.Now()
-	response, err := s.llm.Generate(ctx, ai.GenerateRequest{
+	response, err := ai.GenerateWhole(ctx, s.llm, ai.GenerateRequest{
 		Model:          s.model,
 		System:         prompts.MemoryExtractionV3,
 		Messages:       []ai.Message{{Role: ai.RoleUser, Content: extractionInput(source)}},

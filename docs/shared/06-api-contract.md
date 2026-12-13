@@ -255,6 +255,9 @@ The backend MUST:
 - Apply explicit timeouts.
 - Return a safe error if generation fails.
 - Allow the client to retry with the same key.
+- Store nothing for a send that gets no reply, whether generation failed or the
+  client closed the request: the client keeps the text and sends it again. A
+  crisis message is never canceled.
 
 The response MUST NOT expose:
 

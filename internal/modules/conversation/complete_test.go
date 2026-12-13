@@ -13,6 +13,8 @@ import (
 type sequenceLLM struct {
 	replies  []ai.GenerateResponse
 	failFrom int
+	// emptyUntil makes the first calls spend the whole limit on nothing.
+	emptyUntil int
 	requests []ai.GenerateRequest
 }
 
@@ -21,7 +23,10 @@ func (s *sequenceLLM) Generate(_ context.Context, request ai.GenerateRequest) (*
 	if s.failFrom > 0 && len(s.requests) >= s.failFrom {
 		return nil, ai.ErrUnavailable
 	}
-	reply := s.replies[len(s.requests)-1]
+	if len(s.requests) <= s.emptyUntil {
+		return nil, ai.ErrOutputLimit
+	}
+	reply := s.replies[len(s.requests)-1-s.emptyUntil]
 	return &reply, nil
 }
 
@@ -43,6 +48,25 @@ func TestCompleteReplyLeavesAFinishedReplyAlone(t *testing.T) {
 	reply, err := completeReply(context.Background(), llm, question, "id", time.Minute)
 	if err != nil || reply.Content != "Sudah selesai." || reply.HitLimit || reply.Cut || len(llm.requests) != 1 {
 		t.Fatalf("reply = %+v, calls = %d, err = %v", reply, len(llm.requests), err)
+	}
+}
+
+func TestCompleteReplyRetriesWhenNothingCameOut(t *testing.T) {
+	llm := &sequenceLLM{emptyUntil: 1, replies: []ai.GenerateResponse{done("Jawaban.")}}
+	request := question
+	request.MaxTokens = 100
+
+	reply, err := completeReply(context.Background(), llm, request, "id", time.Minute)
+	if err != nil || reply.Content != "Jawaban." {
+		t.Fatalf("reply = %+v, err = %v", reply, err)
+	}
+	if len(llm.requests) != 2 || llm.requests[1].MaxTokens != 200 {
+		t.Fatalf("requests = %+v", llm.requests)
+	}
+
+	stuck := &sequenceLLM{emptyUntil: 2}
+	if _, err := completeReply(context.Background(), stuck, request, "id", time.Minute); !errors.Is(err, ai.ErrOutputLimit) {
+		t.Fatalf("err = %v, want output limit", err)
 	}
 }
 

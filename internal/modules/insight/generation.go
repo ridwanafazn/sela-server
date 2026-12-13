@@ -292,7 +292,7 @@ func (s *GenerationService) Process(
 	}
 
 	started := time.Now()
-	response, err := s.llm.Generate(ctx, ai.GenerateRequest{
+	response, err := ai.GenerateWhole(ctx, s.llm, ai.GenerateRequest{
 		Model:          s.model,
 		System:         prompt.String(),
 		Messages:       []ai.Message{{Role: ai.RoleUser, Content: "Generate the insight from the provided sources."}},

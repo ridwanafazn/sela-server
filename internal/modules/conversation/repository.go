@@ -234,9 +234,17 @@ func (r *Repository) DeleteIdempotencyTx(tx *gorm.DB, id string) error {
 	return tx.Exec(`DELETE FROM idempotency_keys WHERE id = ?`, id).Error
 }
 
-// DeleteIdempotency deletes a key.
-func (r *Repository) DeleteIdempotency(ctx context.Context, id string) error {
-	return r.db.WithContext(ctx).Exec(`DELETE FROM idempotency_keys WHERE id = ?`, id).Error
+// AbandonSend removes what a send that produced no reply left behind: its
+// idempotency key and, when messageID is set, the user's message. A send whose
+// reply was stored keeps both.
+func (r *Repository) AbandonSend(ctx context.Context, recordID, messageID string) error {
+	return r.Transaction(ctx, func(tx *gorm.DB) error {
+		released := tx.Exec(`DELETE FROM idempotency_keys WHERE id = ? AND response_status IS NULL`, recordID)
+		if released.Error != nil || released.RowsAffected == 0 || messageID == "" {
+			return released.Error
+		}
+		return tx.Exec(`DELETE FROM messages WHERE id = ?`, messageID).Error
+	})
 }
 
 // CompleteIdempotency stores the replayable response.
