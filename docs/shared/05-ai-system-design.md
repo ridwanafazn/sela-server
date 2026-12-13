@@ -540,7 +540,7 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
   `memory_extraction/v3` are active (2026-12-05). They treat a record's date as
   the writing date and handle past, hypothetical, and passing-thought writing.
   Live evaluation ran on 2026-12-05 (`test/eval/reports/`).
-- `companion/v4` is active (2026-12-09). It adds the habit trackers the user
+- `companion/v4` was added on 2026-12-09. It adds the habit trackers the user
   allowed, calm rules for slips, and a ban on tapering, detox and medication
   advice. Its habit rules ran against a real model on 2026-12-09
   (`internal/evaluation/live_habits_test.go`, 17 scenarios); the run led to the
@@ -549,6 +549,15 @@ The following decisions are locked for the MVP and are detailed in `docs/backend
   background, never as evidence, with the same calm rules. Checked live on
   2026-12-09 (`internal/modules/insight/live_trackers_test.go`): 18 answers,
   none rejected, none breaking a rule that a pattern can catch.
+- `companion/v5` (2026-12-13) answers why and what to do with reasons and one
+  to three steps, may name a theory once with its strength of support, and
+  always has the crisis number. The history budget is 4000 tokens. Compared on
+  2026-12-13 with the production model: on `test/eval/companion_v5.v1.json`
+  (10 model cases, 3 runs) v4 passed 19 of 30 and v5 24 of 30; the checks were
+  adjusted while testing, so earlier totals are not comparable. v5 did not
+  always name a fitting theory unasked. The habit rules failed 1 of 34 runs, a
+  false match. Two later cases (risk already raised, an act that can harm
+  someone) behaved as intended.
 - Future prompt changes require a new version, evaluation run, and documented
   decision.
 

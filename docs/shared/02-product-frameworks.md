@@ -459,7 +459,7 @@ Rules:
 
 The active Behavior prompts are:
 
-- `prompts/companion/v4.md`
+- `prompts/companion/v5.md`
 - `prompts/insight/v4.md`
 
 Framework use is covered by deterministic behavior tests for relevance,
