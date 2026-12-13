@@ -8,6 +8,7 @@ Last updated: 2026-12-13 (delete, edit and ask again; schema 30, OpenAPI 1.14.0)
 |---|---|
 | What changed | `DELETE /messages/{messageId}` removes one exchange; `replace_from` on a send drops that message and what follows once the new reply is stored. Summaries, stored replies, unconfirmed memories and insight evidence from deleted messages go too. Migration `000030`, OpenAPI 1.14.0 |
 | Verified | `go test ./...`, the integration suite with `test/integration/message_forget_test.go` |
+| Deployed | 2026-12-13: image `VERSION=5c6c136` on api, worker and scheduler; migration 30 applied, health ready, no errors in the first minutes. Rollback image `sela-server:prev-3f05443` |
 | Rollback | As for 29: never plain `up` with an older image; use `up -d --no-build --no-deps api worker scheduler`. An older api returns an error for an insight whose chat source was deleted |
 | Not covered | A memory the person confirmed is kept as a candidate for review. An insight made from a deleted message stays, shown with its source deleted |
 
