@@ -11,7 +11,7 @@ Last updated: 2026-12-13 (cut Companion replies fixed and deployed; OpenAPI 1.12
 | Cause | Inferred from the code and from a reply that stopped mid-word; the stored token count of that reply was not read |
 | Deployed | 2026-12-13: image `VERSION=7f5bf49`, shipped with `docker save \| gzip \| ssh docker load`, `up -d --no-build` |
 | Rollback | `sela-server:prev-8fc4494` is on the VPS; tag it as `sela-server:vps`, then `up -d --no-build` |
-| Open | CI's vulnerability scan fails on advisories for Go 1.26.11 and `golang.org/x/net` 0.60.0 (fixed in 1.26.12 and 0.64.0). The mobile display fix (chat opens at its last line, headings) is not released yet |
+| Open | CI's vulnerability scan is fixed by Go 1.26.12 and `golang.org/x/net` 0.64.0; the VPS image deployed on 2026-12-13 (`7f5bf49`) is still built with Go 1.26.11 and `x/net` 0.60.0 until the next deploy. The mobile display fix (chat opens at its last line, headings) is not released yet |
 
 ## 2026-12-09: insights read trackers (`insight/v4`)
 

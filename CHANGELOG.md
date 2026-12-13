@@ -4,6 +4,12 @@ All notable backend changes are recorded here.
 
 ## Unreleased
 
+### Security
+
+- Go 1.26.12 (was 1.26.11) and `golang.org/x/net` 0.64.0 (was 0.60.0), for
+  GO-2026-7049, GO-2026-7051 and GO-2026-7052. `golang.org/x/crypto`, `sync`,
+  `sys` and `text` moved with them.
+
 ### Fixed
 
 - Companion replies no longer end mid-word. A reply that reaches the output
