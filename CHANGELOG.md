@@ -4,6 +4,18 @@ All notable backend changes are recorded here.
 
 ## Unreleased
 
+### Fixed
+
+- Companion replies no longer end mid-word. A reply that reaches the output
+  limit (`finish_reason=length`) was stored as if it were complete. The server
+  now asks the model to continue it once; when that is not possible, or the
+  continuation is cut too, the broken tail is dropped and the reply says so.
+  The limit rose from 3000 to 6000 tokens, and the reply carries
+  `output_limit_hit` and `cut` in its metadata. The newest reply is also no
+  longer dropped whole from the model's history when it is longer than the
+  history budget: its end is kept, so "lanjutkan" has something to continue.
+  No migration, no contract change.
+
 ### Added
 
 - Insights can read habit trackers when the user allows it (prompt

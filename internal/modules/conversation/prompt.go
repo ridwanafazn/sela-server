@@ -153,6 +153,12 @@ func BuildMessages(recent []Message, budgetTokens int) []ai.Message {
 		message := recent[index]
 		tokens := tokenbudget.Estimate(message.Content)
 		if used+tokens > budgetTokens && len(selected) > 0 {
+			// The reply being answered is never dropped whole: without it
+			// "lanjutkan" has nothing to continue. Its end is what matters.
+			if len(selected) == 1 && message.Role == RoleAssistant {
+				message.Content = "…" + tailWithin(message.Content, max(budgetTokens-used, minPreviousReplyTokens))
+				selected = append(selected, message)
+			}
 			break
 		}
 		selected = append(selected, message)
@@ -172,6 +178,17 @@ func BuildMessages(recent []Message, budgetTokens int) []ai.Message {
 		messages = append(messages, ai.Message{Role: role, Content: message.Content})
 	}
 	return messages
+}
+
+const minPreviousReplyTokens = 600
+
+// tailWithin returns the longest end of text that fits the token budget.
+func tailWithin(text string, maxTokens int) string {
+	runes := []rune(text)
+	start := sort.Search(len(runes), func(index int) bool {
+		return tokenbudget.Estimate(string(runes[index:])) <= maxTokens
+	})
+	return string(runes[start:])
 }
 
 // BuildConversationContext returns an optional system-prompt block with the

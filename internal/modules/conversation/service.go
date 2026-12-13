@@ -34,8 +34,9 @@ const (
 	pendingIdempotencyAge = 2 * time.Minute
 	historyTokenBudget    = 1500
 	// Reasoning-capable models spend tokens on hidden reasoning before the
-	// visible answer, so the output budget must cover both.
-	maxOutputTokens          = 3000
+	// visible answer, so the output budget must cover both, with room for a
+	// long answer. A reply that still reaches it is handled by completeReply.
+	maxOutputTokens          = 6000
 	conversationPageLimit    = 100
 	defaultPageLimit         = 20
 	companionRateLimitKey    = "companion.message"
@@ -669,14 +670,14 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	}
 
 	started := time.Now()
-	response, err := s.llm.Generate(ctx, ai.GenerateRequest{
+	response, err := completeReply(ctx, s.llm, ai.GenerateRequest{
 		Model:       s.model,
 		System:      systemPrompt,
 		Messages:    history,
 		Temperature: 0.7,
 		MaxTokens:   maxOutputTokens,
 		SessionID:   conversationID,
-	})
+	}, language, continueWithin)
 	latency := time.Since(started)
 	s.recordGenerationLatency(latency)
 	referenceID := conversationID
@@ -716,6 +717,14 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		})
 	}
 
+	if response.HitLimit {
+		s.log.WarnContext(ctx, "companion reply hit the output limit",
+			slog.String("conversation_id", conversationID),
+			slog.Int("output_tokens", response.Usage.OutputTokens),
+			slog.Bool("still_cut", response.Cut),
+		)
+	}
+
 	assistantContent := response.Content
 	if assessment.Level == safety.LevelElevated {
 		assistantContent = s.safety.EnsureElevatedFooter(assistantContent, language, timezone)
@@ -736,6 +745,10 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		"memories_used":             len(memoriesUsed),
 		"conversation_summary_used": summaryText != "",
 		"recalled_messages":         len(recalled),
+	}
+	if response.HitLimit {
+		metadataValues["output_limit_hit"] = true
+		metadataValues["cut"] = response.Cut
 	}
 	if len(sources) > 0 {
 		metadataValues["sources"] = sources
