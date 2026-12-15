@@ -30,7 +30,9 @@ type Moment struct {
 	Note  *string `json:"note" gorm:"column:note"`
 	Stage *string `json:"stage" gorm:"column:stage"`
 	// Source says where SELA read a moment it filled in; nil for the person's own.
-	Source    *string   `json:"source" gorm:"column:source"`
+	Source *string `json:"source" gorm:"column:source"`
+	// SourceID names that writing, so the app can open it.
+	SourceID  *string   `json:"source_id" gorm:"column:source_id"`
 	CreatedAt time.Time `json:"created_at" gorm:"column:created_at"`
 	UpdatedAt time.Time `json:"updated_at" gorm:"column:updated_at"`
 }
@@ -54,7 +56,7 @@ func NewService(db *gorm.DB) *Service {
 	return &Service{db: db, now: time.Now}
 }
 
-const columns = `id, year, title, note, stage, source, created_at, updated_at`
+const columns = `id, year, title, note, stage, source, source_id, created_at, updated_at`
 
 // List returns every moment, latest year first; within a year, the order they
 // were added. A moment SELA filled in goes away with the writing it came from.
@@ -98,7 +100,7 @@ func (s *Service) Create(ctx context.Context, userID string, input Input) (Momen
 	moment.CreatedAt = s.now().UTC()
 	moment.UpdatedAt = moment.CreatedAt
 	if err := db.Exec(
-		`INSERT INTO life_moments (user_id, `+columns+`) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
+		`INSERT INTO life_moments (user_id, `+columns+`) VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)`,
 		userID, moment.ID, moment.Year, moment.Title, moment.Note, moment.Stage,
 		moment.CreatedAt, moment.UpdatedAt,
 	).Error; err != nil {

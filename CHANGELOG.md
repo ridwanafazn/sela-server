@@ -9,6 +9,8 @@ All notable backend changes are recorded here.
 - Unnamed chats are named from their first exchange
   (`POST /conversations/{conversationId}/title`); a typed name is never
   replaced.
+- A filled moment carries `source_id`, and a first filling offers the app's
+  life stages.
 - The timeline fills itself: at most once a week moments are added from what
   the person allows (`POST /life-moments/refresh`). Each can be changed or
   removed, and a removed one is not added again. Trackers are off until

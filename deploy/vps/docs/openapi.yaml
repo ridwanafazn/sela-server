@@ -3242,6 +3242,10 @@ components:
             source:
               type: [string, "null"]
               description: Set on a moment SELA filled in, until the person changes it.
+            source_id:
+              type: [string, "null"]
+              format: uuid
+              description: The writing a filled moment was read from.
             created_at:
               type: string
               format: date-time

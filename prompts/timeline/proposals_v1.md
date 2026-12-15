@@ -23,7 +23,7 @@ For each moment give:
 - "source_id": the id of the one item it comes from;
 - "year": when it happened, which may be years before the item was written; use
   the item's date only if it happened then;
-- "title": at most 60 characters, plain, in {{LANGUAGE}} ("id" is Indonesian),
+- "title": at most 40 characters, plain, in {{LANGUAGE}} ("id" is Indonesian),
   without "I" or "you", for example "Mulai kerja lepas desain";
 - "stage": one of the stages under <stages> if it clearly belongs to it,
   otherwise "".

@@ -238,6 +238,14 @@ func scope(limit int) string {
 		"nothing, and an empty list is the right answer then."
 }
 
+// defaultStages are the stages the app offers when writing a moment.
+func defaultStages(language string) []string {
+	if language == "en" {
+		return []string{"Childhood", "School", "College", "First job", "Working", "Family"}
+	}
+	return []string{"Masa kecil", "Sekolah", "Kuliah", "Awal bekerja", "Bekerja", "Berkeluarga"}
+}
+
 type item struct {
 	source string
 	id     *string
@@ -359,6 +367,10 @@ func (p *Proposer) ask(ctx context.Context, userID, material string, limit int) 
 		`SELECT DISTINCT stage FROM life_moments WHERE user_id = ? AND stage IS NOT NULL LIMIT 20`, userID,
 	).Scan(&stages).Error; err != nil {
 		return nil, fmt.Errorf("load stages: %w", err)
+	}
+	// An empty line has no stages yet, so offer the ones the app suggests.
+	if len(stages) == 0 {
+		stages = defaultStages(language)
 	}
 	prompt := "<already>\n" + prompttext.Escape(strings.Join(already, "\n")) + "\n</already>\n" +
 		"<stages>\n" + prompttext.Escape(strings.Join(stages, "\n")) + "\n</stages>\n" +

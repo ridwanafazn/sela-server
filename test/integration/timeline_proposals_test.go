@@ -140,6 +140,10 @@ func TestTimelineFillsItselfAndObeysSources(t *testing.T) {
 	if len(got) != 1 || got[0].Title != "Lulus kuliah" {
 		t.Fatalf("line = %+v", got)
 	}
+	// The app can open the writing it came from.
+	if got[0].SourceID == nil {
+		t.Fatalf("no source id: %+v", got[0])
+	}
 	// A moment whose message was deleted for good goes with it.
 	var source string
 	if err := db.SQL.QueryRowContext(ctx,

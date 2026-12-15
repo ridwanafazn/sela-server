@@ -10,11 +10,12 @@ import (
 )
 
 type momentPayload struct {
-	ID    string  `json:"id"`
-	Year  int     `json:"year"`
-	Title string  `json:"title"`
-	Note  *string `json:"note"`
-	Stage *string `json:"stage"`
+	ID       string  `json:"id"`
+	Year     int     `json:"year"`
+	Title    string  `json:"title"`
+	Note     *string `json:"note"`
+	Stage    *string `json:"stage"`
+	SourceID *string `json:"source_id"`
 }
 
 func TestLifeMomentsAreOrderedEditedAndPrivate(t *testing.T) {
