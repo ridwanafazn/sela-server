@@ -31,10 +31,13 @@ const (
 	firstRun      = 8
 	perRun        = 3
 	itemRunes     = 600
-	journalLimit  = 60
-	messageLimit  = 30
-	memoryLimit   = 20
-	stepLimit     = 15
+	// The first run reads old writing whole enough to find what is told late in
+	// a long entry.
+	firstItemRunes = 3000
+	journalLimit   = 60
+	messageLimit   = 30
+	memoryLimit    = 20
+	stepLimit      = 15
 )
 
 // Source is one switch: what the person chose, and whether their privacy
@@ -195,11 +198,12 @@ func (p *Proposer) run(ctx context.Context, userID string) (int, error) {
 		}
 	}
 
-	since := now.Add(-firstLookBack)
+	since, length := now.Add(-firstLookBack), firstItemRunes
 	if previous.LastRunAt != nil {
+		length = itemRunes
 		since = previous.LastRunAt.Add(-24 * time.Hour)
 	}
-	material, items, err := p.material(ctx, userID, sources, since, now)
+	material, items, err := p.material(ctx, userID, sources, since, now, length)
 	if err != nil {
 		release(previous.LastRunAt)
 		return 0, err
@@ -222,6 +226,18 @@ func (p *Proposer) run(ctx context.Context, userID string) (int, error) {
 	return p.keep(ctx, userID, suggested, items, limitNow)
 }
 
+// scope tells the model what it is reading: a first run goes through everything
+// written so far, a later one only through the week.
+func scope(limit int) string {
+	if limit == firstRun {
+		return "This is the first time: the material is everything they have written so " +
+			"far, and the timeline is still empty. Look through all of it for the " +
+			"things that happened to them, including ones mentioned only briefly."
+	}
+	return "The material is what they wrote since last time. Most weeks there is " +
+		"nothing, and an empty list is the right answer then."
+}
+
 type item struct {
 	source string
 	id     *string
@@ -233,6 +249,7 @@ func (p *Proposer) material(
 	userID string,
 	sources Sources,
 	since, now time.Time,
+	length int,
 ) (string, map[string]item, error) {
 	var records []insight.SourceRecord
 	repo := insight.NewRepository(p.db)
@@ -268,8 +285,8 @@ func (p *Proposer) material(
 		if len(runes) == 0 || safety.Assess(text).Level != safety.LevelNone {
 			return
 		}
-		if len(runes) > itemRunes {
-			runes = runes[:itemRunes]
+		if len(runes) > length {
+			runes = runes[:length]
 		}
 		when := ""
 		if date != nil {
@@ -352,11 +369,11 @@ func (p *Proposer) ask(ctx context.Context, userID, material string, limit int) 
 	started := time.Now()
 	response, err := ai.GenerateWhole(ctx, p.llm, ai.GenerateRequest{
 		Model: p.model,
-		System: strings.NewReplacer("{{LANGUAGE}}", language, "{{LIMIT}}", strconv.Itoa(limit)).
-			Replace(prompts.TimelineProposalsV1),
+		System: strings.NewReplacer("{{LANGUAGE}}", language, "{{LIMIT}}", strconv.Itoa(limit),
+			"{{SCOPE}}", scope(limit)).Replace(prompts.TimelineProposalsV1),
 		Messages:        []ai.Message{{Role: ai.RoleUser, Content: prompt}},
 		Temperature:     0.2,
-		MaxTokens:       2000,
+		MaxTokens:       4000,
 		ReasoningEffort: "low",
 	})
 	if p.usage != nil {
