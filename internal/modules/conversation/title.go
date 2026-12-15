@@ -69,7 +69,7 @@ func (s *Service) NameConversation(ctx context.Context, userID, conversationID s
 		System:          strings.ReplaceAll(prompts.ConversationTitleV1, "{{LANGUAGE}}", language),
 		Messages:        []ai.Message{{Role: ai.RoleUser, Content: talk.String()}},
 		Temperature:     0.3,
-		MaxTokens:       400,
+		MaxTokens:       800,
 		ReasoningEffort: "low",
 		SessionID:       conversationID,
 	})

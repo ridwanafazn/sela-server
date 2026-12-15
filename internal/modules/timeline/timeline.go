@@ -62,13 +62,14 @@ func (s *Service) List(ctx context.Context, userID string) ([]Moment, error) {
 	moments := []Moment{}
 	if err := s.db.WithContext(ctx).Raw(
 		`SELECT `+columns+` FROM life_moments l WHERE user_id = ?
-		   AND NOT (source = 'journal' AND EXISTS (
-		     SELECT 1 FROM journals j WHERE j.id = l.source_id AND j.deleted_at IS NOT NULL))
-		   AND NOT (source = 'memory' AND EXISTS (
-		     SELECT 1 FROM personal_memories m WHERE m.id = l.source_id AND m.deleted_at IS NOT NULL))
-		   AND NOT (source = 'message' AND EXISTS (
+		   -- Deleted messages leave no row behind, so the source must still exist.
+		   AND (source IS DISTINCT FROM 'journal' OR EXISTS (
+		     SELECT 1 FROM journals j WHERE j.id = l.source_id AND j.deleted_at IS NULL))
+		   AND (source IS DISTINCT FROM 'memory' OR EXISTS (
+		     SELECT 1 FROM personal_memories m WHERE m.id = l.source_id AND m.deleted_at IS NULL))
+		   AND (source IS DISTINCT FROM 'message' OR EXISTS (
 		     SELECT 1 FROM messages s JOIN conversations c ON c.id = s.conversation_id
-		     WHERE s.id = l.source_id AND c.deleted_at IS NOT NULL))
+		     WHERE s.id = l.source_id AND c.deleted_at IS NULL))
 		 ORDER BY year DESC, created_at, id`, userID,
 	).Scan(&moments).Error; err != nil {
 		return nil, fmt.Errorf("list moments: %w", err)

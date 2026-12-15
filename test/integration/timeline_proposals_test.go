@@ -140,6 +140,23 @@ func TestTimelineFillsItselfAndObeysSources(t *testing.T) {
 	if len(got) != 1 || got[0].Title != "Lulus kuliah" {
 		t.Fatalf("line = %+v", got)
 	}
+	// A moment whose message was deleted for good goes with it.
+	var source string
+	if err := db.SQL.QueryRowContext(ctx,
+		`SELECT source_id FROM life_moments WHERE id = $1`, got[0].ID).Scan(&source); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.SQL.ExecContext(ctx,
+		`UPDATE life_moments SET source = 'message', source_id = $2 WHERE id = $1`, got[0].ID, uuid.NewString()); err != nil {
+		t.Fatal(err)
+	}
+	if left := list(); len(left) != 0 {
+		t.Fatalf("orphan stayed: %+v", left)
+	}
+	if _, err := db.SQL.ExecContext(ctx,
+		`UPDATE life_moments SET source = 'journal', source_id = $2 WHERE id = $1`, got[0].ID, source); err != nil {
+		t.Fatal(err)
+	}
 	// Removed by the person, it is not put back by a later run, even when the
 	// model words the same entry differently.
 	model.title = "Wisuda sarjana"
