@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: SELA API
-  version: 1.14.0
+  version: 1.20.0
   description: |
     REST API for SELA, a personal AI journaling and companion platform.
 
@@ -38,6 +38,8 @@ tags:
     description: Companion conversations and messages.
   - name: Memories
     description: Personal memory review and feedback.
+  - name: Timeline
+    description: Moments a person places on their own life line.
   - name: Insights
     description: Asynchronous insight generation, evidence, and feedback.
   - name: Themes
@@ -950,6 +952,167 @@ paths:
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
 
+  /life-moments:
+    get:
+      tags: [Timeline]
+      summary: List the person's life timeline, latest year first
+      operationId: listLifeMoments
+      responses:
+        "200":
+          description: Moments.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/LifeMoment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Timeline]
+      summary: Add a moment to the timeline
+      operationId: createLifeMoment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LifeMomentInput"
+      responses:
+        "201":
+          description: Added.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LifeMoment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The timeline is full.
+
+  /life-moments/{momentId}:
+    parameters:
+      - name: momentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      tags: [Timeline]
+      summary: Replace a moment
+      operationId: updateLifeMoment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LifeMomentInput"
+      responses:
+        "200":
+          description: Replaced.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LifeMoment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Not found.
+    delete:
+      tags: [Timeline]
+      summary: Remove a moment
+      operationId: deleteLifeMoment
+      responses:
+        "204":
+          description: Removed.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Not found.
+
+  /life-moment-sources:
+    get:
+      tags: [Timeline]
+      summary: What the weekly filling of the timeline may read
+      operationId: getLifeMomentSources
+      responses:
+        "200":
+          description: Overview.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LifeMomentOverview"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      tags: [Timeline]
+      summary: Choose what the weekly filling may read
+      operationId: setLifeMomentSources
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LifeMomentSourceChoices"
+      responses:
+        "200":
+          description: Saved. Applies from the next run.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LifeMomentOverview"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /life-moments/refresh:
+    post:
+      tags: [Timeline]
+      summary: Fill in the timeline if a week has passed
+      description: >-
+        Asks the model at most once a week. A failed run is not an error; the
+        overview comes back with nothing added.
+      operationId: refreshLifeMoments
+      responses:
+        "200":
+          description: Overview.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LifeMomentOverview"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
   /steps:
     get:
       tags: [Steps]
@@ -1474,6 +1637,34 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /conversations/{conversationId}/title:
+    parameters:
+      - $ref: "#/components/parameters/ConversationId"
+    post:
+      tags: [Conversations]
+      summary: Name an unnamed chat
+      description: |
+        Gives a chat without a title a name of two to four lowercase words, once
+        it has a reply. A chat that already has a title is returned unchanged,
+        as is one that could not be named.
+      operationId: nameConversation
+      responses:
+        "200":
+          description: The conversation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Conversation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /conversations/{conversationId}/messages:
     parameters:
       - $ref: "#/components/parameters/ConversationId"
@@ -2351,6 +2542,14 @@ components:
           example: Asia/Jakarta
         communication_style:
           $ref: "#/components/schemas/CommunicationStyle"
+        gender:
+          type: [string, "null"]
+          enum: [female, male, null]
+        birth_date:
+          type: [string, "null"]
+          format: date
+        city:
+          type: [string, "null"]
 
     Me:
       type: object
@@ -2435,6 +2634,20 @@ components:
           type: string
         communication_style:
           $ref: "#/components/schemas/CommunicationStyle"
+        gender:
+          type: [string, "null"]
+          enum: [female, male, null]
+          description: Optional. null clears it.
+        birth_date:
+          type: [string, "null"]
+          format: date
+          description: Optional, and at least 17 years ago. null clears it.
+        city:
+          type: [string, "null"]
+          maxLength: 80
+          description: >-
+            Optional. Letters, spaces and . , ' ( ) - only. null or an empty
+            string clears it.
 
     DeleteAccountRequest:
       type: object
@@ -2844,6 +3057,11 @@ components:
         updated_at:
           type: string
           format: date-time
+        preview:
+          type: string
+          description: >-
+            The first 120 characters of the person's first message. Sent by the
+            list only, and absent for a chat without one.
 
     ConversationResponse:
       type: object
@@ -2921,6 +3139,115 @@ components:
           maxItems: 5
           items:
             $ref: "#/components/schemas/CompanionSource"
+        references:
+          type: array
+          description: >-
+            Published material found when the message asked why; omitted when no
+            search ran or it found nothing.
+          items:
+            $ref: "#/components/schemas/CompanionReference"
+
+    CompanionReference:
+      type: object
+      required: [title, url]
+      properties:
+        title:
+          type: string
+        authors:
+          type: string
+        year:
+          type: integer
+        url:
+          type: string
+          format: uri
+
+    InsightLens:
+      type: object
+      description: >-
+        The theory behind an insight, written from search results; omitted when
+        search is off, found nothing, or the writing shows risk.
+      required: [text, references]
+      properties:
+        text:
+          type: string
+        references:
+          type: array
+          items:
+            $ref: "#/components/schemas/CompanionReference"
+
+    LifeMomentSourceChoices:
+      type: object
+      required: [journals, chats, habits]
+      properties:
+        journals:
+          type: boolean
+        chats:
+          type: boolean
+          description: Memories and Companion conversations.
+        habits:
+          type: boolean
+          description: Trackers and finished steps.
+    LifeMomentSource:
+      type: object
+      required: ['on', allowed]
+      properties:
+        'on':
+          type: boolean
+        allowed:
+          type: boolean
+          description: False when the privacy settings rule it out.
+    LifeMomentOverview:
+      type: object
+      required: [sources, added]
+      properties:
+        added:
+          type: integer
+          description: Moments this request put on the line.
+        sources:
+          type: object
+          required: [journals, chats, habits]
+          properties:
+            journals:
+              $ref: "#/components/schemas/LifeMomentSource"
+            chats:
+              $ref: "#/components/schemas/LifeMomentSource"
+            habits:
+              $ref: "#/components/schemas/LifeMomentSource"
+
+    LifeMomentInput:
+      type: object
+      required: [year, title]
+      properties:
+        year:
+          type: integer
+          minimum: 1900
+        title:
+          type: string
+          maxLength: 120
+        note:
+          type: [string, "null"]
+          maxLength: 500
+        stage:
+          type: [string, "null"]
+          maxLength: 40
+    LifeMoment:
+      allOf:
+        - $ref: "#/components/schemas/LifeMomentInput"
+        - type: object
+          required: [id, created_at, updated_at]
+          properties:
+            id:
+              type: string
+              format: uuid
+            source:
+              type: [string, "null"]
+              description: Set on a moment SELA filled in, until the person changes it.
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
 
     MessageListResponse:
       type: object
@@ -3218,6 +3545,8 @@ components:
           items:
             type: string
             maxLength: 200
+        lens:
+          $ref: "#/components/schemas/InsightLens"
         period_start:
           type: [string, "null"]
           format: date
@@ -4105,6 +4434,7 @@ components:
         - memory_extraction_enabled
         - theme_extraction_enabled
         - tracker_context_enabled
+        - profile_context_enabled
         - sensitive_memory_granted
         - adult_confirmed
         - terms_version
@@ -4134,6 +4464,12 @@ components:
             Notes are never sent. An insight treats trackers as background and
             never cites one as evidence. Turning it off takes effect on the
             next message and the next insight job.
+        profile_context_enabled:
+          type: boolean
+          description: >-
+            Off until the user allows it. When on, and ai_context_mode is not
+            none, the Companion may use the age in years, gender and city from
+            the profile. The birth date itself is never sent to the model.
         sensitive_memory_granted:
           type: boolean
         adult_confirmed:
@@ -4164,6 +4500,8 @@ components:
         theme_extraction_enabled:
           type: boolean
         tracker_context_enabled:
+          type: boolean
+        profile_context_enabled:
           type: boolean
 
     Entitlement:

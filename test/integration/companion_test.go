@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 
 type conversationPayload struct {
 	ID        string    `json:"id"`
+	Preview   *string   `json:"preview"`
 	Title     *string   `json:"title"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -446,4 +448,56 @@ func TestCompanionValidation(t *testing.T) {
 	if invalidConversation.Status != http.StatusNotFound {
 		t.Errorf("invalid conversation = %d, want 404", invalidConversation.Status)
 	}
+}
+
+func TestConversationListShowsTheFirstMessage(t *testing.T) {
+	router, _ := newAPI(t, testConfig())
+	user := newTestUser(t, router)
+	conversation := mustCreateConversation(t, router, user.AccessToken, "Cuplikan")
+	listed := func() conversationPayload {
+		t.Helper()
+		result := do(t, router, http.MethodGet, "/api/v1/conversations", requestOptions{token: user.AccessToken})
+		if result.Status != http.StatusOK {
+			t.Fatalf("list = %d: %s", result.Status, result.Body)
+		}
+		return decodeJSON[conversationListEnvelope](t, result.Body).Data[0]
+	}
+	if got := listed().Preview; got != nil {
+		t.Fatalf("preview of an empty chat = %q, want none", *got)
+	}
+
+	send := func(body map[string]any) sendEnvelope {
+		t.Helper()
+		result := do(t, router, http.MethodPost, "/api/v1/conversations/"+conversation.ID+"/messages", requestOptions{
+			token:   user.AccessToken,
+			headers: map[string]string{"Idempotency-Key": uuid.NewString()},
+			body:    body,
+		})
+		if result.Status != http.StatusOK {
+			t.Fatalf("send = %d: %s", result.Status, result.Body)
+		}
+		return decodeJSON[sendEnvelope](t, result.Body)
+	}
+	want := func(when, preview string) {
+		t.Helper()
+		if got := listed().Preview; got == nil || *got != preview {
+			t.Fatalf("preview %s = %v, want %q", when, got, preview)
+		}
+	}
+
+	long := strings.Repeat("a", 200)
+	first := send(map[string]any{"content": long})
+	send(map[string]any{"content": "Pesan kedua."})
+	want("of a long first message", long[:120])
+
+	// The list must not keep showing words the person took back.
+	edited := send(map[string]any{"content": "Versi baru.", "replace_from": first.Data.UserMessage.ID})
+	want("after an edit", "Versi baru.")
+
+	send(map[string]any{"content": "Pesan ketiga."})
+	deleted := do(t, router, http.MethodDelete, "/api/v1/messages/"+edited.Data.UserMessage.ID, requestOptions{token: user.AccessToken})
+	if deleted.Status != http.StatusNoContent {
+		t.Fatalf("delete = %d: %s", deleted.Status, deleted.Body)
+	}
+	want("after a delete", "Pesan ketiga.")
 }

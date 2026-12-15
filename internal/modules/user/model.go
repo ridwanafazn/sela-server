@@ -27,6 +27,9 @@ type Me struct {
 	Language           string
 	Timezone           string
 	CommunicationStyle string
+	Gender             *string
+	BirthDate          *time.Time
+	City               *string
 }
 
 // ProfilePatch describes the fields to change. Unset fields are preserved.
@@ -35,9 +38,13 @@ type ProfilePatch struct {
 	Language           OptionalString
 	Timezone           OptionalString
 	CommunicationStyle OptionalString
+	Gender             OptionalString
+	BirthDate          OptionalString
+	City               OptionalString
 }
 
 // IsEmpty reports whether the patch changes nothing.
 func (p ProfilePatch) IsEmpty() bool {
-	return !p.DisplayName.Set && !p.Language.Set && !p.Timezone.Set && !p.CommunicationStyle.Set
+	return !p.DisplayName.Set && !p.Language.Set && !p.Timezone.Set && !p.CommunicationStyle.Set &&
+		!p.Gender.Set && !p.BirthDate.Set && !p.City.Set
 }

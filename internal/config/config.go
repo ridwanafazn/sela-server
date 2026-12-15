@@ -36,6 +36,7 @@ type Config struct {
 	RateLimit     RateLimit
 	AI            AI
 	Safety        Safety
+	Reference     Reference
 	Email         Email
 	PrePublic     PrePublic
 	Observability Observability
@@ -183,6 +184,14 @@ type Safety struct {
 	// that the phrase filter let through.
 	ClassifierEnabled bool
 	ClassifierTimeout time.Duration
+}
+
+// Reference configures the search for published material about a theory.
+type Reference struct {
+	// Enabled lets the Companion send the name of a concept, never the
+	// person's words, to OpenAlex and Wikipedia when asked why.
+	Enabled        bool
+	OpenAlexAPIKey string
 }
 
 // EmbeddingModelName returns the effective embedding model identifier.
@@ -408,6 +417,10 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 	if safetyCfg.ClassifierEnabled && safetyCfg.ClassifierTimeout <= 0 {
 		problems = append(problems, "SAFETY_CLASSIFIER_TIMEOUT must be positive")
 	}
+	referenceCfg := Reference{
+		Enabled:        boolValue(lookup, "REFERENCE_SEARCH_ENABLED", false, &problems),
+		OpenAlexAPIKey: strings.TrimSpace(stringValue(lookup, "OPENALEX_API_KEY", "")),
+	}
 	emailCfg := Email{
 		Provider:     strings.ToLower(stringValue(lookup, "EMAIL_PROVIDER", "noop")),
 		OutboxDir:    strings.TrimSpace(stringValue(lookup, "EMAIL_OUTBOX_DIR", "var/mail")),
@@ -554,6 +567,7 @@ func load(lookup func(string) (string, bool)) (*Config, error) {
 		RateLimit:     rateLimitCfg,
 		AI:            aiCfg,
 		Safety:        safetyCfg,
+		Reference:     referenceCfg,
 		Email:         emailCfg,
 		PrePublic:     prePublicCfg,
 		Observability: observabilityCfg,

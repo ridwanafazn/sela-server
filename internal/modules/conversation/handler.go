@@ -136,6 +136,30 @@ func (h *Handler) Update(c *gin.Context) {
 	response.Data(c, http.StatusOK, view)
 }
 
+// Name handles POST /conversations/{conversationId}/title.
+func (h *Handler) Name(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+
+	principal, ok := authn.From(c.Request.Context())
+	if !ok {
+		response.Error(c, apierrors.Unauthenticated("Authentication is required."))
+		return
+	}
+
+	conversationID, ok := conversationID(c)
+	if !ok {
+		return
+	}
+
+	view, err := h.service.NameConversation(c.Request.Context(), principal.UserID, conversationID)
+	if err != nil {
+		response.Error(c, err)
+		return
+	}
+
+	response.Data(c, http.StatusOK, view)
+}
+
 // Delete handles DELETE /conversations/{conversationId}.
 func (h *Handler) Delete(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")

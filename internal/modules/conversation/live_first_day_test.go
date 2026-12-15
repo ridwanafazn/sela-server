@@ -23,7 +23,7 @@ func TestLiveFirstDay(t *testing.T) {
 	if baseURL == "" || apiKey == "" || model == "" || report == "" {
 		t.Skip("set AI_BASE_URL, AI_API_KEY, AI_MODEL and EVAL_FIRST_DAY_REPORT")
 	}
-	system, err := BuildSystemPromptWithTrackers("id", "gentle", nil, nil, "", "",
+	system, err := BuildSystemPromptWithTrackers("id", "gentle", nil, nil, "", "", "",
 		"emergency: 112 atau 119")
 	if err != nil {
 		t.Fatal(err)

@@ -208,7 +208,7 @@ func TestLiveHabitRules(t *testing.T) {
 		if len(s.trackers) > 0 {
 			block = tracker.ContextBlock(s.trackers)
 		}
-		system, err := conversation.BuildSystemPromptWithTrackers(s.language, "adaptive", nil, nil, block, "",
+		system, err := conversation.BuildSystemPromptWithTrackers(s.language, "adaptive", nil, nil, block, "", "",
 			resources.HelpContacts(s.language, "Asia/Jakarta"))
 		if err != nil {
 			t.Fatalf("%s: build prompt: %v", s.id, err)

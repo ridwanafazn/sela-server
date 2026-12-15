@@ -46,7 +46,11 @@ func (r *Repository) GetConversation(ctx context.Context, userID, id string) (*C
 
 // ListConversations returns up to limit+1 conversations in stable order.
 func (r *Repository) ListConversations(ctx context.Context, userID string, after *time.Time, afterID string, limit int) ([]Conversation, error) {
-	query := `SELECT id, user_id, title, created_at, updated_at
+	// The preview is read, not stored, so it follows edits and deletes.
+	query := `SELECT id, user_id, title, created_at, updated_at,
+	                 (SELECT left(m.content, 120) FROM messages m
+	                  WHERE m.conversation_id = conversations.id AND m.role = 'user'
+	                  ORDER BY m.created_at, m.id LIMIT 1) AS preview
 	          FROM conversations
 	          WHERE user_id = ? AND deleted_at IS NULL`
 	args := []any{userID}
@@ -64,6 +68,31 @@ func (r *Repository) ListConversations(ctx context.Context, userID string, after
 		return nil, fmt.Errorf("list conversations: %w", err)
 	}
 	return conversations, nil
+}
+
+// FirstMessages returns the start of a chat, oldest first.
+func (r *Repository) FirstMessages(ctx context.Context, conversationID string, limit int) ([]Message, error) {
+	var messages []Message
+	if err := r.db.WithContext(ctx).Raw(
+		`SELECT role, content FROM messages WHERE conversation_id = ? ORDER BY created_at, id LIMIT ?`,
+		conversationID, limit,
+	).Scan(&messages).Error; err != nil {
+		return nil, fmt.Errorf("load first messages: %w", err)
+	}
+	return messages, nil
+}
+
+// NameUnnamedConversation sets the title only while there is none, so a name
+// typed meanwhile wins. The chat keeps its place in the list.
+func (r *Repository) NameUnnamedConversation(ctx context.Context, userID, id, title string) error {
+	if err := r.db.WithContext(ctx).Exec(
+		`UPDATE conversations SET title = ?
+		 WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND coalesce(trim(title), '') = ''`,
+		title, id, userID,
+	).Error; err != nil {
+		return fmt.Errorf("name conversation: %w", err)
+	}
+	return nil
 }
 
 // UpdateConversationTitle updates one owned conversation title.

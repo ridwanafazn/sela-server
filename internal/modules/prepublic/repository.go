@@ -155,7 +155,8 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 		`SELECT u.id, u.email, u.email_verified_at, u.created_at, u.updated_at,
 		        p.display_name, p.language, p.timezone, p.communication_style,
 		        p.adult_confirmed_at, p.terms_accepted_at, p.terms_version,
-		        p.privacy_accepted_at, p.privacy_version
+		        p.privacy_accepted_at, p.privacy_version,
+		        p.gender, p.birth_date, p.city
 		 FROM users u JOIN profiles p ON p.user_id = u.id
 		 WHERE u.id = ?`,
 		userID,
@@ -237,7 +238,7 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 			name: "insights",
 			query: `SELECT id, title, summary, observation, interpretation, hypothesis,
 			               confidence, confidence_label, reflection_question,
-			               suggested_direction, efforts::text AS efforts,
+			               suggested_direction, efforts::text AS efforts, lens::text AS lens,
 			               period_start, period_end, generation_type,
 			               model, prompt_version, created_at, updated_at, deleted_at
 			        FROM insights WHERE user_id = ? ORDER BY created_at, id`,
@@ -262,9 +263,19 @@ func (r *Repository) Export(ctx context.Context, userID string) (map[string]any,
 		{
 			name: "privacy_preferences",
 			query: `SELECT ai_context_mode, memory_extraction_enabled, theme_extraction_enabled,
-			               tracker_context_enabled,
+			               tracker_context_enabled, profile_context_enabled,
 			               created_at, updated_at
 			        FROM privacy_preferences WHERE user_id = ?`,
+		},
+		{
+			name: "life_moment_suggestions",
+			query: `SELECT year, title, created_at
+			        FROM life_moment_suggestions WHERE user_id = ? ORDER BY created_at, title`,
+		},
+		{
+			name: "life_moments",
+			query: `SELECT id, year, title, note, stage, source, created_at, updated_at
+			        FROM life_moments WHERE user_id = ? ORDER BY year, created_at, id`,
 		},
 		{
 			name: "steps",

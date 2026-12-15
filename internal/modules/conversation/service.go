@@ -20,6 +20,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
 	"github.com/ridwanafazn/sela-server/internal/platform/observability"
 	"github.com/ridwanafazn/sela-server/internal/platform/ratelimit"
+	"github.com/ridwanafazn/sela-server/internal/platform/reference"
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/internal/shared/apierrors"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
@@ -58,6 +59,8 @@ type Service struct {
 	safety    *safety.Service
 	// classifier is nil unless the second safety layer is enabled.
 	classifier *SafetyClassifier
+	// references is nil unless reference search is enabled.
+	references reference.Finder
 	usage      *aiusage.Service
 	privacy    PrivacyReader
 	trackers   TrackerReader
@@ -692,13 +695,33 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 		}
 	}
 
-	systemPrompt, err := BuildSystemPromptWithTrackers(language, style, retrieved, memoriesUsed, trackerContext, safetyNote,
+	person, err := s.repo.AboutPerson(ctx, userID)
+	if err != nil {
+		// Optional detail: a reply without it is still a good reply.
+		s.log.WarnContext(ctx, "companion profile context failed; leaving it out",
+			slog.String("conversation_id", conversationID),
+			slog.String("error", err.Error()),
+		)
+		person = Person{}
+	}
+
+	systemPrompt, err := BuildSystemPromptWithTrackers(language, style, retrieved, memoriesUsed, trackerContext,
+		person.promptBlock(timezone, time.Now()), safetyNote,
 		s.safety.HelpContacts(language, timezone))
 	if err != nil {
 		return nil, err
 	}
 	if conversationContext := BuildConversationContext(summaryText, recalled); conversationContext != "" {
 		systemPrompt += "\n\n" + conversationContext
+	}
+
+	// Never for a message with any risk: the answer is then about safety.
+	var found []reference.Reference
+	if assessment.Level == safety.LevelNone {
+		var searched bool
+		if found, searched = s.lookUp(ctx, userID, conversationID, previous, content); searched {
+			systemPrompt += "\n\n" + buildReferenceContext(found)
+		}
 	}
 
 	history := BuildMessages(recent, historyTokenBudget)
@@ -791,6 +814,9 @@ func (s *Service) SendMessage(ctx context.Context, userID, conversationID, idemp
 	}
 	if len(sources) > 0 {
 		metadataValues["sources"] = sources
+	}
+	if len(found) > 0 {
+		metadataValues["references"] = reference.Views(found)
 	}
 	if assessment.Level != safety.LevelNone {
 		metadataValues["safety_level"] = assessment.Level

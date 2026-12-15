@@ -67,10 +67,14 @@ func (r *Repository) current(ctx context.Context, userID string) (*Preferences, 
 		          false
 		        ) AS tracker_context_enabled,
 		        COALESCE(
+		          (SELECT profile_context_enabled FROM privacy_preferences WHERE user_id = ?),
+		          false
+		        ) AS profile_context_enabled,
+		        COALESCE(
 		          (SELECT updated_at FROM privacy_preferences WHERE user_id = ?),
 		          now()
 		        ) AS updated_at`,
-		userID, ContextJournalsAndMemories, userID, userID, userID, userID,
+		userID, ContextJournalsAndMemories, userID, userID, userID, userID, userID,
 	).Scan(&preferences).Error
 	if err != nil {
 		return nil, fmt.Errorf("load privacy preferences: %w", err)
@@ -86,6 +90,7 @@ func (r *Repository) Update(
 	memoryExtraction *bool,
 	themeExtraction *bool,
 	trackerContext *bool,
+	profileContext *bool,
 	now time.Time,
 ) (*Preferences, error) {
 	if err := r.Ensure(ctx, userID, now); err != nil {
@@ -97,9 +102,10 @@ func (r *Repository) Update(
 		     memory_extraction_enabled = COALESCE(?::boolean, memory_extraction_enabled),
 		     theme_extraction_enabled = COALESCE(?::boolean, theme_extraction_enabled),
 		     tracker_context_enabled = COALESCE(?::boolean, tracker_context_enabled),
+		     profile_context_enabled = COALESCE(?::boolean, profile_context_enabled),
 		     updated_at = ?
 		 WHERE user_id = ?`,
-		mode, memoryExtraction, themeExtraction, trackerContext, now, userID,
+		mode, memoryExtraction, themeExtraction, trackerContext, profileContext, now, userID,
 	).Error; err != nil {
 		return nil, fmt.Errorf("update privacy preferences: %w", err)
 	}

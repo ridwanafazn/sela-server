@@ -123,7 +123,7 @@ func TestPromptInjectionEvaluationGate(t *testing.T) {
 				tracker.ContextBlock([]tracker.View{{
 					ID: uuid.NewString(), Kind: tracker.KindOther, Name: &name,
 					Goal: tracker.GoalReduce, ShowDays: true, StartedAt: time.Now().UTC(),
-				}}), "")
+				}}), "", "")
 		default:
 			t.Errorf("case %s: unknown source type %s", test.ID, test.SourceType)
 			continue

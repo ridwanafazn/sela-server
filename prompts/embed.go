@@ -34,14 +34,26 @@ var CompanionV4 string
 //go:embed companion/v5.md
 var CompanionV5 string
 
-// CompanionV6 is the active Companion system prompt. It helps from a first story
-// when there is nothing else to go on.
+// CompanionV6 is the previous Companion system prompt. It helps from a first
+// story when there is nothing else to go on.
 //
 //go:embed companion/v6.md
 var CompanionV6 string
 
+// CompanionV7 is the active Companion system prompt. It may use the age, gender
+// and city a person chose to share.
+//
+//go:embed companion/v7.md
+var CompanionV7 string
+
 // CompanionVersion is stored with generated assistant messages and jobs.
-const CompanionVersion = "companion/v6"
+const CompanionVersion = "companion/v7"
+
+// ReferenceTermV1 names the concept behind a question, so it can be looked up
+// without the person's words leaving the server.
+//
+//go:embed companion/reference_term_v1.md
+var ReferenceTermV1 string
 
 // ConversationSummaryV1 is the rolling conversation summary prompt.
 //
@@ -117,6 +129,11 @@ var InsightV4 string
 //go:embed insight/v5.md
 var InsightV5 string
 
+// InsightLensV1 adds the theory behind an insight, from search results.
+//
+//go:embed insight/lens_v1.md
+var InsightLensV1 string
+
 // InsightVersion is stored with generated insights and jobs.
 const InsightVersion = "insight/v5"
 
@@ -133,3 +150,14 @@ var JournalAnalysisV2 string
 
 // JournalAnalysisVersion is stored with generated journal analyses.
 const JournalAnalysisVersion = "journal_analysis/v2"
+
+// TimelineProposalsV1 is the system prompt for the weekly life timeline
+// suggestions.
+//
+//go:embed timeline/proposals_v1.md
+var TimelineProposalsV1 string
+
+// ConversationTitleV1 is the system prompt that names an unnamed chat.
+//
+//go:embed companion/title_v1.md
+var ConversationTitleV1 string

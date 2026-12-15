@@ -6,6 +6,31 @@ All notable backend changes are recorded here.
 
 ### Added
 
+- Unnamed chats are named from their first exchange
+  (`POST /conversations/{conversationId}/title`); a typed name is never
+  replaced.
+- The timeline fills itself: at most once a week moments are added from what
+  the person allows (`POST /life-moments/refresh`). Each can be changed or
+  removed, and a removed one is not added again. Trackers are off until
+  switched on. Migration `000034`, OpenAPI 1.20.0.
+- The Companion prompt says what each preferred style means, so gentle and
+  direct answers differ.
+- The life timeline (`/life-moments`): moments a person places by year, with a
+  note and a stage of life. In the data export. Migration
+  `000033`, OpenAPI 1.19.0.
+- With `REFERENCE_SEARCH_ENABLED`, a new insight may carry `lens`: the theory
+  behind it, written from search results, with those results. Skipped when a
+  source shows risk. Migration `000032`, OpenAPI 1.18.0.
+- With `REFERENCE_SEARCH_ENABLED`, a Companion message that asks why is looked
+  up: the model names the concept, and only that name goes to OpenAlex and
+  Wikipedia. Replies carry `references`. No search for a message with any risk.
+  OpenAPI 1.17.0.
+- Optional `gender`, `birth_date` and `city` on the profile, in the data export,
+  and a `profile_context_enabled` switch (off by default) that lets the Companion
+  use the age, gender and city. Prompt `companion/v7`. Migration `000031`,
+  OpenAPI 1.16.0.
+- `preview` on the conversation list: the start of the first message the person
+  wrote. Read at list time, so it follows edits and deletes. OpenAPI 1.15.0.
 - Delete one exchange (`DELETE /messages/{messageId}`), and `replace_from` on a
   send to edit a message or ask again. What was derived from deleted messages
   goes with them. Migration `000030`, OpenAPI 1.14.0.

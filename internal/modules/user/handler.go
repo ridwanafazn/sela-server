@@ -60,6 +60,9 @@ func (h *Handler) UpdateMe(c *gin.Context) {
 		Language:           request.Language,
 		Timezone:           request.Timezone,
 		CommunicationStyle: request.CommunicationStyle,
+		Gender:             request.Gender,
+		BirthDate:          request.BirthDate,
+		City:               request.City,
 	})
 	if err != nil {
 		response.Error(c, err)

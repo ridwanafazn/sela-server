@@ -19,6 +19,8 @@ type Conversation struct {
 	CreatedAt time.Time  `gorm:"column:created_at"`
 	UpdatedAt time.Time  `gorm:"column:updated_at"`
 	DeletedAt *time.Time `gorm:"column:deleted_at"`
+	// Preview is read by the list only.
+	Preview *string `gorm:"column:preview;->"`
 }
 
 // TableName pins the table name.
@@ -128,6 +130,8 @@ type ConversationView struct {
 	Title     *string   `json:"title"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+	// Preview is the start of the person's first message, on the list only.
+	Preview *string `json:"preview,omitempty"`
 }
 
 // SourceView is the API representation of one Companion source. Only journal
@@ -147,6 +151,8 @@ type MessageView struct {
 	Content   string       `json:"content"`
 	CreatedAt time.Time    `json:"created_at"`
 	Sources   []SourceView `json:"sources,omitempty"`
+	// References is published material found for the reply.
+	References []ReferenceView `json:"references,omitempty"`
 }
 
 // SendPayload is the response for a Companion message exchange.
@@ -175,6 +181,7 @@ func newConversationView(conversation *Conversation) ConversationView {
 		Title:     conversation.Title,
 		CreatedAt: conversation.CreatedAt,
 		UpdatedAt: conversation.UpdatedAt,
+		Preview:   conversation.Preview,
 	}
 }
 
@@ -191,12 +198,23 @@ func messageSources(metadata []byte) []SourceView {
 	return parsed.Sources
 }
 
+func messageReferences(metadata []byte) []ReferenceView {
+	var parsed struct {
+		References []ReferenceView `json:"references"`
+	}
+	if len(metadata) == 0 || json.Unmarshal(metadata, &parsed) != nil {
+		return nil
+	}
+	return parsed.References
+}
+
 func newMessageView(message *Message) MessageView {
 	return MessageView{
-		ID:        message.ID,
-		Role:      message.Role,
-		Content:   message.Content,
-		CreatedAt: message.CreatedAt,
-		Sources:   messageSources(message.Metadata),
+		ID:         message.ID,
+		Role:       message.Role,
+		Content:    message.Content,
+		CreatedAt:  message.CreatedAt,
+		Sources:    messageSources(message.Metadata),
+		References: messageReferences(message.Metadata),
 	}
 }

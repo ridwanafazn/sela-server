@@ -17,6 +17,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/ai"
 	"github.com/ridwanafazn/sela-server/internal/modules/privacy"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
+	"github.com/ridwanafazn/sela-server/internal/platform/reference"
 	"github.com/ridwanafazn/sela-server/internal/shared/ids"
 	"github.com/ridwanafazn/sela-server/internal/shared/prompttext"
 	"github.com/ridwanafazn/sela-server/prompts"
@@ -122,8 +123,10 @@ type GenerationService struct {
 	privacy  PrivacyReader
 	trackers TrackerReader
 	help     HelpContacts
-	log      *slog.Logger
-	now      func() time.Time
+	// references is nil unless reference search is enabled.
+	references reference.Finder
+	log        *slog.Logger
+	now        func() time.Time
 }
 
 // TrackerReader returns the block of habit tracker facts the user allowed AI
@@ -444,6 +447,7 @@ func (s *GenerationService) Process(
 		ReflectionQuestion: validated.ReflectionQuestion,
 		SuggestedDirection: validated.SuggestedDirection,
 		Efforts:            encodeEfforts(validated.Efforts),
+		Lens:               s.lens(ctx, jobID, userID, language, validated, sources),
 		PeriodStart:        &periodStart,
 		PeriodEnd:          &periodEnd,
 		GenerationType:     payload.GenerationType,

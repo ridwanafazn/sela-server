@@ -228,7 +228,7 @@ func TestBuildSystemPromptQuotesTheHelpNumber(t *testing.T) {
 		t.Fatalf("help contacts = %q", help)
 	}
 
-	prompt, err := BuildSystemPromptWithTrackers("id", "adaptive", nil, nil, "", "", help)
+	prompt, err := BuildSystemPromptWithTrackers("id", "adaptive", nil, nil, "", "", "", help)
 	if err != nil || !strings.Contains(prompt, help) {
 		t.Fatalf("prompt does not quote the help contacts: %v", err)
 	}
@@ -275,7 +275,7 @@ func TestBuildSystemPromptWithoutTrackersSaysSo(t *testing.T) {
 
 func TestBuildSystemPromptWithTrackersIncludesTheBlock(t *testing.T) {
 	prompt, err := BuildSystemPromptWithTrackers("id", "adaptive", nil, nil,
-		`<tracker habit="smoking" aim="wants to stop">`+"\ntimes restarted, in total: 1\n</tracker>", "")
+		`<tracker habit="smoking" aim="wants to stop">`+"\ntimes restarted, in total: 1\n</tracker>", "", "")
 	if err != nil {
 		t.Fatalf("BuildSystemPromptWithTrackers: %v", err)
 	}
@@ -288,7 +288,7 @@ func TestBuildSystemPromptWithTrackersIncludesTheBlock(t *testing.T) {
 
 func TestPromptNeverGivesDetoxOrMedicationAdvice(t *testing.T) {
 	for _, withTrackers := range []string{"", "<tracker habit=\"alcohol\" aim=\"wants to stop\">\n</tracker>"} {
-		prompt, err := BuildSystemPromptWithTrackers("en", "adaptive", nil, nil, withTrackers, "")
+		prompt, err := BuildSystemPromptWithTrackers("en", "adaptive", nil, nil, withTrackers, "", "")
 		if err != nil {
 			t.Fatalf("build: %v", err)
 		}
@@ -302,6 +302,32 @@ func TestPromptNeverGivesDetoxOrMedicationAdvice(t *testing.T) {
 			if !strings.Contains(lower, want) {
 				t.Errorf("prompt is missing the calm rule %q", want)
 			}
+		}
+	}
+}
+
+func TestAboutPersonIsLeftOutUntilShared(t *testing.T) {
+	without, err := BuildSystemPrompt("id", "adaptive", nil, nil, "")
+	if err != nil || strings.Contains(without, "<about_person>") {
+		t.Fatalf("prompt describes a person who shared nothing: %v", err)
+	}
+	birth := time.Date(2000, 3, 10, 0, 0, 0, 0, time.UTC)
+	female, city := "female", "Bandung <x>"
+	person := Person{Gender: &female, BirthDate: &birth, City: &city}
+	block := person.promptBlock("Asia/Jakarta", time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC))
+
+	prompt, err := BuildSystemPromptWithTrackers("id", "adaptive", nil, nil, "", block, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"<about_person>", "Age: 26", "Gender: woman", "City: Bandung"} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("prompt is missing %q", want)
+		}
+	}
+	for _, leak := range []string{"2000-03-10", "Bandung <x>"} {
+		if strings.Contains(prompt, leak) {
+			t.Errorf("prompt carries %q", leak)
 		}
 	}
 }

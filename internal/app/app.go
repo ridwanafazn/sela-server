@@ -28,6 +28,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/modules/search"
 	"github.com/ridwanafazn/sela-server/internal/modules/step"
 	"github.com/ridwanafazn/sela-server/internal/modules/theme"
+	"github.com/ridwanafazn/sela-server/internal/modules/timeline"
 	"github.com/ridwanafazn/sela-server/internal/modules/tracker"
 	"github.com/ridwanafazn/sela-server/internal/modules/user"
 	"github.com/ridwanafazn/sela-server/internal/platform/aiusage"
@@ -37,6 +38,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/mailer"
 	"github.com/ridwanafazn/sela-server/internal/platform/observability"
 	"github.com/ridwanafazn/sela-server/internal/platform/ratelimit"
+	"github.com/ridwanafazn/sela-server/internal/platform/reference"
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/migrations"
 )
@@ -233,6 +235,9 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			classifierLLM, cfg.AI.Model, cfg.Safety.ClassifierTimeout,
 		))
 	}
+	if cfg.Reference.Enabled {
+		conversationService.WithReferences(reference.NewWeb(cfg.Reference.OpenAlexAPIKey))
+	}
 	conversationHandler := conversation.NewHandler(conversationService)
 
 	return httpx.NewRouter(httpx.RouterOptions{
@@ -301,6 +306,19 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.PATCH("/steps/:stepId", stepHandler.Update)
 			protected.DELETE("/steps/:stepId", stepHandler.Delete)
 
+			timelineHandler := timeline.NewHandler(
+				timeline.NewService(db.Gorm),
+				timeline.NewProposer(db.Gorm, llm, cfg.AI.Model, cfg.AI.Provider,
+					privacyService, trackerService, usageService, log),
+			)
+			protected.GET("/life-moments", timelineHandler.List)
+			protected.POST("/life-moments", timelineHandler.Create)
+			protected.PUT("/life-moments/:momentId", timelineHandler.Update)
+			protected.DELETE("/life-moments/:momentId", timelineHandler.Delete)
+			protected.GET("/life-moment-sources", timelineHandler.Proposals)
+			protected.PUT("/life-moment-sources", timelineHandler.SetSources)
+			protected.POST("/life-moments/refresh", aiGate, timelineHandler.Refresh)
+
 			protected.GET("/trackers", trackerHandler.List)
 			protected.POST("/trackers", trackerHandler.Create)
 			protected.GET("/trackers/:trackerId", trackerHandler.Get)
@@ -315,6 +333,7 @@ func BuildRouter(cfg *config.Config, log *slog.Logger, db *database.DB) (*gin.En
 			protected.GET("/conversations/:conversationId", conversationHandler.Get)
 			protected.PATCH("/conversations/:conversationId", conversationHandler.Update)
 			protected.DELETE("/conversations/:conversationId", conversationHandler.Delete)
+			protected.POST("/conversations/:conversationId/title", aiGate, conversationHandler.Name)
 			protected.GET("/conversations/:conversationId/messages", conversationHandler.ListMessages)
 			protected.POST("/conversations/:conversationId/messages", aiGate, conversationHandler.SendMessage)
 			protected.DELETE("/messages/:messageId", conversationHandler.DeleteMessage)

@@ -26,6 +26,7 @@ type updateRequest struct {
 	MemoryExtractionEnabled *bool   `json:"memory_extraction_enabled"`
 	ThemeExtractionEnabled  *bool   `json:"theme_extraction_enabled"`
 	TrackerContextEnabled   *bool   `json:"tracker_context_enabled"`
+	ProfileContextEnabled   *bool   `json:"profile_context_enabled"`
 }
 
 // Get handles GET /me/privacy.
@@ -66,6 +67,7 @@ func (h *Handler) Update(c *gin.Context) {
 		MemoryExtractionEnabled: request.MemoryExtractionEnabled,
 		ThemeExtractionEnabled:  request.ThemeExtractionEnabled,
 		TrackerContextEnabled:   request.TrackerContextEnabled,
+		ProfileContextEnabled:   request.ProfileContextEnabled,
 	})
 	if err != nil {
 		response.Error(c, err)

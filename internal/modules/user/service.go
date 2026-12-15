@@ -7,6 +7,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/ridwanafazn/sela-server/internal/shared/age"
 	"github.com/ridwanafazn/sela-server/internal/shared/apierrors"
 )
 
@@ -83,11 +84,94 @@ func (s *Service) UpdateMe(ctx context.Context, userID string, patch ProfilePatc
 		}
 	}
 
+	if patch.Gender.Set {
+		if v := patch.Gender.Value; v != nil && *v != "female" && *v != "male" {
+			details = append(details, apierrors.Detail{
+				Field:   "gender",
+				Code:    "INVALID_VALUE",
+				Message: "Gender must be female, male, or null.",
+			})
+		} else {
+			sanitized.Gender = patch.Gender
+		}
+	}
+
+	if patch.City.Set {
+		value, detail := validateCity(patch.City.Value)
+		if detail != nil {
+			details = append(details, *detail)
+		} else {
+			sanitized.City = OptionalString{Set: true, Value: value}
+		}
+	}
+
+	if patch.BirthDate.Set {
+		if patch.BirthDate.Value != nil {
+			timezone := ""
+			if sanitized.Timezone.Value != nil {
+				timezone = *sanitized.Timezone.Value
+			} else {
+				me, err := s.store.GetMe(ctx, userID)
+				if err != nil {
+					return nil, err
+				}
+				timezone = me.Timezone
+			}
+			if detail := validateBirthDate(*patch.BirthDate.Value, timezone, time.Now()); detail != nil {
+				details = append(details, *detail)
+			}
+		}
+		sanitized.BirthDate = patch.BirthDate
+	}
+
 	if len(details) > 0 {
 		return nil, apierrors.Validation("The request is invalid.", details...)
 	}
 
 	return s.store.UpdateMe(ctx, userID, sanitized)
+}
+
+// MinimumAge matches the age the account gate asks people to confirm.
+const MinimumAge = 17
+
+var cityPattern = regexp.MustCompile(`^[\p{L}\p{M} .,'()-]+$`)
+
+// validateCity accepts a place name, or nothing. An empty name clears it.
+func validateCity(value *string) (*string, *apierrors.Detail) {
+	if value == nil {
+		return nil, nil
+	}
+	city := strings.Join(strings.Fields(*value), " ")
+	if city == "" {
+		return nil, nil
+	}
+	if utf8.RuneCountInString(city) > 80 || !cityPattern.MatchString(city) {
+		return nil, &apierrors.Detail{
+			Field:   "city",
+			Code:    "INVALID_VALUE",
+			Message: "Enter a city name of at most 80 characters.",
+		}
+	}
+	return &city, nil
+}
+
+func validateBirthDate(value, timezone string, now time.Time) *apierrors.Detail {
+	birth, err := time.Parse(time.DateOnly, value)
+	if err != nil || birth.Year() < 1900 {
+		return &apierrors.Detail{
+			Field:   "birth_date",
+			Code:    "INVALID_VALUE",
+			Message: "Enter a date as YYYY-MM-DD.",
+		}
+	}
+	if age.Years(birth, now, timezone) < MinimumAge {
+		return &apierrors.Detail{
+			Field:   "birth_date",
+			Code:    "TOO_YOUNG",
+			Message: "SELA is for people aged 17 and over.",
+		}
+	}
+	return nil
 }
 
 func validateLanguage(field OptionalString) (string, *apierrors.Detail) {

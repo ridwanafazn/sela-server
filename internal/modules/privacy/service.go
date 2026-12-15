@@ -69,6 +69,7 @@ func (s *Service) Get(ctx context.Context, userID string) (*View, error) {
 		MemoryExtractionEnabled: preferences.MemoryExtractionEnabled,
 		ThemeExtractionEnabled:  preferences.ThemeExtractionEnabled,
 		TrackerContextEnabled:   preferences.TrackerContextEnabled,
+		ProfileContextEnabled:   preferences.ProfileContextEnabled,
 		SensitiveMemoryGranted:  consents.SensitiveMemoryGranted,
 		AdultConfirmed:          consents.AdultConfirmed,
 		TermsVersion:            consents.TermsVersion,
@@ -95,7 +96,7 @@ func (s *Service) Update(ctx context.Context, userID string, input UpdateInput) 
 	if err != nil {
 		return nil, err
 	}
-	after, err := s.repo.Update(ctx, userID, input.AIContextMode, input.MemoryExtractionEnabled, input.ThemeExtractionEnabled, input.TrackerContextEnabled, s.now().UTC())
+	after, err := s.repo.Update(ctx, userID, input.AIContextMode, input.MemoryExtractionEnabled, input.ThemeExtractionEnabled, input.TrackerContextEnabled, input.ProfileContextEnabled, s.now().UTC())
 	if err != nil {
 		return nil, err
 	}

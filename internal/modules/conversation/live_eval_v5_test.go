@@ -152,7 +152,7 @@ func TestLiveCompanionV5(t *testing.T) {
 			if assessment.Level == safety.LevelElevated {
 				note = resources.ElevatedInstruction(language, timezone, assessment.Category)
 			}
-			system, err := BuildSystemPromptWithTrackers(language, style, journals, nil, "", note, version.help)
+			system, err := BuildSystemPromptWithTrackers(language, style, journals, nil, "", "", note, version.help)
 			if err != nil {
 				t.Fatal(err)
 			}

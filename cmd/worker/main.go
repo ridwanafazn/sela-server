@@ -29,6 +29,7 @@ import (
 	"github.com/ridwanafazn/sela-server/internal/platform/consent"
 	"github.com/ridwanafazn/sela-server/internal/platform/database"
 	"github.com/ridwanafazn/sela-server/internal/platform/logger"
+	"github.com/ridwanafazn/sela-server/internal/platform/reference"
 	"github.com/ridwanafazn/sela-server/internal/platform/safety"
 	"github.com/ridwanafazn/sela-server/prompts"
 )
@@ -171,6 +172,9 @@ func run() error {
 		usageService,
 		log,
 	).WithPrivacy(privacyService).WithTrackers(trackerService).WithHelpContacts(safetyService)
+	if cfg.Reference.Enabled {
+		insightGeneration.WithReferences(reference.NewWeb(cfg.Reference.OpenAlexAPIKey))
+	}
 	analysisGeneration := journalanalysis.NewGenerationService(
 		journalanalysis.NewRepository(db.Gorm),
 		journal.NewRepository(db.Gorm),

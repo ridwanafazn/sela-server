@@ -16,6 +16,7 @@ type Preferences struct {
 	MemoryExtractionEnabled bool
 	ThemeExtractionEnabled  bool
 	TrackerContextEnabled   bool
+	ProfileContextEnabled   bool
 	UpdatedAt               time.Time
 }
 
@@ -26,6 +27,7 @@ type View struct {
 	MemoryExtractionEnabled bool      `json:"memory_extraction_enabled"`
 	ThemeExtractionEnabled  bool      `json:"theme_extraction_enabled"`
 	TrackerContextEnabled   bool      `json:"tracker_context_enabled"`
+	ProfileContextEnabled   bool      `json:"profile_context_enabled"`
 	SensitiveMemoryGranted  bool      `json:"sensitive_memory_granted"`
 	AdultConfirmed          bool      `json:"adult_confirmed"`
 	TermsVersion            *string   `json:"terms_version"`
@@ -39,4 +41,5 @@ type UpdateInput struct {
 	MemoryExtractionEnabled *bool
 	ThemeExtractionEnabled  *bool
 	TrackerContextEnabled   *bool
+	ProfileContextEnabled   *bool
 }

@@ -48,7 +48,9 @@ type Insight struct {
 	ReflectionQuestion string  `gorm:"column:reflection_question"`
 	SuggestedDirection string  `gorm:"column:suggested_direction"`
 	// Efforts is a JSON array of strings, or nil.
-	Efforts        *string    `gorm:"column:efforts"`
+	Efforts *string `gorm:"column:efforts"`
+	// Lens is a JSON LensView, or nil.
+	Lens           *string    `gorm:"column:lens"`
 	PeriodStart    *time.Time `gorm:"column:period_start;type:date"`
 	PeriodEnd      *time.Time `gorm:"column:period_end;type:date"`
 	GenerationType string     `gorm:"column:generation_type"`
@@ -108,24 +110,26 @@ type SourceRecord struct {
 
 // View is the API representation of a completed insight.
 type View struct {
-	ID                 string         `json:"id"`
-	Title              string         `json:"title"`
-	Summary            string         `json:"summary"`
-	Observation        string         `json:"observation"`
-	Interpretation     string         `json:"interpretation"`
-	Hypothesis         *string        `json:"hypothesis"`
-	Confidence         float64        `json:"confidence"`
-	ConfidenceLabel    string         `json:"confidence_label"`
-	ReflectionQuestion string         `json:"reflection_question"`
-	SuggestedDirection string         `json:"suggested_direction"`
-	Efforts            []string       `json:"efforts"`
-	PeriodStart        *string        `json:"period_start"`
-	PeriodEnd          *string        `json:"period_end"`
-	GenerationType     string         `json:"generation_type"`
-	Evidence           []EvidenceView `json:"evidence"`
-	Feedback           FeedbackView   `json:"feedback"`
-	CreatedAt          time.Time      `json:"created_at"`
-	UpdatedAt          time.Time      `json:"updated_at"`
+	ID                 string   `json:"id"`
+	Title              string   `json:"title"`
+	Summary            string   `json:"summary"`
+	Observation        string   `json:"observation"`
+	Interpretation     string   `json:"interpretation"`
+	Hypothesis         *string  `json:"hypothesis"`
+	Confidence         float64  `json:"confidence"`
+	ConfidenceLabel    string   `json:"confidence_label"`
+	ReflectionQuestion string   `json:"reflection_question"`
+	SuggestedDirection string   `json:"suggested_direction"`
+	Efforts            []string `json:"efforts"`
+	// Lens names the theory behind the insight; omitted when none was found.
+	Lens           *LensView      `json:"lens,omitempty"`
+	PeriodStart    *string        `json:"period_start"`
+	PeriodEnd      *string        `json:"period_end"`
+	GenerationType string         `json:"generation_type"`
+	Evidence       []EvidenceView `json:"evidence"`
+	Feedback       FeedbackView   `json:"feedback"`
+	CreatedAt      time.Time      `json:"created_at"`
+	UpdatedAt      time.Time      `json:"updated_at"`
 }
 
 // ListItem is the API representation of an insight summary.
@@ -259,6 +263,7 @@ func newView(insight *Insight, evidence []EvidenceView, feedback FeedbackView) V
 		ReflectionQuestion: insight.ReflectionQuestion,
 		SuggestedDirection: insight.SuggestedDirection,
 		Efforts:            decodeEfforts(insight.Efforts),
+		Lens:               decodeLens(insight.Lens),
 		PeriodStart:        dateString(insight.PeriodStart),
 		PeriodEnd:          dateString(insight.PeriodEnd),
 		GenerationType:     insight.GenerationType,
