@@ -1,0 +1,8 @@
+[Unit]
+Description=Export the SELA database from Neon once it accepts connections
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/sela-db/neon-export.sh

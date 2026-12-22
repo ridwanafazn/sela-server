@@ -43,6 +43,26 @@ waiting list. The live instance is recorded in section 0.
   `deploy/vps/docs/index.html` and `deploy/vps/docs/openapi.yaml`; keep the
   copied spec in sync with `docs/shared/openapi.yaml` when the contract changes.
 
+## 0.1 Database on the VPS (since 2026-12-23)
+
+Neon's free compute quota ran out on 2026-12-20, so Postgres now runs on the
+VPS. This replaces every Neon instruction below (sections 4, 9 and 12).
+
+- `/opt/sela-db` holds the files from `db/`; secrets are in `/opt/sela-db/.env`.
+- Project `sela-db`, network `sela-db`, volume `sela-pgdata`, no published port.
+  Start it before `sela-vps` (the `sela-vps.service` drop-in does).
+- Backups: `sela-db-backup.timer`, daily, `backups/daily-*.dump`, 14 days. Copy
+  them off the VPS (the owner's laptop does daily, Windows task `SELA backup`).
+  `backup.sh` here no longer works: it has no `sela-db` network.
+- The data was restored from the 2026-12-15 dump. `sela-neon-export.timer` takes
+  one `neon-export-*.dump` once Neon's quota resets, using `/opt/sela-db/neon.env`.
+- Merge after that export (not done yet): Neon data is the base; add what was
+  written here after the move. `backups/baseline-vps-*.dump` is the state right
+  after the restore, so a diff against it shows exactly what changed here.
+- Replay updates and deletes made here too, not only new rows, or deleted data
+  (above all a deleted account) comes back from Neon. The same email registered
+  on both sides clashes on the unique index.
+
 ## 1. Before you buy
 
 - Choose a Singapore region for Indonesian latency.

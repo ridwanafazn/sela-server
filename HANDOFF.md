@@ -1,6 +1,16 @@
 # Session Handoff
 
-Last updated: 2026-12-13 (delete, edit and ask again; schema 30, OpenAPI 1.14.0)
+Last updated: 2026-12-23 (database moved from Neon to the VPS)
+
+## 2026-12-23: Postgres on the VPS
+
+| Part | State |
+|---|---|
+| Why | Neon's free compute quota ran out on 2026-12-20; the owner will not pay Neon |
+| Deployed | `deploy/vps/db/` installed at `/opt/sela-db`; api, worker and scheduler point at it. Same image, no code change |
+| Data | Restored from the 2026-12-15 dump, migrated to 34. Writes from 15 to 20 Dec are only in Neon |
+| Open | Merge the Neon data after its quota resets (about 2027-01-01); reboot test of the VPS; details in `deploy/vps/README.md` section 0.1 |
+| Rollback | `.env.vps` from before the move is `/opt/sela-db/neon.env`, the compose file `compose.vps.before-move.yml`. Neon lacks everything written since the move |
 
 ## 2026-12-13: delete, edit and ask again
 

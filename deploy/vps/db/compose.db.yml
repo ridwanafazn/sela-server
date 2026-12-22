@@ -1,0 +1,40 @@
+# Postgres for SELA on the VPS, replacing Neon. Its own Compose project, so it
+# can be set up and rehearsed without touching the running `sela-vps` stack.
+# Installed at /opt/sela-db on the VPS. No published port: Docker's published
+# ports bypass UFW. Only containers on the `sela-db` network can reach it.
+name: sela-db
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      SELA_DB_PASSWORD: ${SELA_DB_PASSWORD:?set in .env}
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=60"]
+    shm_size: 128mb
+    mem_limit: 768m
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-sela.sh:/docker-entrypoint-initdb.d/10-sela.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sela_owner -d sela"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      default:
+        aliases: [sela-postgres]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  default:
+    name: sela-db
+
+volumes:
+  pgdata:
+    name: sela-pgdata

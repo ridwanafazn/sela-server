@@ -1,0 +1,2 @@
+# Run on the VPS (Linux): keep LF line endings on every checkout.
+* text eol=lf

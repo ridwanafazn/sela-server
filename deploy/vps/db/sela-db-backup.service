@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily dump of the SELA database
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/sela-db/backup-daily.sh
